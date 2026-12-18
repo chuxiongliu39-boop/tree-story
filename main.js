@@ -1,0 +1,290 @@
+(() => {
+  const DATA = window.SENTENCE_DATA || [];
+  let idx = 0;
+  let rate = 0.9;
+  let looping = false;
+  let revealed = false;
+  let origAudio = null;
+  let myAudioUrl = null;
+  let myAudio = null;
+  let mediaRecorder = null;
+  let recChunks = [];
+  let isRecording = false;
+
+  const doneSet = new Set(JSON.parse(localStorage.getItem('tree_story_done') || '[]'));
+
+  const el = (id) => document.getElementById(id);
+  const chapterTag = el('chapter-tag');
+  const beatSelect = el('beat-select');
+  const prevBtn = el('prev-btn');
+  const nextBtn = el('next-btn');
+  const playOrigBtn = el('play-orig-btn');
+  const loopBtn = el('loop-btn');
+  const revealBtn = el('reveal-btn');
+  const origSentence = el('orig-sentence');
+  const chunksList = el('chunks-list');
+  const recallHintZh = el('recall-hint-zh');
+  const recallFrame = el('recall-frame');
+  const recallInput = el('recall-input');
+  const checkRecallBtn = el('check-recall-btn');
+  const hintRecallBtn = el('hint-recall-btn');
+  const showRecallBtn = el('show-recall-btn');
+  const recallFeedback = el('recall-feedback');
+  const recBtn = el('rec-btn');
+  const playMineBtn = el('play-mine-btn');
+  const playCompareBtn = el('play-compare-btn');
+  const recStatus = el('rec-status');
+  const paraPrompt = el('para-prompt');
+  const paraStarters = el('para-starters');
+  const paraInput = el('para-input');
+  const showParaBtn = el('show-para-btn');
+  const markDoneBtn = el('mark-done-btn');
+  const paraSample = el('para-sample');
+
+  function stopAllAudio() {
+    if (origAudio) { origAudio.pause(); origAudio.currentTime = 0; }
+    if (myAudio) { myAudio.pause(); myAudio.currentTime = 0; }
+    playOrigBtn.textContent = '▶ 播放原声';
+  }
+
+  function populateSelect() {
+    beatSelect.innerHTML = '';
+    DATA.forEach((item, i) => {
+      const opt = document.createElement('option');
+      opt.value = String(i);
+      const mark = doneSet.has(i) ? '✓ ' : '';
+      opt.textContent = `${mark}${i + 1}/21 · ${item.chapter}`;
+      beatSelect.appendChild(opt);
+    });
+    beatSelect.value = String(idx);
+  }
+
+  function render() {
+    const item = DATA[idx];
+    if (!item) return;
+    stopAllAudio();
+    populateSelect();
+
+    chapterTag.textContent = `${item.chapter} · ${idx + 1}/21`;
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === DATA.length - 1;
+
+    // Step 1
+    origSentence.textContent = item.sentence;
+    origSentence.className = revealed ? 'orig-text' : 'orig-text hidden-blur';
+    revealBtn.textContent = revealed ? '🙈 隐藏原文' : '👁 显示原文';
+
+    // Step 2 (collapsed by default)
+    chunksList.innerHTML = '';
+    item.chunks.forEach((c) => {
+      const row = document.createElement('div');
+      row.className = 'chunk-row';
+      row.innerHTML = `<span class="chunk-role">${c.role}</span><span class="chunk-en">${c.en}</span><span class="chunk-zh">${c.zh}</span>`;
+      chunksList.appendChild(row);
+    });
+    document.querySelectorAll('.panel.collapsible').forEach((panel) => {
+      panel.classList.add('collapsed');
+      const btn = panel.querySelector('.toggle-btn');
+      if (btn) btn.textContent = '展开';
+    });
+
+    // Step 3
+    recallHintZh.textContent = `意思提示：${item.recall.hintZh}`;
+    recallFrame.textContent = `${item.recall.before}[ ______ ]${item.recall.after}`;
+    recallInput.value = '';
+    recallFeedback.hidden = true;
+
+    // Step 4
+    if (myAudioUrl) { URL.revokeObjectURL(myAudioUrl); myAudioUrl = null; }
+    playMineBtn.disabled = true;
+    playCompareBtn.disabled = true;
+    recStatus.textContent = '';
+
+    paraPrompt.textContent = item.paraphrase.promptZh;
+    paraStarters.innerHTML = '';
+    item.paraphrase.starters.forEach((s) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'starter-chip';
+      chip.textContent = s;
+      chip.addEventListener('click', () => {
+        paraInput.value = s + ' ';
+        paraInput.focus();
+      });
+      paraStarters.appendChild(chip);
+    });
+    paraInput.value = localStorage.getItem(`tree_para_${idx}`) || '';
+    paraSample.hidden = true;
+    paraSample.textContent = `参考转述：${item.paraphrase.sample}`;
+    markDoneBtn.textContent = doneSet.has(idx) ? '✓ 已标记掌握（点此取消）' : '✓ 标记本句已掌握';
+  }
+
+  function playOriginal(onEnded) {
+    stopAllAudio();
+    origAudio = new Audio(`audio/beat-${idx}.mp3?v=3`);
+    origAudio.playbackRate = rate;
+    origAudio.loop = looping && !onEnded;
+    origAudio.addEventListener('ended', () => {
+      playOrigBtn.textContent = '▶ 播放原声';
+      if (onEnded) onEnded();
+    });
+    origAudio.play().then(() => {
+      playOrigBtn.textContent = '⏸ 暂停原声';
+    }).catch(() => {
+      recStatus.textContent = '音频播放被浏览器拦截，请再点一次播放按钮。';
+    });
+  }
+
+  playOrigBtn.addEventListener('click', () => {
+    if (origAudio && !origAudio.paused) {
+      stopAllAudio();
+    } else {
+      playOriginal();
+    }
+  });
+
+  loopBtn.addEventListener('click', () => {
+    looping = !looping;
+    loopBtn.textContent = looping ? '🔁 单句循环：开' : '🔁 单句循环：关';
+    if (origAudio) origAudio.loop = looping;
+  });
+
+  revealBtn.addEventListener('click', () => {
+    revealed = !revealed;
+    origSentence.className = revealed ? 'orig-text' : 'orig-text hidden-blur';
+    revealBtn.textContent = revealed ? '🙈 隐藏原文' : '👁 显示原文';
+  });
+
+  document.querySelectorAll('.speed-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      rate = Number(btn.dataset.rate);
+      document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (origAudio) origAudio.playbackRate = rate;
+    });
+  });
+
+  document.querySelectorAll('.panel.collapsible .toggle-head').forEach((head) => {
+    head.addEventListener('click', () => {
+      const panel = head.closest('.panel.collapsible');
+      const isCollapsed = panel.classList.toggle('collapsed');
+      const btn = panel.querySelector('.toggle-btn');
+      if (btn) btn.textContent = isCollapsed ? '展开' : '收起';
+    });
+  });
+
+  function normWords(str) {
+    return str.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9'\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
+  }
+
+  function checkRecall() {
+    const item = DATA[idx];
+    const target = normWords(item.recall.answer);
+    const typed = normWords(recallInput.value);
+    if (!typed.length) return;
+    const exact = typed.join(' ') === target.join(' ');
+    recallFeedback.hidden = false;
+    if (exact) {
+      recallFeedback.className = 'feedback-box ok';
+      recallFeedback.innerHTML = `完全还原成功！完整句子：<strong>${item.recall.before}${item.recall.answer}${item.recall.after}</strong>`;
+      playOriginal();
+    } else {
+      recallFeedback.className = 'feedback-box warn';
+      const diffHtml = target.map((w, i) => typed[i] === w
+        ? `<span class="word-ok">${w}</span>`
+        : `<span class="word-miss">${typed[i] || '___'}</span>`
+      ).join(' ');
+      recallFeedback.innerHTML = `还差一点（绿=对，红=漏/错）：${diffHtml}`;
+    }
+  }
+
+  checkRecallBtn.addEventListener('click', checkRecall);
+  recallInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') checkRecall(); });
+
+  hintRecallBtn.addEventListener('click', () => {
+    const words = DATA[idx].recall.answer.split(/\s+/);
+    const hint = words.map((w) => w[0] + '_'.repeat(Math.max(1, w.length - 1))).join(' ');
+    recallFeedback.hidden = false;
+    recallFeedback.className = 'feedback-box warn';
+    recallFeedback.textContent = `首字母骨架：${hint}`;
+  });
+
+  showRecallBtn.addEventListener('click', () => {
+    const ans = DATA[idx].recall.answer;
+    recallInput.value = ans;
+    checkRecall();
+  });
+
+  recBtn.addEventListener('click', async () => {
+    if (isRecording && mediaRecorder) {
+      mediaRecorder.stop();
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      recStatus.textContent = '当前浏览器不支持麦克风录音。';
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      recChunks = [];
+      mediaRecorder = new MediaRecorder(stream);
+      mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recChunks.push(e.data); };
+      mediaRecorder.onstop = () => {
+        stream.getTracks().forEach((tr) => tr.stop());
+        isRecording = false;
+        recBtn.textContent = '🎙 重新录音';
+        recBtn.classList.remove('recording');
+        if (myAudioUrl) URL.revokeObjectURL(myAudioUrl);
+        const blob = new Blob(recChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+        myAudioUrl = URL.createObjectURL(blob);
+        playMineBtn.disabled = false;
+        playCompareBtn.disabled = false;
+        recStatus.textContent = '录音已保存！点“听我的录音”或“原声 → 我的”直接对比。';
+      };
+      mediaRecorder.start();
+      isRecording = true;
+      recBtn.textContent = '⏹ 停止录音';
+      recBtn.classList.add('recording');
+      recStatus.textContent = '正在录音，请开口复述这句话...';
+    } catch {
+      recStatus.textContent = '无法访问麦克风，请检查浏览器麦克风权限。';
+    }
+  });
+
+  playMineBtn.addEventListener('click', () => {
+    if (!myAudioUrl) return;
+    stopAllAudio();
+    myAudio = new Audio(myAudioUrl);
+    myAudio.play();
+  });
+
+  playCompareBtn.addEventListener('click', () => {
+    if (!myAudioUrl) return;
+    playOriginal(() => {
+      myAudio = new Audio(myAudioUrl);
+      myAudio.play();
+    });
+  });
+
+  paraInput.addEventListener('input', () => {
+    localStorage.setItem(`tree_para_${idx}`, paraInput.value);
+  });
+
+  showParaBtn.addEventListener('click', () => {
+    paraSample.hidden = !paraSample.hidden;
+  });
+
+  markDoneBtn.addEventListener('click', () => {
+    if (doneSet.has(idx)) doneSet.delete(idx);
+    else doneSet.add(idx);
+    localStorage.setItem('tree_story_done', JSON.stringify([...doneSet]));
+    populateSelect();
+    markDoneBtn.textContent = doneSet.has(idx) ? '✓ 已标记掌握（点此取消）' : '✓ 标记本句已掌握';
+  });
+
+  prevBtn.addEventListener('click', () => { if (idx > 0) { idx -= 1; render(); } });
+  nextBtn.addEventListener('click', () => { if (idx < DATA.length - 1) { idx += 1; render(); } });
+  beatSelect.addEventListener('change', () => { idx = Number(beatSelect.value); render(); });
+
+  render();
+})();

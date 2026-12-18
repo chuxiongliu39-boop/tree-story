@@ -1,0 +1,452 @@
+window.SENTENCE_DATA = [
+  {
+    id: 0,
+    chapter: 'Ch.1 Intro',
+    sentence: "The world shares things with me that I couldn't possibly experience by myself. Things that are far beyond what's right in front of me.",
+    chunks: [
+      { en: 'The world shares things with me', zh: '世界和我分享东西', role: '主干' },
+      { en: "that I couldn't possibly experience by myself.", zh: '那些我靠自己根本不可能体验到的。', role: '定语从句' },
+      { en: 'Things that are far beyond', zh: '那些远远超出……的东西', role: '同位语' },
+      { en: "what's right in front of me.", zh: '就在我眼前的事物。', role: '宾语从句' }
+    ],
+    recall: {
+      before: 'The world shares things with me... Things that are ',
+      answer: "far beyond what's right in front of me",
+      after: '.',
+      hintZh: '远远超出 + 就在我眼前的事物'
+    },
+    paraphrase: {
+      promptZh: '不用背原词，用你自己的英文表达：“外面的世界能让我接触到平时自己碰不到的东西”。',
+      starters: ['Outside my daily routine, I get to...', 'There is so much more out there than...'],
+      sample: 'The outside world introduces me to experiences I could never reach on my own, well past my immediate surroundings.'
+    }
+  },
+  {
+    id: 1,
+    chapter: 'Ch.1 Intro',
+    sentence: 'In addition, he grew up surrounded by the looming mountains of Hita. Mountains like huge walls caging him in and stripping him of his freedom.',
+    chunks: [
+      { en: 'In addition, he grew up surrounded by', zh: '此外，他长大时四周被……环绕', role: '主干' },
+      { en: 'the looming mountains of Hita.', zh: '日田市高耸压迫的群山。', role: '名词短语' },
+      { en: 'Mountains like huge walls', zh: '像巨大高墙一样的山', role: '比喻' },
+      { en: 'caging him in and stripping him of his freedom.', zh: '把他关在里面，并剥夺他的自由。', role: '分词伴随' }
+    ],
+    recall: {
+      before: 'Mountains like huge walls ',
+      answer: 'caging him in and stripping him of his freedom',
+      after: '.',
+      hintZh: '把他关进笼里 + 剥夺他的自由'
+    },
+    paraphrase: {
+      promptZh: '用你自己的话转述：“小时候周围的高山让他觉得像被关在里面、没有自由”。',
+      starters: ['Growing up with tall mountains all around made him feel...', 'The mountains around his town felt like a prison because...'],
+      sample: 'Living surrounded by tall mountains made him feel trapped, as if the landscape was blocking his freedom.'
+    }
+  },
+  {
+    id: 2,
+    chapter: 'Ch.1 Intro',
+    sentence: "There's an argument that there's a connection between a child's immersion in nature and their creativity.",
+    chunks: [
+      { en: "There's an argument that", zh: '有一种观点认为', role: '引出观点' },
+      { en: "there's a connection between", zh: '在……之间存在联系', role: '主干' },
+      { en: "a child's immersion in nature", zh: '孩子对自然的沉浸', role: '对象 A' },
+      { en: 'and their creativity.', zh: '和他们的创造力。', role: '对象 B' }
+    ],
+    recall: {
+      before: "There's an argument that there's a connection between ",
+      answer: "a child's immersion in nature",
+      after: ' and their creativity.',
+      hintZh: '孩子对自然的沉浸（immersion）'
+    },
+    paraphrase: {
+      promptZh: '用自己的话转述：“有人认为小孩多待在大自然里会更有创造力”。',
+      starters: ['Some researchers argue that spending deep time in nature...', 'Kids tend to be more creative when...'],
+      sample: 'Many people argue that spending real time outdoors helps children develop stronger creativity.'
+    }
+  },
+  {
+    id: 3,
+    chapter: 'Ch.2 Stand By Me',
+    sentence: "In a lot of the shots, the kids are truly dwarfed by nature. And you get the sense that they're just a part of the whole.",
+    chunks: [
+      { en: 'In a lot of the shots,', zh: '在很多镜头里，', role: '场景' },
+      { en: 'the kids are truly dwarfed by nature.', zh: '孩子们真的被自然衬托得极其渺小。', role: '被动主干' },
+      { en: 'And you get the sense that', zh: '而且你会感觉到', role: '衔接' },
+      { en: "they're just a part of the whole.", zh: '他们只是整个大环境的一部分。', role: '表语从句' }
+    ],
+    recall: {
+      before: 'In a lot of the shots, the kids are ',
+      answer: 'truly dwarfed by nature',
+      after: '.',
+      hintZh: '真的被自然衬托得很渺小（dwarf）'
+    },
+    paraphrase: {
+      promptZh: '用自己的话转述：“画面里这几个小孩在巨大的森林面前显得非常小，就像自然的一部分”。',
+      starters: ['The camera makes the kids look tiny next to...', 'Surrounded by the huge forest, the boys feel like...'],
+      sample: 'Many scenes frame the boys as tiny figures inside a massive landscape, blending naturally into it.'
+    }
+  },
+  {
+    id: 4,
+    chapter: 'Ch.2 Stand By Me',
+    sentence: 'Over the course of the journey, the boys share a creeping realization that there is something very melancholic about this journey.',
+    chunks: [
+      { en: 'Over the course of the journey,', zh: '在这趟旅程的过程中，', role: '时间' },
+      { en: 'the boys share a creeping realization', zh: '男孩们共同有了一种慢慢爬上心头的察觉', role: '主干' },
+      { en: 'that there is something very melancholic', zh: '这里面有某种非常忧伤的东西', role: '同位语从句' },
+      { en: 'about this journey.', zh: '关于这趟旅程的。', role: '修饰' }
+    ],
+    recall: {
+      before: 'Over the course of the journey, the boys share ',
+      answer: 'a creeping realization',
+      after: ' that there is something very melancholic about this journey.',
+      hintZh: '一种慢慢爬上来的察觉/领悟'
+    },
+    paraphrase: {
+      promptZh: '用自己的话转述：“走着走着，他们慢慢意识到这趟冒险其实挺让人难过的”。',
+      starters: ['As the trip goes on, they slowly notice...', 'Little by little, the boys realize...'],
+      sample: 'As they keep walking, the boys gradually realize there is a quiet sadness underneath their adventure.'
+    }
+  },
+  {
+    id: 5,
+    chapter: 'Ch.2 Stand By Me',
+    sentence: 'A nature that, while sustaining and shaping them, is wholly indifferent to their lives.',
+    chunks: [
+      { en: 'A nature that,', zh: '一种这样的自然，它', role: '先行词' },
+      { en: 'while sustaining and shaping them,', zh: '在维持并塑造他们的同时，', role: '让步插入语' },
+      { en: 'is wholly indifferent to their lives.', zh: '对他们的生命是完全冷漠（不在乎）的。', role: '主干谓语' }
+    ],
+    recall: {
+      before: 'A nature that, while sustaining and shaping them, ',
+      answer: 'is wholly indifferent to their lives',
+      after: '.',
+      hintZh: '对他们的生命完全冷漠/不在乎'
+    },
+    paraphrase: {
+      promptZh: '用自己的话转述：“大自然一方面养育了他们，另一方面根本不在乎他们会怎样”。',
+      starters: ['Even though nature supports and forms them, it...', 'Nature helps them grow, yet it...'],
+      sample: 'Even though the natural world feeds and shapes the kids, it does not care whether they live or die.'
+    }
+  },
+  {
+    id: 6,
+    chapter: "Ch.3 Scavenger's Reign",
+    sentence: 'Therefore, our characters are constantly at the mercy of this giant almost magical ecosystem that has no regard for their species.',
+    chunks: [
+      { en: 'Therefore, our characters are constantly', zh: '因此，我们的角色一直处于', role: '主干' },
+      { en: 'at the mercy of this giant almost magical ecosystem', zh: '任凭这个巨大、几乎像魔法一样的生态系统摆布', role: '介词短语' },
+      { en: 'that has no regard for their species.', zh: '（它）完全不顾及人类这个物种。', role: '定语从句' }
+    ],
+    recall: {
+      before: 'Therefore, our characters are constantly ',
+      answer: 'at the mercy of',
+      after: ' this giant almost magical ecosystem that has no regard for their species.',
+      hintZh: '固定短语：任凭……摆布'
+    },
+    paraphrase: {
+      promptZh: '用自己的话转述：“主角们完全无法控制这个庞大的外星环境，它也根本不管人类的死活”。',
+      starters: ['The survivors have zero control over...', 'They are completely helpless against...'],
+      sample: 'The crew has no control over this huge alien environment, which pays no attention to human survival.'
+    }
+  },
+  {
+    id: 7,
+    chapter: "Ch.3 Scavenger's Reign",
+    sentence: "The philosophy permeating through Scavenger's Reign is that the hurt and the benefit we get out of nature are mutually inclusive and one doesn't exist without the other.",
+    chunks: [
+      { en: "The philosophy permeating through Scavenger's Reign is", zh: '贯穿《拾荒者统治》的理念是', role: '主干' },
+      { en: 'that the hurt and the benefit we get out of nature', zh: '我们从自然中得到的伤害和好处', role: '从句主语' },
+      { en: 'are mutually inclusive', zh: '是互相包含（共存）的', role: '表语' },
+      { en: "and one doesn't exist without the other.", zh: '没有其中一个就不存在另一个。', role: '并列解释' }
+    ],
+    recall: {
+      before: 'the hurt and the benefit we get out of nature are ',
+      answer: "mutually inclusive and one doesn't exist without the other",
+      after: '.',
+      hintZh: '互相包含 + 没有其中一个就不存在另一个'
+    },
+    paraphrase: {
+      promptZh: '用自己的话转述：“大自然带来的伤害和好处是捆在一起的，少了哪一边都不成立”。',
+      starters: ['In this show, harm and reward from nature always...', 'You cannot separate the danger of nature from...'],
+      sample: 'The show argues that nature’s dangers and benefits are inseparable—you cannot have one without the other.'
+    }
+  },
+  {
+    id: 8,
+    chapter: "Ch.3 Scavenger's Reign",
+    sentence: 'You could say the show oxymoronically equates danger to healing, further emphasizing the importance of our interaction with nature.',
+    chunks: [
+      { en: 'You could say the show', zh: '你可以说这部剧', role: '引出' },
+      { en: 'oxymoronically equates danger to healing,', zh: '矛盾修辞般地把“危险”等同于“治愈”，', role: '核心动词' },
+      { en: 'further emphasizing the importance', zh: '进一步强调了……的重要性', role: '伴随' },
+      { en: 'of our interaction with nature.', zh: '我们与自然互动。', role: '介词短语' }
+    ],
+    recall: {
+      before: 'You could say the show ',
+      answer: 'oxymoronically equates danger to healing',
+      after: ', further emphasizing the importance of our interaction with nature.',
+      hintZh: '矛盾修辞般地把危险等同于治愈'
+    },
+    paraphrase: {
+      promptZh: '用自己的话转述：“这部剧把‘危险’和‘治愈’这两个相反的概念放到了一起”。',
+      starters: ['Paradoxically, the series treats danger as...', 'It links two opposite ideas—risk and healing—by...'],
+      sample: 'The series deliberately pairs two opposites, showing how the very thing that threatens you can also heal you.'
+    }
+  },
+  {
+    id: 9,
+    chapter: 'Ch.4 Studio Ghibli',
+    sentence: "But then when Kiki lands at her town, you're slapped in the face with the crushing reality of urbanization. This isn't a magical world.",
+    chunks: [
+      { en: 'But then when Kiki lands at her town,', zh: '但随后当琪琪降落在她的小镇时，', role: '时间状语' },
+      { en: "you're slapped in the face with", zh: '你被……迎面扇了一巴掌', role: '被动主干' },
+      { en: 'the crushing reality of urbanization.', zh: '城市化这个压垮人的现实。', role: '介词宾语' },
+      { en: "This isn't a magical world.", zh: '这不是一个魔法世界。', role: '短句定调' }
+    ],
+    recall: {
+      before: "when Kiki lands at her town, you're ",
+      answer: 'slapped in the face with the crushing reality of urbanization',
+      after: '.',
+      hintZh: '被城市化的残酷现实迎面扇了一巴掌'
+    },
+    paraphrase: {
+      promptZh: '用自己的话转述：“琪琪一飞进城市，观众立刻被冰冷的现实生活撞醒了”。',
+      starters: ['The moment Kiki arrives in the city, the audience hits...', 'Instead of magic, the town immediately confronts her with...'],
+      sample: 'As soon as Kiki reaches the town, you are hit hard by how cold and modern the city actually is.'
+    }
+  },
+  {
+    id: 10,
+    chapter: 'Ch.4 Studio Ghibli',
+    sentence: "Kiki is just an echo of a more magical time. There's no place for magic in this city.",
+    chunks: [
+      { en: 'Kiki is just', zh: '琪琪仅仅是', role: '主干' },
+      { en: 'an echo of a more magical time.', zh: '一个更充满魔法的时代的回声（残留）。', role: '表语' },
+      { en: "There's no place for magic in this city.", zh: '这座城市里没有魔法的容身之地。', role: '存在句' }
+    ],
+    recall: {
+      before: 'Kiki is just ',
+      answer: 'an echo of a more magical time',
+      after: ". There's no place for magic in this city.",
+      hintZh: '一个更充满魔法的时代的回声'
+    },
+    paraphrase: {
+      promptZh: '用自己的话转述：“琪琪像是从过去魔法时代留下来的一点影子，城市里已经不需要魔法了”。',
+      starters: ['Kiki feels like a leftover trace from...', 'Modern city life leaves no room for...'],
+      sample: 'Kiki seems like a faint reminder of an older era, because this modern city has no room left for magic.'
+    }
+  },
+  {
+    id: 11,
+    chapter: 'Ch.4 Studio Ghibli',
+    sentence: "She's stuck in this structural framework telling her how to live, what to do, what to enjoy, what to long for.",
+    chunks: [
+      { en: "She's stuck in this structural framework", zh: '她被卡在这个结构化的框架里', role: '主干' },
+      { en: 'telling her how to live, what to do,', zh: '它告诉她怎么活、做什么、', role: '排比前两项' },
+      { en: 'what to enjoy, what to long for.', zh: '享受什么、渴望什么。', role: '排比后两项' }
+    ],
+    recall: {
+      before: "She's stuck in this structural framework telling her ",
+      answer: 'how to live, what to do, what to enjoy, what to long for',
+      after: '.',
+      hintZh: '四连排比：怎么活、做什么、享受什么、渴望什么'
+    },
+    paraphrase: {
+      promptZh: '用自己的话转述：“她被困在一套社会规则里，连喜欢什么、想要什么都被规定好了”。',
+      starters: ['Society boxes her into a rigid system that dictates...', 'Every part of her life—even what she wants—is...'],
+      sample: 'She is trapped inside rigid social rules that dictate not only her actions, but even her personal desires.'
+    }
+  },
+  {
+    id: 12,
+    chapter: 'Ch.5 Lord of the Rings',
+    sentence: 'Unrecognizable ruins of once great buildings. Coveted magical habitations standing on their last fragile legs.',
+    chunks: [
+      { en: 'Unrecognizable ruins of once great buildings.', zh: '曾经宏伟建筑面目全非的废墟。', role: '碎片短语' },
+      { en: 'Coveted magical habitations', zh: '令人向往的魔法居所', role: '中心名词' },
+      { en: 'standing on their last fragile legs.', zh: '依靠最后几条脆弱的腿勉强站立（摇摇欲坠）。', role: '习语修饰' }
+    ],
+    recall: {
+      before: 'Coveted magical habitations ',
+      answer: 'standing on their last fragile legs',
+      after: '.',
+      hintZh: '依靠最后几条脆弱的腿站立（快垮了）'
+    },
+    paraphrase: {
+      promptZh: '用自己的话转述：“那些曾经了不起的魔法建筑如今都破败了，勉强撑着最后一口气”。',
+      starters: ['These once-grand magical places are barely...', 'What used to be treasured sanctuaries are now...'],
+      sample: 'The once-admired magical homes are worn down and barely holding together.'
+    }
+  },
+  {
+    id: 13,
+    chapter: 'Ch.5 Lord of the Rings',
+    sentence: "Making the world more dark and soulless. It's the complete opposite of our contemporary belief of progress.",
+    chunks: [
+      { en: 'Making the world more dark and soulless.', zh: '让世界变得更加阴暗、没有灵魂。', role: '结果' },
+      { en: "It's the complete opposite of", zh: '这与……完全相反', role: '主干' },
+      { en: 'our contemporary belief of progress.', zh: '我们当代对“进步”的信念。', role: '名词短语' }
+    ],
+    recall: {
+      before: "It's ",
+      answer: 'the complete opposite of our contemporary belief of progress',
+      after: '.',
+      hintZh: '与我们当代的进步观完全相反'
+    },
+    paraphrase: {
+      promptZh: '用自己的话转述：“现代人觉得工业发展是进步，但在这里恰恰相反，它让世界变暗了”。',
+      starters: ['Whereas people today see industry as moving forward, this...', 'It flips the modern idea of progress upside down by...'],
+      sample: 'Today we equate technology with progress, yet Tolkien frames it as the exact opposite—a loss of spirit.'
+    }
+  },
+  {
+    id: 14,
+    chapter: 'Ch.5 Lord of the Rings',
+    sentence: 'Almost like Tolkien is making the argument that by straying away from the purity of nature, we are straying away from our own humanity, from our roots.',
+    chunks: [
+      { en: 'Almost like Tolkien is making the argument that', zh: '几乎就像托尔金在提出这个论点：', role: '引出' },
+      { en: 'by straying away from the purity of nature,', zh: '通过偏离自然的纯净，', role: '方式状语' },
+      { en: 'we are straying away from our own humanity, from our roots.', zh: '我们正在偏离我们自己的人性、偏离我们的根。', role: '主干' }
+    ],
+    recall: {
+      before: 'by straying away from the purity of nature, ',
+      answer: 'we are straying away from our own humanity, from our roots',
+      after: '.',
+      hintZh: '我们正在偏离我们自己的人性、偏离我们的根'
+    },
+    paraphrase: {
+      promptZh: '用自己的话转述：“托尔金的意思好像是：人离开自然越远，就越丢失自己本来的样子”。',
+      starters: ['Tolkien seems to suggest that losing touch with nature means...', 'When we drift away from the natural world, we...'],
+      sample: 'Tolkien implies that disconnecting from pure nature also disconnects us from what makes us human.'
+    }
+  },
+  {
+    id: 15,
+    chapter: 'Ch.6 OMORI',
+    sentence: 'This massive, vibrant, colorful playground in Headspace is actually just a pretty underwhelming, trash-littered playground in the real world.',
+    chunks: [
+      { en: 'This massive, vibrant, colorful playground in Headspace', zh: '脑海世界里这个巨大、生机勃勃、五彩斑斓的游乐场', role: '主语' },
+      { en: 'is actually just', zh: '实际上仅仅是', role: '系动词' },
+      { en: 'a pretty underwhelming, trash-littered playground', zh: '一个相当令人失望、遍地垃圾的游乐场', role: '表语' },
+      { en: 'in the real world.', zh: '在现实世界里。', role: '地点' }
+    ],
+    recall: {
+      before: 'is actually just ',
+      answer: 'a pretty underwhelming, trash-littered playground',
+      after: ' in the real world.',
+      hintZh: '一个相当令人失望、遍地垃圾的游乐场'
+    },
+    paraphrase: {
+      promptZh: '用自己的话转述：“梦里那个超热闹漂亮的游乐场，现实里其实又破又脏”。',
+      starters: ['What looks bright and exciting in his head turns out to be...', 'In reality, the colorful dream park is just...'],
+      sample: 'The vivid playground from his imagination is, in real life, a dull and messy park covered in litter.'
+    }
+  },
+  {
+    id: 16,
+    chapter: 'Ch.6 OMORI',
+    sentence: "And I think that's what magic really is. It's an unstructured view of the world, being able to fill in your own meaning where none has already been filled in for you.",
+    chunks: [
+      { en: "It's an unstructured view of the world,", zh: '它是对世界的一种非结构化看法，', role: '定义' },
+      { en: 'being able to fill in your own meaning', zh: '能够自己往里填补意义', role: '动名词解释' },
+      { en: 'where none has already been filled in for you.', zh: '在还没有人替你填好意义的地方。', role: '地点状语' }
+    ],
+    recall: {
+      before: "It's an unstructured view of the world, being able to ",
+      answer: 'fill in your own meaning',
+      after: ' where none has already been filled in for you.',
+      hintZh: '自己往里填补意义'
+    },
+    paraphrase: {
+      promptZh: '用自己的话转述：“所谓魔法，就是世界还没被规则写死之前，你可以自己给它编故事、加意义”。',
+      starters: ['Magic means seeing the world without fixed labels, so you can...', 'When nothing is pre-defined for you, you get to...'],
+      sample: 'Magic is looking at an open world without preset rules and inventing your own meaning for what you see.'
+    }
+  },
+  {
+    id: 17,
+    chapter: 'Ch.6 OMORI',
+    sentence: "It's the blending of imagination and reality, fixating on parts of the world that spark your joy and wonder and omitting what limits or spoils it.",
+    chunks: [
+      { en: "It's the blending of imagination and reality,", zh: '它是想象与现实的混合，', role: '主干' },
+      { en: 'fixating on parts of the world that spark your joy and wonder', zh: '紧盯着世界上那些点燃你喜悦和惊奇的部分', role: '分词 1' },
+      { en: 'and omitting what limits or spoils it.', zh: '并省去（忽略）那些限制或破坏它的东西。', role: '分词 2' }
+    ],
+    recall: {
+      before: 'fixating on parts of the world that spark your joy and wonder and ',
+      answer: 'omitting what limits or spoils it',
+      after: '.',
+      hintZh: '省去/忽略掉限制或破坏它的部分'
+    },
+    paraphrase: {
+      promptZh: '用自己的话转述：“把注意力全放在开心神奇的地方，把扫兴和限制自动屏蔽掉”。',
+      starters: ['Kids focus tightly on what excites them while...', 'It mixes fantasy with real life by keeping the fun parts and...'],
+      sample: 'You blend fantasy with reality by zooming in on what excites you and leaving out whatever ruins the mood.'
+    }
+  },
+  {
+    id: 18,
+    chapter: 'Ch.7 Minecraft',
+    sentence: "You're not out in the woods earning scratches from the branches you pick off the ground or carefully watching your footing as you're climbing a tree.",
+    chunks: [
+      { en: "You're not out in the woods", zh: '你并不是真的在树林外面', role: '主干' },
+      { en: 'earning scratches from the branches you pick off the ground', zh: '因为捡地上的树枝而（在身上）挣来划痕', role: '分词 1' },
+      { en: 'or carefully watching your footing as you climb a tree.', zh: '或者爬树时小心看着脚下的落脚点。', role: '分词 2' }
+    ],
+    recall: {
+      before: "You're not out in the woods ",
+      answer: 'earning scratches from the branches you pick off the ground',
+      after: '.',
+      hintZh: '从地上捡树枝而留下（挣来）划痕'
+    },
+    paraphrase: {
+      promptZh: '用自己的话转述：“你并没有真的在野外玩到被树枝划伤，也没有真在爬树看脚下”。',
+      starters: ['Unlike playing outdoors, you are not actually risking...', 'Sitting indoors means you never actually get...'],
+      sample: 'You are not really outside getting scraped by fallen branches or watching where you step in a real tree.'
+    }
+  },
+  {
+    id: 19,
+    chapter: 'Ch.7 Minecraft',
+    sentence: 'Where the stick challenges my own personal metaphorical and creative thinking, the sword has already done the imagination part for me.',
+    chunks: [
+      { en: 'Where the stick challenges', zh: '在木棍挑战（激发）……的地方，', role: '对比从句' },
+      { en: 'my own personal metaphorical and creative thinking,', zh: '我个人的隐喻思维和创造性思考，', role: '宾语' },
+      { en: 'the sword has already done the imagination part for me.', zh: '那把剑已经替我把“想象”的那部分做完了。', role: '主句' }
+    ],
+    recall: {
+      before: 'Where the stick challenges my own personal metaphorical and creative thinking, ',
+      answer: 'the sword has already done the imagination part for me',
+      after: '.',
+      hintZh: '那把剑已经替我把想象的部分做完了'
+    },
+    paraphrase: {
+      promptZh: '用自己的话转述：“普通木棍逼着我自己去想象它是什么，但游戏里的宝剑已经被设计死了，不用我想”。',
+      starters: ['A plain stick forces me to invent what it is, whereas a designed sword...', 'With a pre-made sword, the designer has already...'],
+      sample: 'A plain stick pushes me to imagine what it could be, while a pre-made sword takes away the need to imagine.'
+    }
+  },
+  {
+    id: 20,
+    chapter: 'Ch.7 Minecraft',
+    sentence: "It's not a matter of a stick and a sword. It's a matter of the world and a mere projection of it. It's a matter of freedom.",
+    chunks: [
+      { en: "It's not a matter of a stick and a sword.", zh: '这不是一根木棍和一把剑的问题。', role: '否定铺垫' },
+      { en: "It's a matter of the world and a mere projection of it.", zh: '这是真实世界和它区区一个投影的问题。', role: '层进' },
+      { en: "It's a matter of freedom.", zh: '这是自由的问题。', role: '收束' }
+    ],
+    recall: {
+      before: "It's not a matter of a stick and a sword. ",
+      answer: "It's a matter of the world and a mere projection of it",
+      after: ". It's a matter of freedom.",
+      hintZh: '这是世界和它区区一个投影的问题'
+    },
+    paraphrase: {
+      promptZh: '用自己的话转述：“重点根本不是木棍和宝剑的区别，而是真实世界和屏幕投影的区别，是自由的区别”。',
+      starters: ['The real issue is not toys or weapons, it is...', 'Ultimately, this comes down to reality versus a simulation—and...'],
+      sample: 'This isn’t really about a stick versus a sword; it’s about real life versus a screen copy, and about being free.'
+    }
+  }
+];

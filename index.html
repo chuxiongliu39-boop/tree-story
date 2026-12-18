@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>句型精听与复述本 · Kids Don't Cut Themselves On Trees Anymore</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <h1>句型精听与复述本</h1>
+    <span id="chapter-tag" class="tag">Ch.1 Intro</span>
+  </div>
+  <div class="nav-controls">
+    <button id="prev-btn" class="btn small" type="button">← 上一句</button>
+    <select id="beat-select" aria-label="选择句子"></select>
+    <button id="next-btn" class="btn small" type="button">下一句 →</button>
+  </div>
+</header>
+
+<main class="container">
+  <!-- Step 1: 盲听原声 -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>1. 盲听原声（先用耳朵抓，不看字）</h2>
+      <div class="speed-group">
+        <button class="btn tiny speed-btn" data-rate="0.75" type="button">0.75x</button>
+        <button class="btn tiny speed-btn active" data-rate="0.9" type="button">0.9x</button>
+        <button class="btn tiny speed-btn" data-rate="1" type="button">1.0x</button>
+      </div>
+    </div>
+    <div class="audio-bar">
+      <button id="play-orig-btn" class="btn primary" type="button">▶ 播放原声</button>
+      <button id="loop-btn" class="btn" type="button">🔁 单句循环：关</button>
+      <button id="reveal-btn" class="btn" type="button">👁 显示原文</button>
+    </div>
+    <p id="orig-sentence" class="orig-text hidden-blur"></p>
+  </section>
+
+  <!-- Step 2: 意群拆解 -->
+  <section class="panel collapsible collapsed" data-step="2">
+    <div class="panel-head toggle-head">
+      <h2>2. 意群拆解（逐块看懂字面意思与结构）</h2>
+      <button class="btn tiny toggle-btn" type="button">展开</button>
+    </div>
+    <div class="panel-body">
+      <div id="chunks-list" class="chunks-list"></div>
+    </div>
+  </section>
+
+  <!-- Step 3: 主动打字还原 -->
+  <section class="panel collapsible collapsed" data-step="3">
+    <div class="panel-head toggle-head">
+      <h2>3. 主动还原（不给选项蒙，自己敲出关键表达）</h2>
+      <div class="head-right">
+        <span id="recall-hint-zh" class="hint-pill"></span>
+        <button class="btn tiny toggle-btn" type="button">展开</button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <p id="recall-frame" class="frame-box"></p>
+      <div class="recall-input-row">
+        <input id="recall-input" type="text" placeholder="在这里输入缺失的英文表达，按回车核对..." autocomplete="off" spellcheck="false" />
+        <button id="check-recall-btn" class="btn primary" type="button">核对</button>
+        <button id="hint-recall-btn" class="btn" type="button">首字母提示</button>
+        <button id="show-recall-btn" class="btn" type="button">看答案</button>
+      </div>
+      <div id="recall-feedback" class="feedback-box" hidden></div>
+    </div>
+  </section>
+
+  <!-- Step 4: 开口复述（录音对比）+ 自己转述 -->
+  <section class="panel collapsible collapsed" data-step="4">
+    <div class="panel-head toggle-head">
+      <h2>4. 开口复述 &amp; 自己转述（说出口才算真正会）</h2>
+      <button class="btn tiny toggle-btn" type="button">展开</button>
+    </div>
+    <div class="panel-body">
+      <div class="speak-grid">
+      <div class="sub-box">
+        <h3>A. 录音跟读对比（Shadowing）</h3>
+        <p class="sub-desc">点开始录音，照着原片节奏完整读一遍，录完直接和原声对比。</p>
+        <div class="audio-bar">
+          <button id="rec-btn" class="btn primary" type="button">🎙 开始录音</button>
+          <button id="play-mine-btn" class="btn" type="button" disabled>▶ 听我的录音</button>
+          <button id="play-compare-btn" class="btn" type="button" disabled>⇄ 原声 → 我的</button>
+        </div>
+        <p id="rec-status" class="status-line"></p>
+      </div>
+
+      <div class="sub-box">
+        <h3>B. 脱稿转述（Paraphrase）</h3>
+        <p id="para-prompt" class="sub-desc"></p>
+        <div id="para-starters" class="starters"></div>
+        <textarea id="para-input" rows="3" placeholder="用你自己的英文写下（或先说再记下）你的转述..."></textarea>
+        <div class="audio-bar" style="margin-top:8px;">
+          <button id="show-para-btn" class="btn" type="button">对照参考转述</button>
+          <button id="mark-done-btn" class="btn primary" type="button">✓ 标记本句已掌握</button>
+        </div>
+        <p id="para-sample" class="sample-box" hidden></p>
+      </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="data.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
