@@ -340,6 +340,44 @@ textarea {
   margin: 4px 0;
 }
 
+.ai-config-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1.5px dashed var(--ink);
+  border-radius: 8px;
+  background: rgba(247, 242, 231, 0.75);
+}
+
+.ai-config-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.ai-config-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ai-config-grid input, .ai-config-grid select {
+  padding: 6px 8px;
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  font-size: 13px;
+  max-width: 100%;
+  background: #fff;
+}
+
+.ai-reply {
+  white-space: pre-wrap;
+  font-size: 14px;
+  line-height: 1.55;
+  margin-top: 6px;
+}
+
 .modal-backdrop {
   position: fixed;
   inset: 0;

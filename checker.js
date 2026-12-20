@@ -235,5 +235,47 @@
     return { empty: false, verdict, level, hit, miss, issues, tips, copyRatio: Math.round((1 - copyRatio) * 100) };
   }
 
-  window.PARAPHRASE_CHECKER = { check: checkParaphrase };
+  async function checkWithAI({ origSentence, intentZh, userText, provider, model, baseUrl, apiKey }) {
+    const prompt = [
+      '你是一位严厉但直接的英语口语/写作老师。请用简洁中文批改学生的英文转述造句（不要废话和过度客套）。',
+      `原句：${origSentence}`,
+      `想表达的意思：${intentZh}`,
+      `学生的造句：${userText}`,
+      '请按以下 3 点输出：',
+      '1. 自然度与准确度（1-10分，一句话说清意思对不对）',
+      '2. 具体问题（指出拼写、语法、中式搭配问题，没有就写无）',
+      '3. 两种更好的地道改写：① 保留学生原句骨架的微调版；② 更地道自然的母语表达版'
+    ].join('\n');
+
+    if (provider === 'gemini') {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model || 'gemini-2.5-flash')}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || '未返回内容';
+    }
+
+    const endpoint = `${(baseUrl || 'https://api.openai.com/v1').replace(/\/+$/, '')}/chat/completions`;
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        model: model || 'gpt-4o-mini',
+        messages: [{ role: 'user', content: prompt }],
+        temperature: 0.4
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+    return data?.choices?.[0]?.message?.content || '未返回内容';
+  }
+
+  window.PARAPHRASE_CHECKER = { check: checkParaphrase, checkWithAI };
 })();

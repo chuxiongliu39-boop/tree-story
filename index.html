@@ -97,10 +97,36 @@
         <div id="para-starters" class="starters"></div>
         <textarea id="para-input" rows="3" placeholder="用你自己的英文写下（或先说再记下）你的转述..."></textarea>
         <div class="audio-bar" style="margin-top:8px;">
-          <button id="check-para-btn" class="btn primary" type="button">🔍 批改我的造句</button>
+          <button id="check-para-btn" class="btn primary" type="button">🔍 本地秒批</button>
+          <button id="ai-check-btn" class="btn primary" type="button">🤖 AI 老师精批</button>
+          <button id="ai-config-btn" class="btn tiny" type="button">⚙ AI 设置</button>
           <button id="save-para-btn" class="btn" type="button">💾 保存这句造句</button>
           <button id="show-para-btn" class="btn" type="button">对照参考转述</button>
           <button id="mark-done-btn" class="btn" type="button">✓ 标记本句已掌握</button>
+        </div>
+        <div id="ai-config-box" class="ai-config-box" hidden>
+          <p class="sub-desc" style="margin-bottom:6px;">Key 仅保存在你当前浏览器的 <code>localStorage</code>，直接从浏览器请求对应接口，不经过任何第三方服务器。</p>
+          <div class="ai-config-grid">
+            <label>服务商
+              <select id="ai-provider">
+                <option value="gemini">Gemini (Google AI)</option>
+                <option value="openai">OpenAI 兼容 (GPT / DeepSeek / Groq)</option>
+              </select>
+            </label>
+            <label>模型名
+              <input id="ai-model" type="text" value="gemini-2.5-flash" />
+            </label>
+            <label id="ai-url-wrap" hidden>接口地址 (Base URL)
+              <input id="ai-base-url" type="text" value="https://api.openai.com/v1" />
+            </label>
+            <label>API Key
+              <input id="ai-key" type="password" placeholder="粘贴你的 API Key..." autocomplete="off" />
+            </label>
+          </div>
+          <div class="audio-bar" style="margin-top:8px;">
+            <button id="save-ai-cfg-btn" class="btn small primary" type="button">保存配置</button>
+            <button id="clear-ai-cfg-btn" class="btn small" type="button">清除 Key</button>
+          </div>
         </div>
         <div id="para-feedback" class="feedback-box" hidden></div>
         <p id="para-saved-msg" class="status-line"></p>

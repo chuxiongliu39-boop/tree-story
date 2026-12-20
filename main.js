@@ -42,6 +42,16 @@
   const paraStarters = el('para-starters');
   const paraInput = el('para-input');
   const checkParaBtn = el('check-para-btn');
+  const aiCheckBtn = el('ai-check-btn');
+  const aiConfigBtn = el('ai-config-btn');
+  const aiConfigBox = el('ai-config-box');
+  const aiProvider = el('ai-provider');
+  const aiModel = el('ai-model');
+  const aiUrlWrap = el('ai-url-wrap');
+  const aiBaseUrl = el('ai-base-url');
+  const aiKeyInput = el('ai-key');
+  const saveAiCfgBtn = el('save-ai-cfg-btn');
+  const clearAiCfgBtn = el('clear-ai-cfg-btn');
   const saveParaBtn = el('save-para-btn');
   const showParaBtn = el('show-para-btn');
   const markDoneBtn = el('mark-done-btn');
@@ -355,6 +365,96 @@
     res.tips.forEach((msg) => lines.push(`<li>${msg}</li>`));
     lines.push(`<li><strong>转述原创度：</strong>${res.copyRatio}%（未直接照搬原词的比例）</li>`);
     paraFeedback.innerHTML = `<strong>${res.verdict}</strong><ul class="fb-list">${lines.join('')}</ul>`;
+  });
+
+  function loadAiConfig() {
+    const cfg = JSON.parse(localStorage.getItem('tree_story_ai_cfg') || '{}');
+    const provider = cfg.provider || 'gemini';
+    aiProvider.value = provider;
+    aiUrlWrap.hidden = provider !== 'openai';
+    aiModel.value = cfg.model || (provider === 'gemini' ? 'gemini-2.5-flash' : 'gpt-4o-mini');
+    aiBaseUrl.value = cfg.baseUrl || 'https://api.openai.com/v1';
+    aiKeyInput.value = cfg.apiKey || '';
+    return {
+      provider,
+      model: aiModel.value.trim(),
+      baseUrl: aiBaseUrl.value.trim(),
+      apiKey: aiKeyInput.value.trim()
+    };
+  }
+  loadAiConfig();
+
+  aiProvider.addEventListener('change', () => {
+    const p = aiProvider.value;
+    aiUrlWrap.hidden = p !== 'openai';
+    aiModel.value = p === 'gemini' ? 'gemini-2.5-flash' : 'gpt-4o-mini';
+  });
+
+  aiConfigBtn.addEventListener('click', () => {
+    aiConfigBox.hidden = !aiConfigBox.hidden;
+  });
+
+  saveAiCfgBtn.addEventListener('click', () => {
+    const cfg = {
+      provider: aiProvider.value,
+      model: aiModel.value.trim(),
+      baseUrl: aiBaseUrl.value.trim(),
+      apiKey: aiKeyInput.value.trim()
+    };
+    localStorage.setItem('tree_story_ai_cfg', JSON.stringify(cfg));
+    aiConfigBox.hidden = true;
+    paraFeedback.hidden = false;
+    paraFeedback.className = 'feedback-box ok';
+    paraFeedback.textContent = cfg.apiKey ? '✓ AI 配置已保存到本地浏览器，现在可以点“🤖 AI 老师精批”了。' : '已保存（尚未填写 API Key）。';
+  });
+
+  clearAiCfgBtn.addEventListener('click', () => {
+    localStorage.removeItem('tree_story_ai_cfg');
+    aiKeyInput.value = '';
+    paraFeedback.hidden = false;
+    paraFeedback.className = 'feedback-box warn';
+    paraFeedback.textContent = '已清除本地保存的 API Key。';
+  });
+
+  aiCheckBtn.addEventListener('click', async () => {
+    const userText = paraInput.value.trim();
+    if (!userText) {
+      paraFeedback.hidden = false;
+      paraFeedback.className = 'feedback-box warn';
+      paraFeedback.textContent = '请先输入你的英文造句再批改。';
+      return;
+    }
+    const cfg = loadAiConfig();
+    if (!cfg.apiKey) {
+      aiConfigBox.hidden = false;
+      paraFeedback.hidden = false;
+      paraFeedback.className = 'feedback-box warn';
+      paraFeedback.textContent = '请先在下方填写你自己的 API Key 并点“保存配置”（仅存本地浏览器）。';
+      return;
+    }
+    const item = DATA[idx];
+    aiCheckBtn.disabled = true;
+    aiCheckBtn.textContent = '🤖 批改中...';
+    paraFeedback.hidden = false;
+    paraFeedback.className = 'feedback-box ok';
+    paraFeedback.textContent = '正在请求 AI 老师逐句批改...';
+    try {
+      const reply = await window.PARAPHRASE_CHECKER.checkWithAI({
+        origSentence: item.sentence,
+        intentZh: item.paraphrase.promptZh,
+        userText,
+        ...cfg
+      });
+      paraFeedback.className = 'feedback-box ok';
+      paraFeedback.innerHTML = '<strong>🤖 AI 老师点评：</strong><div class="ai-reply"></div>';
+      paraFeedback.querySelector('.ai-reply').textContent = reply;
+    } catch (err) {
+      paraFeedback.className = 'feedback-box warn';
+      paraFeedback.textContent = `AI 批改失败：${err.message}`;
+    } finally {
+      aiCheckBtn.disabled = false;
+      aiCheckBtn.textContent = '🤖 AI 老师精批';
+    }
   });
 
   saveParaBtn.addEventListener('click', () => {
