@@ -329,6 +329,80 @@ textarea {
   font-size: 14.5px;
 }
 
+.feedback-box.great { background: rgba(134, 239, 172, 0.42); }
+
+.fb-list {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.fb-list li {
+  margin: 4px 0;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(47, 42, 62, 0.48);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-card {
+  width: min(760px, 95vw);
+  max-height: 85vh;
+  overflow-y: auto;
+  background: var(--card);
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 6px 6px 0 rgba(47, 42, 62, 0.25);
+}
+
+.notebook-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.nb-item {
+  padding: 10px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: #fffcf5;
+}
+
+.nb-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.nb-mine {
+  font-family: "Georgia", serif;
+  font-size: 15px;
+  font-weight: 600;
+  margin: 4px 0;
+}
+
+.nb-orig {
+  font-family: "Georgia", serif;
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+}
+
 @media (max-width: 720px) {
   .chunk-row { grid-template-columns: 1fr; gap: 4px; }
   .speak-grid { grid-template-columns: 1fr; }

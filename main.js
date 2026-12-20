@@ -10,10 +10,13 @@
   let mediaRecorder = null;
   let recChunks = [];
   let isRecording = false;
+  let isComparing = false;
 
   const doneSet = new Set(JSON.parse(localStorage.getItem('tree_story_done') || '[]'));
+  const savedMap = JSON.parse(localStorage.getItem('tree_story_saved') || '{}');
 
   const el = (id) => document.getElementById(id);
+  const notebookBtn = el('notebook-btn');
   const chapterTag = el('chapter-tag');
   const beatSelect = el('beat-select');
   const prevBtn = el('prev-btn');
@@ -33,18 +36,42 @@
   const recBtn = el('rec-btn');
   const playMineBtn = el('play-mine-btn');
   const playCompareBtn = el('play-compare-btn');
+  const stopAllBtn = el('stop-all-btn');
   const recStatus = el('rec-status');
   const paraPrompt = el('para-prompt');
   const paraStarters = el('para-starters');
   const paraInput = el('para-input');
+  const checkParaBtn = el('check-para-btn');
+  const saveParaBtn = el('save-para-btn');
   const showParaBtn = el('show-para-btn');
   const markDoneBtn = el('mark-done-btn');
+  const paraFeedback = el('para-feedback');
+  const paraSavedMsg = el('para-saved-msg');
   const paraSample = el('para-sample');
+  const notebookModal = el('notebook-modal');
+  const notebookList = el('notebook-list');
+  const copyAllBtn = el('copy-all-btn');
+  const closeNbBtn = el('close-nb-btn');
+
+  function updateAudioButtons() {
+    const origPlaying = Boolean(origAudio && !origAudio.paused);
+    const minePlaying = Boolean(myAudio && !myAudio.paused);
+    playOrigBtn.textContent = origPlaying ? '⏸ 暂停原声' : '▶ 播放原声';
+    playMineBtn.textContent = minePlaying ? '⏸ 暂停我的录音' : '▶ 听我的录音';
+    playCompareBtn.textContent = isComparing ? '⏹ 停止对比' : '⇄ 原声 → 我的';
+    stopAllBtn.disabled = !(origPlaying || minePlaying || isComparing);
+  }
 
   function stopAllAudio() {
+    isComparing = false;
     if (origAudio) { origAudio.pause(); origAudio.currentTime = 0; }
     if (myAudio) { myAudio.pause(); myAudio.currentTime = 0; }
-    playOrigBtn.textContent = '▶ 播放原声';
+    updateAudioButtons();
+  }
+
+  function updateNotebookCount() {
+    const count = Object.keys(savedMap).length;
+    notebookBtn.textContent = `📖 我的造句本 (${count})`;
   }
 
   function populateSelect() {
@@ -52,7 +79,7 @@
     DATA.forEach((item, i) => {
       const opt = document.createElement('option');
       opt.value = String(i);
-      const mark = doneSet.has(i) ? '✓ ' : '';
+      const mark = doneSet.has(i) ? '✓ ' : (savedMap[i] ? '★ ' : '');
       opt.textContent = `${mark}${i + 1}/21 · ${item.chapter}`;
       beatSelect.appendChild(opt);
     });
@@ -64,6 +91,7 @@
     if (!item) return;
     stopAllAudio();
     populateSelect();
+    updateNotebookCount();
 
     chapterTag.textContent = `${item.chapter} · ${idx + 1}/21`;
     prevBtn.disabled = idx === 0;
@@ -99,6 +127,7 @@
     playMineBtn.disabled = true;
     playCompareBtn.disabled = true;
     recStatus.textContent = '';
+    updateAudioButtons();
 
     paraPrompt.textContent = item.paraphrase.promptZh;
     paraStarters.innerHTML = '';
@@ -113,7 +142,9 @@
       });
       paraStarters.appendChild(chip);
     });
-    paraInput.value = localStorage.getItem(`tree_para_${idx}`) || '';
+    paraInput.value = localStorage.getItem(`tree_para_${idx}`) || savedMap[idx]?.mine || '';
+    paraFeedback.hidden = true;
+    paraSavedMsg.textContent = savedMap[idx] ? `已保存过这句造句：${savedMap[idx].mine}` : '';
     paraSample.hidden = true;
     paraSample.textContent = `参考转述：${item.paraphrase.sample}`;
     markDoneBtn.textContent = doneSet.has(idx) ? '✓ 已标记掌握（点此取消）' : '✓ 标记本句已掌握';
@@ -121,23 +152,35 @@
 
   function playOriginal(onEnded) {
     stopAllAudio();
+    if (onEnded) isComparing = true;
     origAudio = new Audio(`audio/beat-${idx}.mp3?v=3`);
     origAudio.playbackRate = rate;
     origAudio.loop = looping && !onEnded;
     origAudio.addEventListener('ended', () => {
-      playOrigBtn.textContent = '▶ 播放原声';
-      if (onEnded) onEnded();
+      if (onEnded && isComparing) {
+        onEnded();
+      } else {
+        isComparing = false;
+        updateAudioButtons();
+      }
     });
     origAudio.play().then(() => {
-      playOrigBtn.textContent = '⏸ 暂停原声';
+      updateAudioButtons();
     }).catch(() => {
+      isComparing = false;
+      updateAudioButtons();
       recStatus.textContent = '音频播放被浏览器拦截，请再点一次播放按钮。';
     });
   }
 
   playOrigBtn.addEventListener('click', () => {
     if (origAudio && !origAudio.paused) {
-      stopAllAudio();
+      origAudio.pause();
+      isComparing = false;
+      updateAudioButtons();
+    } else if (origAudio && origAudio.paused && origAudio.currentTime > 0 && !origAudio.ended) {
+      origAudio.play();
+      updateAudioButtons();
     } else {
       playOriginal();
     }
@@ -146,7 +189,7 @@
   loopBtn.addEventListener('click', () => {
     looping = !looping;
     loopBtn.textContent = looping ? '🔁 单句循环：开' : '🔁 单句循环：关';
-    if (origAudio) origAudio.loop = looping;
+    if (origAudio) origAudio.loop = looping && !isComparing;
   });
 
   revealBtn.addEventListener('click', () => {
@@ -240,6 +283,7 @@
         playMineBtn.disabled = false;
         playCompareBtn.disabled = false;
         recStatus.textContent = '录音已保存！点“听我的录音”或“原声 → 我的”直接对比。';
+        updateAudioButtons();
       };
       mediaRecorder.start();
       isRecording = true;
@@ -253,21 +297,84 @@
 
   playMineBtn.addEventListener('click', () => {
     if (!myAudioUrl) return;
+    if (myAudio && !myAudio.paused) {
+      myAudio.pause();
+      isComparing = false;
+      updateAudioButtons();
+      return;
+    }
+    if (myAudio && myAudio.paused && myAudio.currentTime > 0 && !myAudio.ended) {
+      myAudio.play();
+      updateAudioButtons();
+      return;
+    }
     stopAllAudio();
     myAudio = new Audio(myAudioUrl);
-    myAudio.play();
+    myAudio.addEventListener('ended', () => updateAudioButtons());
+    myAudio.play().then(() => updateAudioButtons());
   });
 
   playCompareBtn.addEventListener('click', () => {
     if (!myAudioUrl) return;
+    if (isComparing) {
+      stopAllAudio();
+      return;
+    }
     playOriginal(() => {
+      if (!isComparing) return;
       myAudio = new Audio(myAudioUrl);
-      myAudio.play();
+      myAudio.addEventListener('ended', () => {
+        isComparing = false;
+        updateAudioButtons();
+      });
+      myAudio.play().then(() => updateAudioButtons());
     });
   });
 
+  stopAllBtn.addEventListener('click', stopAllAudio);
+
   paraInput.addEventListener('input', () => {
     localStorage.setItem(`tree_para_${idx}`, paraInput.value);
+  });
+
+  checkParaBtn.addEventListener('click', () => {
+    const item = DATA[idx];
+    const res = window.PARAPHRASE_CHECKER?.check(idx, paraInput.value, item.sentence);
+    if (!res || res.empty) {
+      paraFeedback.hidden = false;
+      paraFeedback.className = 'feedback-box warn';
+      paraFeedback.textContent = '请先输入你的英文造句再批改。';
+      return;
+    }
+    paraFeedback.hidden = false;
+    paraFeedback.className = `feedback-box ${res.level}`;
+    const lines = [];
+    if (res.hit.length) lines.push(`<li><strong>已覆盖语义：</strong>${res.hit.join('、')}</li>`);
+    if (res.miss.length) lines.push(`<li><strong>可能漏掉的语义：</strong>${res.miss.join('、')}</li>`);
+    res.issues.forEach((msg) => lines.push(`<li>${msg}</li>`));
+    res.tips.forEach((msg) => lines.push(`<li>${msg}</li>`));
+    lines.push(`<li><strong>转述原创度：</strong>${res.copyRatio}%（未直接照搬原词的比例）</li>`);
+    paraFeedback.innerHTML = `<strong>${res.verdict}</strong><ul class="fb-list">${lines.join('')}</ul>`;
+  });
+
+  saveParaBtn.addEventListener('click', () => {
+    const text = paraInput.value.trim();
+    if (!text) {
+      paraSavedMsg.textContent = '请先写下你的造句再保存。';
+      return;
+    }
+    const item = DATA[idx];
+    savedMap[idx] = {
+      id: idx,
+      chapter: item.chapter,
+      orig: item.sentence,
+      mine: text,
+      savedAt: new Date().toLocaleString()
+    };
+    localStorage.setItem('tree_story_saved', JSON.stringify(savedMap));
+    updateNotebookCount();
+    populateSelect();
+    paraSavedMsg.textContent = `✓ 已保存！现在造句本共有 ${Object.keys(savedMap).length} 句（点顶部“我的造句本”可随时回顾）。`;
   });
 
   showParaBtn.addEventListener('click', () => {
@@ -280,6 +387,54 @@
     localStorage.setItem('tree_story_done', JSON.stringify([...doneSet]));
     populateSelect();
     markDoneBtn.textContent = doneSet.has(idx) ? '✓ 已标记掌握（点此取消）' : '✓ 标记本句已掌握';
+  });
+
+  function renderNotebook() {
+    const entries = Object.values(savedMap).sort((a, b) => a.id - b.id);
+    notebookList.innerHTML = '';
+    if (!entries.length) {
+      notebookList.innerHTML = '<p class="sub-desc">还没有保存任何造句。在每句第 4 步写好并点击“💾 保存这句造句”后，就会出现在这里供回顾。</p>';
+      return;
+    }
+    entries.forEach((entry) => {
+      const div = document.createElement('div');
+      div.className = 'nb-item';
+      div.innerHTML = `
+        <div class="nb-meta">
+          <span>#${entry.id + 1} · ${entry.chapter} · 保存于 ${entry.savedAt}</span>
+          <button class="btn tiny jump-btn" type="button">跳转修改</button>
+        </div>
+        <p class="nb-mine">${entry.mine}</p>
+        <p class="nb-orig">原句：${entry.orig}</p>
+      `;
+      div.querySelector('.jump-btn').addEventListener('click', () => {
+        idx = entry.id;
+        notebookModal.hidden = true;
+        render();
+      });
+      notebookList.appendChild(div);
+    });
+  }
+
+  notebookBtn.addEventListener('click', () => {
+    renderNotebook();
+    notebookModal.hidden = false;
+  });
+
+  closeNbBtn.addEventListener('click', () => { notebookModal.hidden = true; });
+  notebookModal.addEventListener('click', (e) => {
+    if (e.target === notebookModal) notebookModal.hidden = true;
+  });
+
+  copyAllBtn.addEventListener('click', async () => {
+    const entries = Object.values(savedMap).sort((a, b) => a.id - b.id);
+    if (!entries.length) return;
+    const md = entries.map((e) => `### #${e.id + 1} ${e.chapter}\n- 我的造句：${e.mine}\n- 原句：${e.orig}`).join('\n\n');
+    try {
+      await navigator.clipboard.writeText(md);
+      copyAllBtn.textContent = '✓ 已复制 Markdown';
+      setTimeout(() => { copyAllBtn.textContent = '📋 复制全部造句'; }, 2000);
+    } catch {}
   });
 
   prevBtn.addEventListener('click', () => { if (idx > 0) { idx -= 1; render(); } });

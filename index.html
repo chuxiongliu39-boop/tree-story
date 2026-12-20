@@ -13,6 +13,7 @@
     <span id="chapter-tag" class="tag">Ch.1 Intro</span>
   </div>
   <div class="nav-controls">
+    <button id="notebook-btn" class="btn small primary" type="button">📖 我的造句本 (0)</button>
     <button id="prev-btn" class="btn small" type="button">← 上一句</button>
     <select id="beat-select" aria-label="选择句子"></select>
     <button id="next-btn" class="btn small" type="button">下一句 →</button>
@@ -85,6 +86,7 @@
           <button id="rec-btn" class="btn primary" type="button">🎙 开始录音</button>
           <button id="play-mine-btn" class="btn" type="button" disabled>▶ 听我的录音</button>
           <button id="play-compare-btn" class="btn" type="button" disabled>⇄ 原声 → 我的</button>
+          <button id="stop-all-btn" class="btn" type="button" disabled>⏹ 停止播放</button>
         </div>
         <p id="rec-status" class="status-line"></p>
       </div>
@@ -95,9 +97,13 @@
         <div id="para-starters" class="starters"></div>
         <textarea id="para-input" rows="3" placeholder="用你自己的英文写下（或先说再记下）你的转述..."></textarea>
         <div class="audio-bar" style="margin-top:8px;">
+          <button id="check-para-btn" class="btn primary" type="button">🔍 批改我的造句</button>
+          <button id="save-para-btn" class="btn" type="button">💾 保存这句造句</button>
           <button id="show-para-btn" class="btn" type="button">对照参考转述</button>
-          <button id="mark-done-btn" class="btn primary" type="button">✓ 标记本句已掌握</button>
+          <button id="mark-done-btn" class="btn" type="button">✓ 标记本句已掌握</button>
         </div>
+        <div id="para-feedback" class="feedback-box" hidden></div>
+        <p id="para-saved-msg" class="status-line"></p>
         <p id="para-sample" class="sample-box" hidden></p>
       </div>
       </div>
@@ -105,7 +111,22 @@
   </section>
 </main>
 
+<!-- Saved Sentences Review Modal -->
+<div id="notebook-modal" class="modal-backdrop" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="nb-title">
+    <div class="panel-head">
+      <h2 id="nb-title">📖 我的造句本（已保存回顾）</h2>
+      <div class="audio-bar">
+        <button id="copy-all-btn" class="btn small primary" type="button">📋 复制全部造句</button>
+        <button id="close-nb-btn" class="btn small" type="button">关闭</button>
+      </div>
+    </div>
+    <div id="notebook-list" class="notebook-list"></div>
+  </div>
+</div>
+
 <script src="data.js"></script>
+<script src="checker.js"></script>
 <script src="main.js"></script>
 </body>
 </html>
