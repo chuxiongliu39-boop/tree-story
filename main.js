@@ -99,6 +99,7 @@
   function render() {
     const item = DATA[idx];
     if (!item) return;
+    revealed = false;
     stopAllAudio();
     populateSelect();
     updateNotebookCount();
