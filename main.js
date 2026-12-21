@@ -22,6 +22,7 @@
   const prevBtn = el('prev-btn');
   const nextBtn = el('next-btn');
   const playOrigBtn = el('play-orig-btn');
+  const replayOrigBtn = el('replay-orig-btn');
   const loopBtn = el('loop-btn');
   const revealBtn = el('reveal-btn');
   const origSentence = el('orig-sentence');
@@ -195,6 +196,10 @@
     } else {
       playOriginal();
     }
+  });
+
+  replayOrigBtn.addEventListener('click', () => {
+    playOriginal();
   });
 
   loopBtn.addEventListener('click', () => {
