@@ -372,7 +372,8 @@
     const provider = cfg.provider || 'gemini';
     aiProvider.value = provider;
     aiUrlWrap.hidden = provider !== 'openai';
-    aiModel.value = cfg.model || (provider === 'gemini' ? 'gemini-2.5-flash' : 'gpt-4o-mini');
+    const savedModel = cfg.model === 'gemini-2.5-flash' ? 'gemini-3.5-flash-lite' : cfg.model;
+    aiModel.value = savedModel || (provider === 'gemini' ? 'gemini-3.5-flash-lite' : 'gpt-4o-mini');
     aiBaseUrl.value = cfg.baseUrl || 'https://api.openai.com/v1';
     aiKeyInput.value = cfg.apiKey || '';
     return {
@@ -387,7 +388,7 @@
   aiProvider.addEventListener('change', () => {
     const p = aiProvider.value;
     aiUrlWrap.hidden = p !== 'openai';
-    aiModel.value = p === 'gemini' ? 'gemini-2.5-flash' : 'gpt-4o-mini';
+    aiModel.value = p === 'gemini' ? 'gemini-3.5-flash-lite' : 'gpt-4o-mini';
   });
 
   aiConfigBtn.addEventListener('click', () => {
