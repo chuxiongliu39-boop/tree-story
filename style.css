@@ -12,8 +12,11 @@
 
 * { box-sizing: border-box; }
 
-body {
+html, body {
   margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  width: 100%;
   background: var(--paper);
   color: var(--ink);
   font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -304,10 +307,14 @@ select {
 .starter-chip {
   cursor: pointer;
   font-size: 12px;
-  padding: 3px 8px;
+  padding: 4px 8px;
   border-radius: 6px;
   border: 1px dashed var(--ink);
   background: #fff;
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+  word-break: break-word;
 }
 
 textarea {
@@ -360,6 +367,7 @@ textarea {
   gap: 3px;
   font-size: 12px;
   font-weight: 600;
+  min-width: 0;
 }
 
 .ai-config-grid input, .ai-config-grid select {
@@ -367,6 +375,8 @@ textarea {
   border: 1.5px solid var(--ink);
   border-radius: 6px;
   font-size: 13px;
+  width: 100%;
+  min-width: 0;
   max-width: 100%;
   background: #fff;
 }
@@ -442,6 +452,12 @@ textarea {
 }
 
 @media (max-width: 720px) {
+  .topbar { padding: 8px 12px; }
+  .container { width: 94vw; margin: 12px auto 36px; gap: 12px; }
+  .panel { padding: 12px; }
+  .sub-box { padding: 10px; min-width: 0; }
   .chunk-row { grid-template-columns: 1fr; gap: 4px; }
   .speak-grid { grid-template-columns: 1fr; }
+  .ai-config-grid { grid-template-columns: 1fr; }
+  .recall-input-row input { min-width: 0; width: 100%; }
 }
