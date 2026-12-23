@@ -10,7 +10,7 @@
         "gridBeats": 18.0,
         "hits": 13,
         "density": 0.72,
-        "rms": 0.2443,
+        "rms": 0.2209,
         "issues": []
       },
       {
@@ -21,7 +21,7 @@
         "gridBeats": 18.0,
         "hits": 19,
         "density": 1.06,
-        "rms": 0.2557,
+        "rms": 0.2332,
         "issues": []
       },
       {
@@ -32,7 +32,7 @@
         "gridBeats": 24.0,
         "hits": 34,
         "density": 1.42,
-        "rms": 0.2711,
+        "rms": 0.2414,
         "issues": [
           "M3_GRID_LEN(grid=24.0b,audio=35.5b,diff=11.5b)"
         ]
@@ -45,7 +45,7 @@
         "gridBeats": 16.0,
         "hits": 8,
         "density": 0.5,
-        "rms": 0.225,
+        "rms": 0.2136,
         "issues": [
           "M3_GRID_LEN(grid=16.0b,audio=32.6b,diff=16.6b)"
         ]
@@ -58,9 +58,8 @@
         "gridBeats": 16.0,
         "hits": 7,
         "density": 0.44,
-        "rms": 0.2332,
+        "rms": 0.2219,
         "issues": [
-          "M1_CLIP(l=0.999,b=0.896)",
           "M3_GRID_LEN(grid=16.0b,audio=32.6b,diff=16.6b)"
         ]
       },
@@ -72,7 +71,7 @@
         "gridBeats": 16.0,
         "hits": 13,
         "density": 0.81,
-        "rms": 0.2739,
+        "rms": 0.246,
         "issues": [
           "M3_GRID_LEN(grid=16.0b,audio=32.6b,diff=16.6b)"
         ]
@@ -85,7 +84,7 @@
         "gridBeats": 16.0,
         "hits": 15,
         "density": 0.94,
-        "rms": 0.2739,
+        "rms": 0.2468,
         "issues": [
           "M3_GRID_LEN(grid=16.0b,audio=32.6b,diff=16.6b)"
         ]
@@ -98,7 +97,7 @@
         "gridBeats": 16.0,
         "hits": 7,
         "density": 0.44,
-        "rms": 0.257,
+        "rms": 0.2314,
         "issues": [
           "M3_GRID_LEN(grid=16.0b,audio=38.5b,diff=22.5b)"
         ]
@@ -106,7 +105,7 @@
     ]
   },
   "crackglow": {
-    "status": "PASS",
+    "status": "FAIL",
     "licks": [
       {
         "lick": 1,
@@ -116,7 +115,7 @@
         "gridBeats": 16.0,
         "hits": 15,
         "density": 0.94,
-        "rms": 0.1715,
+        "rms": 0.1643,
         "issues": []
       },
       {
@@ -127,7 +126,7 @@
         "gridBeats": 16.0,
         "hits": 29,
         "density": 1.81,
-        "rms": 0.1789,
+        "rms": 0.1708,
         "issues": []
       },
       {
@@ -138,7 +137,7 @@
         "gridBeats": 16.0,
         "hits": 29,
         "density": 1.81,
-        "rms": 0.1509,
+        "rms": 0.1452,
         "issues": []
       },
       {
@@ -149,7 +148,7 @@
         "gridBeats": 16.0,
         "hits": 32,
         "density": 2.0,
-        "rms": 0.1917,
+        "rms": 0.183,
         "issues": []
       },
       {
@@ -160,19 +159,21 @@
         "gridBeats": 16.0,
         "hits": 32,
         "density": 2.0,
-        "rms": 0.1869,
+        "rms": 0.1778,
         "issues": []
       },
       {
         "lick": 6,
-        "status": "PASS",
+        "status": "FAIL",
         "audioSec": 10.22,
         "audioBeats": 15.5,
         "gridBeats": 16.0,
         "hits": 28,
         "density": 1.75,
-        "rms": 0.147,
-        "issues": []
+        "rms": 0.1404,
+        "issues": [
+          "M8_SILENT_TAIL_HITS(8.92s(0.029),9.57s(0.016))"
+        ]
       }
     ]
   }

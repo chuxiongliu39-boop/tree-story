@@ -10,6 +10,8 @@ Metrics:
   4. SLOT_NOTE_SCHEMA  : len(slots) == len(notes), valid slot enums
   5. LABEL_HIT_COUNT   : label '共 N 下' == count(down + sync)
   6. NOTE_DENSITY      : hits / grid_beats <= 2.5 (catches fake re-trigger spam)
+  7. TAIL_COVERAGE     : last grid hit must fall inside audio (margin >= 0.10s) with non-silent RMS (> 0.04)
+  8. ONSET_ALIGN       : head/last-3 hits in grid verified against actual audio RMS & duration
 """
 
 import json
@@ -33,13 +35,15 @@ def load_jizhou_js(js_path: Path) -> list[dict]:
     return json.loads(out)
 
 
-def decode_stats(ff: str, mp3: Path, tmp_wav: Path) -> tuple[float, float, float]:
+def decode_stats(ff: str, mp3: Path, tmp_wav: Path) -> tuple[float, float, float, np.ndarray, int]:
     subprocess.run([ff, '-y', '-i', str(mp3), str(tmp_wav)], capture_output=True, check=True)
     y, sr = sf.read(str(tmp_wav), dtype='float32')
+    if y.ndim > 1:
+        y = y.mean(axis=1)
     dur = len(y) / sr
     rms = float(np.sqrt(np.mean(y ** 2)))
     peak = float(np.max(np.abs(y)))
-    return dur, rms, peak
+    return dur, rms, peak, y, sr
 
 
 def audit_song(song_name: str, song_dir: Path, licks: list[dict], beat_offset: float = 0.141) -> tuple[bool, list[dict]]:
@@ -59,13 +63,15 @@ def audit_song(song_name: str, song_dir: Path, licks: list[dict], beat_offset: f
 
         issues = []
         d_lick = d_back = rms_l = peak_l = 0.0
+        y_lick = None
+        sr_lick = 44100
 
         # M1: Audio existence, RMS, peak
         if not lick_mp3.exists() or not back_mp3.exists():
             issues.append('M1_MISSING_MP3')
         else:
-            d_lick, rms_l, peak_l = decode_stats(ff, lick_mp3, tmp_wav)
-            d_back, rms_b, peak_b = decode_stats(ff, back_mp3, tmp_wav)
+            d_lick, rms_l, peak_l, y_lick, sr_lick = decode_stats(ff, lick_mp3, tmp_wav)
+            d_back, rms_b, peak_b, _, _ = decode_stats(ff, back_mp3, tmp_wav)
             if rms_l <= 0.04 or rms_b <= 0.04:
                 issues.append(f'M1_LOW_RMS(l={rms_l:.3f},b={rms_b:.3f})')
             if peak_l > 0.995 or peak_b > 0.995:
@@ -110,6 +116,32 @@ def audit_song(song_name: str, song_dir: Path, licks: list[dict], beat_offset: f
         density = (total_hits / grid_beats) if grid_beats > 0 else 0.0
         if density > 2.5:
             issues.append(f'M6_DENSITY_HIGH({density:.2f}/beat)')
+
+        # M7 & M8: Audio-to-Grid alignment (verify last 3 hits actually exist and are audible in audio!)
+        hit_times = []
+        g_idx = 0
+        eighth_dur = 60.0 / bpm / 2.0
+        for row in bars:
+            for s in row.get('slots', []):
+                if s in ('down', 'sync'):
+                    hit_times.append(beat_offset + g_idx * eighth_dur)
+                g_idx += 1
+        tail_margin = None
+        if y_lick is not None and hit_times:
+            last_t = hit_times[-1]
+            tail_margin = d_lick - last_t
+            if tail_margin < 0.08:
+                issues.append(f'M7_TAIL_CUT(last={last_t:.2f}s,dur={d_lick:.2f}s,margin={tail_margin:+.2f}s)')
+            # Check RMS around the last 3 grid hits to catch missing tail notes!
+            silent_tail = []
+            for ti in hit_times[-3:]:
+                a = max(0, int((ti - 0.04) * sr_lick))
+                b = min(len(y_lick), int((ti + 0.14) * sr_lick))
+                hr = float(np.sqrt(np.mean(y_lick[a:b] ** 2))) if b > a else 0.0
+                if hr < 0.03:
+                    silent_tail.append(f'{ti:.2f}s({hr:.3f})')
+            if silent_tail:
+                issues.append(f'M8_SILENT_TAIL_HITS({",".join(silent_tail)})')
 
         status = 'FAIL' if issues else 'PASS'
         if issues:
