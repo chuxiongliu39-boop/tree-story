@@ -368,8 +368,9 @@
         <button class="btn tiny row-play-btn" data-row="${rIdx}" type="button">▶ 只听这行</button>
       </div>`;
       const cellsHtml = row.slots.map((cls, ci) => {
-        const sub = row.notes && row.notes[ci] ? `<br><small>${row.notes[ci]}</small>` : '';
-        return `<div class="r-cell ${cls}">${labels[ci]}${sub}</div>`;
+        const noteText = row.notes && row.notes[ci] ? row.notes[ci] : '';
+        const noteHtml = noteText ? `<span class="r-note">${noteText}</span>` : '';
+        return `<div class="r-cell ${cls}"><span class="r-beat">${labels[ci]}</span>${noteHtml}</div>`;
       }).join('');
       const colCls = row.slots.length === 8 ? 'r-cells cols-8' : 'r-cells';
       wrap.innerHTML = `${headHtml}<div class="${colCls}">${cellsHtml}</div>`;
@@ -616,8 +617,9 @@
     tapTrack.style.gap = '6px';
     tapTrack.innerHTML = rows.map((row) => {
       const cells = row.slots.map((cls, ci) => {
-        const sub = row.notes && row.notes[ci] ? `<br><small>${row.notes[ci]}</small>` : '';
-        return `<div class="r-cell ${cls}">${SLOT_LABELS[ci]}${sub}</div>`;
+        const noteText = row.notes && row.notes[ci] ? row.notes[ci] : '';
+        const noteHtml = noteText ? `<span class="r-note">${noteText}</span>` : '';
+        return `<div class="r-cell ${cls}"><span class="r-beat">${SLOT_LABELS[ci]}</span>${noteHtml}</div>`;
       }).join('');
       const head = rows.length > 1 ? `<div class="r-row-label" style="margin-bottom:2px;">${row.label.split('（')[0]}</div>` : '';
       const colCls = row.slots.length === 8 ? 'r-cells cols-8' : 'r-cells';
