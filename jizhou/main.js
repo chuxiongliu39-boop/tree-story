@@ -40,6 +40,7 @@
   const nextBtn = el('next-btn');
   const lickTitle = el('lick-title');
   const playOrigBtn = el('play-orig-btn');
+  const restartOrigBtn = el('restart-orig-btn');
   const loopBtn = el('loop-btn');
   const metroBtn = el('metro-btn');
   const syncMetroChk = el('sync-metro-chk');
@@ -332,6 +333,10 @@
       });
     }
     else playOriginal();
+  });
+
+  restartOrigBtn.addEventListener('click', () => {
+    playOriginal();
   });
 
   loopBtn.addEventListener('click', () => {
