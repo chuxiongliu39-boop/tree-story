@@ -113,18 +113,28 @@
     return audioCtx;
   }
 
-  function woodblock(freq = 900, vol = 0.18, dur = 0.05) {
+  function woodblock(freq = 900, vol = 0.65, dur = 0.06) {
     const ctx = getCtx();
     const osc = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
     const g = ctx.createGain();
+    const boosted = Math.min(0.95, vol);
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(freq, ctx.currentTime);
-    g.gain.setValueAtTime(vol, ctx.currentTime);
+    osc2.type = 'square';
+    osc2.frequency.setValueAtTime(freq * 1.0, ctx.currentTime);
+    const g2 = ctx.createGain();
+    g2.gain.value = 0.35;
+    g.gain.setValueAtTime(boosted, ctx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
     osc.connect(g);
+    osc2.connect(g2);
+    g2.connect(g);
     g.connect(ctx.destination);
     osc.start();
+    osc2.start();
     osc.stop(ctx.currentTime + dur + 0.01);
+    osc2.stop(ctx.currentTime + dur + 0.01);
   }
 
   function effectiveBpm() {
@@ -141,7 +151,7 @@
       d.classList.toggle('on', i === b);
       d.classList.toggle('beat1', i === 0);
     });
-    woodblock(b === 0 ? 1200 : 800, b === 0 ? 0.2 : 0.12);
+    woodblock(b === 0 ? 1250 : 850, b === 0 ? 0.92 : 0.68, 0.065);
   }
 
   function stopSyncMetro() {
@@ -456,9 +466,9 @@
       const item = sequence[step % sequence.length];
       rhythmGrids.querySelectorAll('.r-cell').forEach((c) => c.classList.remove('active'));
       item.cell.classList.add('active');
-      if (item.kind === 'down') woodblock(1100, 0.24);
-      else if (item.kind === 'sync') woodblock(1450, 0.24);
-      else if (rhythmPulseChk.checked && item.ci % 2 === 0) woodblock(480, 0.08);
+      if (item.kind === 'down') woodblock(1100, 0.88, 0.065);
+      else if (item.kind === 'sync') woodblock(1500, 0.92, 0.065);
+      else if (rhythmPulseChk.checked && item.ci % 2 === 0) woodblock(520, 0.45, 0.05);
       step++;
     };
     run();
@@ -559,7 +569,7 @@
   function registerTap() {
     if (!tapRunning) return;
     const now = performance.now() - tapStartMs;
-    woodblock(1350, 0.2, 0.04);
+    woodblock(1350, 0.85, 0.05);
     let bestI = -1, bestAbs = 180;
     tapTargets.forEach((t, i) => {
       if (tapResults[i] !== null) return;
@@ -612,7 +622,7 @@
       if (step < 0) {
         if (step % 2 === 0) {
           const countNum = Math.floor((step + 8) / 2) + 1;
-          woodblock(countNum === 1 ? 1200 : 850, 0.2);
+          woodblock(countNum === 1 ? 1250 : 850, countNum === 1 ? 0.92 : 0.68, 0.065);
           tapFeedback.textContent = `预备拍：${countNum} / 4（准备只在绿/橙格按空格）`;
         }
       } else if (step < totalSteps) {
@@ -621,7 +631,7 @@
           tapRunning = true;
           tapFeedback.textContent = rows.length > 1 ? '开始连敲！跨行无缝衔接，只在绿/橙格按空格！' : '开始！只在绿/橙格按空格键！';
         }
-        if (step % 2 === 0) woodblock(500, 0.08);
+        if (step % 2 === 0) woodblock(520, 0.48, 0.05);
         cells.forEach((c, ci) => c.classList.toggle('active', ci === step));
       } else {
         clearInterval(tapTimer);
