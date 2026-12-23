@@ -1276,7 +1276,7 @@
   async function boot() {
     if (SONG_SLUG) {
       try {
-        const res = await fetch(`../songs/${SONG_SLUG}/data.json?v=4`);
+        const res = await fetch(`../songs/${SONG_SLUG}/data.json?v=5`);
         if (res.ok) {
           const song = await res.json();
           LICKS = song.licks || [];
