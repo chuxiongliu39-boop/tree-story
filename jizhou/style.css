@@ -206,6 +206,9 @@ select {
 .r-cells.cols-8 {
   grid-template-columns: repeat(8, 1fr);
 }
+.r-cells.cols-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
 .r-cell {
   display: flex;
   flex-direction: column;

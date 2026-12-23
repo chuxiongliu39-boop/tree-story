@@ -22,8 +22,8 @@ window.GUITAR_LICKS = [
         },
         {
           label: 'Bar 5 前半收口（带括号延音 + 连音滑奏，不新拨弦）',
-          slots: ['tie','tie','tie','tie','rest','rest','rest','rest'],
-          notes: ['(2)延','延','滑3','回2','休','','','']
+          slots: ['tie','tie','tie','tie'],
+          notes: ['(2)延','延','滑3','回2']
         }
       ],
       tapPattern: [0, 3.5, 6, 6.5, 7, 7.5]
@@ -63,8 +63,8 @@ window.GUITAR_LICKS = [
       bars: [
         {
           label: 'Bar 5 后半抢拍（共 3 下：6 7 1）',
-          slots: ['rest','rest','rest','rest','rest','sync','down','sync'],
-          notes: ['','','','','休','6','7','1']
+          slots: ['rest','sync','down','sync'],
+          notes: ['休','6','7','1']
         },
         {
           label: 'Bar 6-7 延音与半音推弦（共 5 下）',

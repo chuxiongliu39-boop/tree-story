@@ -432,7 +432,7 @@
         const noteHtml = noteText ? `<span class="r-note">${noteText}</span>` : '';
         return `<div class="r-cell ${cls}"><span class="r-beat">${labels[ci]}</span>${noteHtml}</div>`;
       }).join('');
-      const colCls = row.slots.length === 8 ? 'r-cells cols-8' : 'r-cells';
+      const colCls = row.slots.length <= 8 ? `r-cells cols-${row.slots.length}` : 'r-cells';
       wrap.innerHTML = `${headHtml}<div class="${colCls}">${cellsHtml}</div>`;
       wrap.querySelector('.row-play-btn').addEventListener('click', () => playRhythmRows([rIdx]));
       rhythmGrids.appendChild(wrap);
@@ -714,7 +714,7 @@
         return `<div class="r-cell ${cls}"><span class="r-beat">${SLOT_LABELS[ci]}</span>${noteHtml}</div>`;
       }).join('');
       const head = rows.length > 1 ? `<div class="r-row-label" style="margin-bottom:2px;">${row.label.split('（')[0]}</div>` : '';
-      const colCls = row.slots.length === 8 ? 'r-cells cols-8' : 'r-cells';
+      const colCls = row.slots.length <= 8 ? `r-cells cols-${row.slots.length}` : 'r-cells';
       return `<div>${head}<div class="${colCls}">${cells}</div></div>`;
     }).join('');
   }
@@ -1276,7 +1276,7 @@
   async function boot() {
     if (SONG_SLUG) {
       try {
-        const res = await fetch(`../songs/${SONG_SLUG}/data.json?v=3`);
+        const res = await fetch(`../songs/${SONG_SLUG}/data.json?v=4`);
         if (res.ok) {
           const song = await res.json();
           LICKS = song.licks || [];
