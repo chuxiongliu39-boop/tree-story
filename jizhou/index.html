@@ -145,12 +145,13 @@
           <div class="audio-bar">
             <button id="rec-btn" class="btn primary" type="button">🎙 开始录音</button>
             <button id="play-mine-btn" class="btn" type="button" disabled>▶ 听我的录音</button>
+            <button id="play-mix-btn" class="btn primary" type="button" disabled>🎧 伴奏 + 我的</button>
             <button id="play-compare-btn" class="btn" type="button" disabled>⇄ 原曲 → 我的</button>
             <button id="stop-all-btn" class="btn" type="button" disabled>⏹ 停止播放</button>
           </div>
           <div class="vol-grid">
-            <label>原曲 / 伴奏音量：<strong id="orig-vol-val">40%</strong>
-              <input id="orig-vol-slider" type="range" min="0" max="100" value="40" />
+            <label>原曲 / 伴奏音量：<strong id="orig-vol-val">50%</strong>
+              <input id="orig-vol-slider" type="range" min="0" max="100" value="50" />
             </label>
             <label>我的录音增益（QC 干声建议 200%+）：<strong id="mine-gain-val">200%</strong>
               <input id="mine-gain-slider" type="range" min="50" max="400" value="200" />
@@ -213,6 +214,6 @@
 </div>
 
 <script src="data.js"></script>
-<script src="main.js?v=3"></script>
+<script src="main.js?v=4"></script>
 </body>
 </html>

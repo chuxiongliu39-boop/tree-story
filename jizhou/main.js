@@ -17,6 +17,7 @@
   let recBackingSrc = null;
   let recBackingGainNode = null;
   let recSessionId = 0;
+  let isMixing = false;
   const backingBufferCache = new Map();
   let isComparing = false;
 
@@ -82,6 +83,7 @@
   const recBackingSelect = el('rec-backing-select');
   const recBtn = el('rec-btn');
   const playMineBtn = el('play-mine-btn');
+  const playMixBtn = el('play-mix-btn');
   const playCompareBtn = el('play-compare-btn');
   let origVol = Number(localStorage.getItem('jizhou_orig_vol') || '40') / 100;
   let mineGain = Number(localStorage.getItem('jizhou_mine_gain') || '200') / 100;
@@ -216,9 +218,10 @@
     const origPlaying = Boolean(origAudio && !origAudio.paused);
     const minePlaying = Boolean(myAudioPlaying || (myAudio && !myAudio.paused));
     playOrigBtn.textContent = origPlaying ? '⏸ 暂停原曲' : '▶ 播放原曲乐句';
-    playMineBtn.textContent = minePlaying ? '⏸ 暂停我的录音' : '▶ 听我的录音';
+    playMineBtn.textContent = (minePlaying && !isMixing && !isComparing) ? '⏸ 暂停我的录音' : '▶ 听我的录音';
+    playMixBtn.textContent = isMixing ? '⏹ 停止合奏' : '🎧 伴奏 + 我的';
     playCompareBtn.textContent = isComparing ? '⏹ 停止对比' : '⇄ 原曲 → 我的';
-    stopAllBtn.disabled = !(origPlaying || minePlaying || isComparing);
+    stopAllBtn.disabled = !(origPlaying || minePlaying || isMixing || isComparing);
   }
 
   function stopMyAudio() {
@@ -262,6 +265,7 @@
 
   function stopAllAudio() {
     isComparing = false;
+    isMixing = false;
     stopSyncMetro();
     stopRecAccomp();
     if (origAudio) { origAudio.pause(); origAudio.currentTime = 0; }
@@ -380,6 +384,7 @@
     myAudioBlob = null;
     myAudioBuffer = null;
     playMineBtn.disabled = true;
+    playMixBtn.disabled = true;
     playCompareBtn.disabled = true;
     recStatus.textContent = '';
     updateAudioButtons();
@@ -813,8 +818,9 @@
           myAudioBuffer = buf;
         }).catch(() => {});
         playMineBtn.disabled = false;
+        playMixBtn.disabled = false;
         playCompareBtn.disabled = false;
-        recStatus.textContent = '吉他录音已保存！点“听我的录音”或“原曲 → 我的”对比。';
+        recStatus.textContent = '吉他录音已保存！点“🎧 伴奏 + 我的”合奏试听，或“听我的录音 / 原曲 → 我的”对比。';
         updateAudioButtons();
       };
       if (mode === 'metro') {
@@ -920,6 +926,65 @@
     if (myAudioPlaying) { stopMyAudio(); isComparing = false; updateAudioButtons(); return; }
     stopAllAudio();
     playMineWithGain();
+  });
+
+  playMixBtn.addEventListener('click', async () => {
+    if (!myAudioUrl && !myAudioBuffer) return;
+    if (isMixing) { stopAllAudio(); return; }
+    stopAllAudio();
+    const ctx = getCtx();
+    if (ctx.state === 'suspended') await ctx.resume();
+    isMixing = true;
+    updateAudioButtons();
+    try {
+      const [backingBuf, mineBuf] = await Promise.all([
+        loadBackingBuffer(idx),
+        myAudioBuffer
+          ? Promise.resolve(myAudioBuffer)
+          : myAudioBlob.arrayBuffer().then((arr) => ctx.decodeAudioData(arr)).then((b) => { myAudioBuffer = b; return b; })
+      ]);
+      if (!isMixing) return;
+      const startAt = ctx.currentTime + 0.03;
+
+      const bSrc = ctx.createBufferSource();
+      const bGain = ctx.createGain();
+      bSrc.buffer = backingBuf;
+      bSrc.playbackRate.value = rate;
+      bGain.gain.value = origVol;
+      bSrc.connect(bGain);
+      bGain.connect(ctx.destination);
+      recBackingSrc = bSrc;
+      recBackingGainNode = bGain;
+
+      const mSrc = ctx.createBufferSource();
+      const mGain = ctx.createGain();
+      mSrc.buffer = mineBuf;
+      mGain.gain.value = mineGain;
+      mSrc.connect(mGain);
+      mGain.connect(ctx.destination);
+      myBufSrc = mSrc;
+      myGainNode = mGain;
+      myAudioPlaying = true;
+
+      let endedCount = 0;
+      const checkDone = () => {
+        endedCount++;
+        if (endedCount >= 2 && isMixing) {
+          stopAllAudio();
+        }
+      };
+      bSrc.onended = () => { if (recBackingSrc === bSrc) recBackingSrc = null; checkDone(); };
+      mSrc.onended = () => { if (myBufSrc === mSrc) { myBufSrc = null; myAudioPlaying = false; } checkDone(); };
+
+      bSrc.start(startAt);
+      mSrc.start(startAt);
+      recStatus.textContent = `● 正在合奏回放：去吉他伴奏 ${Math.round(origVol * 100)}% + 我的录音 ${Math.round(mineGain * 100)}%（可实时拖动下方滑块调混音比例）`;
+      updateAudioButtons();
+    } catch (err) {
+      isMixing = false;
+      recStatus.textContent = `⚠ 合奏回放失败：${err.message || err}`;
+      updateAudioButtons();
+    }
   });
 
   playCompareBtn.addEventListener('click', () => {
