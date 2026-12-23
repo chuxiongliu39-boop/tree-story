@@ -85,8 +85,9 @@
   const playMineBtn = el('play-mine-btn');
   const playMixBtn = el('play-mix-btn');
   const playCompareBtn = el('play-compare-btn');
-  let origVol = Number(localStorage.getItem('jizhou_orig_vol') || '40') / 100;
+  let origVol = Number(localStorage.getItem('jizhou_orig_vol') || '50') / 100;
   let mineGain = Number(localStorage.getItem('jizhou_mine_gain') || '200') / 100;
+  let mixOffsetMs = Number(localStorage.getItem('jizhou_mix_off_ms') || '0');
   let myGainNode = null;
   let myAudioSrc = null;
 
@@ -95,6 +96,8 @@
   const origVolVal = el('orig-vol-val');
   const mineGainSlider = el('mine-gain-slider');
   const mineGainVal = el('mine-gain-val');
+  const mixOffSlider = el('mix-off-slider');
+  const mixOffVal = el('mix-off-val');
   const recStatus = el('rec-status');
   const bendTargetText = el('bend-target-text');
   const tunerBtn = el('tuner-btn');
@@ -905,6 +908,8 @@
   origVolVal.textContent = `${Math.round(origVol * 100)}%`;
   mineGainSlider.value = String(Math.round(mineGain * 100));
   mineGainVal.textContent = `${Math.round(mineGain * 100)}%`;
+  mixOffSlider.value = String(mixOffsetMs);
+  mixOffVal.textContent = `${mixOffsetMs > 0 ? '+' : ''}${mixOffsetMs}ms`;
 
   origVolSlider.addEventListener('input', () => {
     origVol = Number(origVolSlider.value) / 100;
@@ -919,6 +924,12 @@
     mineGainVal.textContent = `${mineGainSlider.value}%`;
     localStorage.setItem('jizhou_mine_gain', mineGainSlider.value);
     if (myGainNode) myGainNode.gain.value = mineGain;
+  });
+
+  mixOffSlider.addEventListener('input', () => {
+    mixOffsetMs = Number(mixOffSlider.value);
+    mixOffVal.textContent = `${mixOffsetMs > 0 ? '+' : ''}${mixOffsetMs}ms`;
+    localStorage.setItem('jizhou_mix_off_ms', String(mixOffsetMs));
   });
 
   playMineBtn.addEventListener('click', () => {
@@ -977,8 +988,13 @@
       mSrc.onended = () => { if (myBufSrc === mSrc) { myBufSrc = null; myAudioPlaying = false; } checkDone(); };
 
       bSrc.start(startAt);
-      mSrc.start(startAt);
-      recStatus.textContent = `● 正在合奏回放：去吉他伴奏 ${Math.round(origVol * 100)}% + 我的录音 ${Math.round(mineGain * 100)}%（可实时拖动下方滑块调混音比例）`;
+      if (mixOffsetMs < 0) {
+        const skipSec = Math.min(Math.max(0, mineBuf.duration - 0.05), -mixOffsetMs / 1000);
+        mSrc.start(startAt, skipSec);
+      } else {
+        mSrc.start(startAt + mixOffsetMs / 1000);
+      }
+      recStatus.textContent = `● 正在合奏回放：去吉他伴奏 ${Math.round(origVol * 100)}% + 我的录音 ${Math.round(mineGain * 100)}% · 对齐 ${mixOffsetMs > 0 ? '+' : ''}${mixOffsetMs}ms`;
       updateAudioButtons();
     } catch (err) {
       isMixing = false;

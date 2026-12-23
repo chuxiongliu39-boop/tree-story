@@ -156,6 +156,9 @@
             <label>我的录音增益（QC 干声建议 200%+）：<strong id="mine-gain-val">200%</strong>
               <input id="mine-gain-slider" type="range" min="50" max="400" value="200" />
             </label>
+            <label style="grid-column:1 / -1;">录音对齐微调（觉得自己进晚了就往左拉负数）：<strong id="mix-off-val">0ms</strong>
+              <input id="mix-off-slider" type="range" min="-300" max="300" step="10" value="0" />
+            </label>
           </div>
           <p id="rec-status" class="status-line"></p>
 
@@ -214,6 +217,6 @@
 </div>
 
 <script src="data.js"></script>
-<script src="main.js?v=4"></script>
+<script src="main.js?v=5"></script>
 </body>
 </html>
