@@ -36,7 +36,11 @@
     <div class="audio-bar">
       <button id="play-orig-btn" class="btn primary" type="button">▶ 播放原曲乐句</button>
       <button id="loop-btn" class="btn" type="button">🔁 单句循环：关</button>
-      <button id="metro-btn" class="btn" type="button">⏱ 联动节拍器：关 (149 BPM)</button>
+      <button id="metro-btn" class="btn" type="button">⏱ 独立节拍器 (149 BPM)</button>
+      <label class="sync-metro-label" title="开启后，播放原曲时会自动同步打节拍">
+        <input id="sync-metro-chk" type="checkbox" />
+        <span>播放原曲时附带节拍器</span>
+      </label>
       <span id="metro-lights" class="metro-lights" aria-hidden="true">
         <i></i><i></i><i></i><i></i>
       </span>

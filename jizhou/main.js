@@ -15,7 +15,10 @@
   let audioCtx = null;
   let metroTimer = null;
   let metroBeat = 0;
+  let syncMetroRaf = 0;
+  let lastSyncBeat = -1;
   let rhythmTimer = null;
+  const LICK_BEAT_OFFSET = 0.12; // Beat 1 inside each sliced lick MP3 (t0 + (b1-1)*bar - st)
 
   // Tap test state
   let tapRunning = false;
@@ -39,6 +42,7 @@
   const playOrigBtn = el('play-orig-btn');
   const loopBtn = el('loop-btn');
   const metroBtn = el('metro-btn');
+  const syncMetroChk = el('sync-metro-chk');
   const metroLights = [...el('metro-lights').querySelectorAll('i')];
   const tabImg = el('tab-img');
   const rhythmSummary = el('rhythm-summary');
@@ -104,7 +108,45 @@
 
   function updateMetroLabel() {
     const bpm = effectiveBpm();
-    metroBtn.textContent = metroTimer ? `⏹ 停止节拍器 (${bpm} BPM)` : `⏱ 联动节拍器：关 (${bpm} BPM)`;
+    metroBtn.textContent = metroTimer ? `⏹ 停止独立节拍器 (${bpm} BPM)` : `⏱ 独立节拍器 (${bpm} BPM)`;
+  }
+
+  function flashBeat(b) {
+    metroLights.forEach((d, i) => {
+      d.classList.toggle('on', i === b);
+      d.classList.toggle('beat1', i === 0);
+    });
+    woodblock(b === 0 ? 1200 : 800, b === 0 ? 0.2 : 0.12);
+  }
+
+  function stopSyncMetro() {
+    if (syncMetroRaf) { cancelAnimationFrame(syncMetroRaf); syncMetroRaf = 0; }
+    lastSyncBeat = -1;
+    if (!metroTimer) metroLights.forEach((d) => d.classList.remove('on', 'beat1'));
+  }
+
+  function startSyncMetro() {
+    stopSyncMetro();
+    if (!syncMetroChk.checked || !origAudio) return;
+    const beatDur = 60 / (LICKS[idx]?.bpm || 165);
+    const tick = () => {
+      if (!origAudio || origAudio.paused || !syncMetroChk.checked) {
+        stopSyncMetro();
+        return;
+      }
+      const t = origAudio.currentTime;
+      if (t >= LICK_BEAT_OFFSET) {
+        const beatIdx = Math.floor((t - LICK_BEAT_OFFSET) / beatDur);
+        if (beatIdx !== lastSyncBeat) {
+          lastSyncBeat = beatIdx;
+          flashBeat(beatIdx % 4);
+        }
+      } else if (lastSyncBeat !== -1) {
+        lastSyncBeat = -1;
+      }
+      syncMetroRaf = requestAnimationFrame(tick);
+    };
+    syncMetroRaf = requestAnimationFrame(tick);
   }
 
   function stopMetronome() {
@@ -114,16 +156,12 @@
   }
 
   function startMetronome() {
+    stopSyncMetro();
     stopMetronome();
     const ms = 60000 / effectiveBpm();
     metroBeat = 0;
     const tick = () => {
-      const b = metroBeat % 4;
-      metroLights.forEach((d, i) => {
-        d.classList.toggle('on', i === b);
-        d.classList.toggle('beat1', i === 0);
-      });
-      woodblock(b === 0 ? 1200 : 800, b === 0 ? 0.2 : 0.12);
+      flashBeat(metroBeat % 4);
       metroBeat++;
     };
     tick();
@@ -142,6 +180,7 @@
 
   function stopAllAudio() {
     isComparing = false;
+    stopSyncMetro();
     if (origAudio) { origAudio.pause(); origAudio.currentTime = 0; }
     if (myAudio) { myAudio.pause(); myAudio.currentTime = 0; }
     if (rhythmTimer) { clearInterval(rhythmTimer); rhythmTimer = null; playRhythmBtn.textContent = '🥁 只听纯节奏木鱼'; }
@@ -269,17 +308,29 @@
     origAudio.playbackRate = rate;
     origAudio.loop = looping && !onEnded;
     origAudio.addEventListener('ended', () => {
+      stopSyncMetro();
       if (onEnded && isComparing) onEnded();
       else { isComparing = false; updateAudioButtons(); }
     });
-    origAudio.play().then(() => updateAudioButtons()).catch(() => {
-      isComparing = false; updateAudioButtons();
+    origAudio.play().then(() => {
+      updateAudioButtons();
+      if (syncMetroChk.checked) {
+        stopMetronome();
+        startSyncMetro();
+      }
+    }).catch(() => {
+      isComparing = false; stopSyncMetro(); updateAudioButtons();
     });
   }
 
   playOrigBtn.addEventListener('click', () => {
-    if (origAudio && !origAudio.paused) { origAudio.pause(); isComparing = false; updateAudioButtons(); }
-    else if (origAudio && origAudio.paused && origAudio.currentTime > 0 && !origAudio.ended) { origAudio.play(); updateAudioButtons(); }
+    if (origAudio && !origAudio.paused) { origAudio.pause(); stopSyncMetro(); isComparing = false; updateAudioButtons(); }
+    else if (origAudio && origAudio.paused && origAudio.currentTime > 0 && !origAudio.ended) {
+      origAudio.play().then(() => {
+        updateAudioButtons();
+        if (syncMetroChk.checked) { stopMetronome(); startSyncMetro(); }
+      });
+    }
     else playOriginal();
   });
 
@@ -292,6 +343,14 @@
   metroBtn.addEventListener('click', () => {
     if (metroTimer) stopMetronome();
     else startMetronome();
+  });
+
+  syncMetroChk.addEventListener('change', () => {
+    if (syncMetroChk.checked) {
+      if (origAudio && !origAudio.paused) { stopMetronome(); startSyncMetro(); }
+    } else {
+      stopSyncMetro();
+    }
   });
 
   document.querySelectorAll('.speed-btn').forEach((btn) => {
