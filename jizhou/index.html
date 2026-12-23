@@ -148,6 +148,14 @@
             <button id="play-compare-btn" class="btn" type="button" disabled>⇄ 原曲 → 我的</button>
             <button id="stop-all-btn" class="btn" type="button" disabled>⏹ 停止播放</button>
           </div>
+          <div class="vol-grid">
+            <label>原曲 / 伴奏音量：<strong id="orig-vol-val">40%</strong>
+              <input id="orig-vol-slider" type="range" min="0" max="100" value="40" />
+            </label>
+            <label>我的录音增益（QC 干声建议 200%+）：<strong id="mine-gain-val">200%</strong>
+              <input id="mine-gain-slider" type="range" min="50" max="400" value="200" />
+            </label>
+          </div>
           <p id="rec-status" class="status-line"></p>
 
           <hr class="sep" />

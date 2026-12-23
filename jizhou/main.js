@@ -76,7 +76,16 @@
   const recBtn = el('rec-btn');
   const playMineBtn = el('play-mine-btn');
   const playCompareBtn = el('play-compare-btn');
+  let origVol = Number(localStorage.getItem('jizhou_orig_vol') || '40') / 100;
+  let mineGain = Number(localStorage.getItem('jizhou_mine_gain') || '200') / 100;
+  let myGainNode = null;
+  let myAudioSrc = null;
+
   const stopAllBtn = el('stop-all-btn');
+  const origVolSlider = el('orig-vol-slider');
+  const origVolVal = el('orig-vol-val');
+  const mineGainSlider = el('mine-gain-slider');
+  const mineGainVal = el('mine-gain-val');
   const recStatus = el('rec-status');
   const bendTargetText = el('bend-target-text');
   const tunerBtn = el('tuner-btn');
@@ -337,6 +346,7 @@
     if (onEnded) isComparing = true;
     origAudio = new Audio(`${LICKS[idx].audio}?v=1`);
     origAudio.playbackRate = rate;
+    origAudio.volume = origVol;
     origAudio.loop = looping && !onEnded;
     origAudio.addEventListener('ended', () => {
       stopSyncMetro();
@@ -720,6 +730,7 @@
       } else if (mode === 'backing') {
         recBackingAudio = new Audio(`audio/backing-${idx}.mp3?v=1`);
         recBackingAudio.playbackRate = rate;
+        recBackingAudio.volume = origVol;
         recBackingAudio.loop = looping;
         recBackingAudio.play().catch(() => {});
       }
@@ -745,14 +756,48 @@
     recCountTimer = setInterval(tickCount, beatMs);
   });
 
+  function playMineWithGain(onEnded) {
+    if (!myAudioUrl) return;
+    const ctx = getCtx();
+    myAudio = new Audio(myAudioUrl);
+    myAudioSrc = ctx.createMediaElementSource(myAudio);
+    myGainNode = ctx.createGain();
+    myGainNode.gain.value = mineGain;
+    myAudioSrc.connect(myGainNode);
+    myGainNode.connect(ctx.destination);
+    myAudio.addEventListener('ended', () => {
+      if (onEnded) onEnded();
+      updateAudioButtons();
+    });
+    myAudio.play().then(() => updateAudioButtons());
+  }
+
+  origVolSlider.value = String(Math.round(origVol * 100));
+  origVolVal.textContent = `${Math.round(origVol * 100)}%`;
+  mineGainSlider.value = String(Math.round(mineGain * 100));
+  mineGainVal.textContent = `${Math.round(mineGain * 100)}%`;
+
+  origVolSlider.addEventListener('input', () => {
+    origVol = Number(origVolSlider.value) / 100;
+    origVolVal.textContent = `${origVolSlider.value}%`;
+    localStorage.setItem('jizhou_orig_vol', origVolSlider.value);
+    if (origAudio) origAudio.volume = origVol;
+    if (recBackingAudio) recBackingAudio.volume = origVol;
+  });
+
+  mineGainSlider.addEventListener('input', () => {
+    mineGain = Number(mineGainSlider.value) / 100;
+    mineGainVal.textContent = `${mineGainSlider.value}%`;
+    localStorage.setItem('jizhou_mine_gain', mineGainSlider.value);
+    if (myGainNode) myGainNode.gain.value = mineGain;
+  });
+
   playMineBtn.addEventListener('click', () => {
     if (!myAudioUrl) return;
     if (myAudio && !myAudio.paused) { myAudio.pause(); isComparing = false; updateAudioButtons(); return; }
     if (myAudio && myAudio.paused && myAudio.currentTime > 0 && !myAudio.ended) { myAudio.play(); updateAudioButtons(); return; }
     stopAllAudio();
-    myAudio = new Audio(myAudioUrl);
-    myAudio.addEventListener('ended', () => updateAudioButtons());
-    myAudio.play().then(() => updateAudioButtons());
+    playMineWithGain();
   });
 
   playCompareBtn.addEventListener('click', () => {
@@ -760,9 +805,7 @@
     if (isComparing) { stopAllAudio(); return; }
     playOriginal(() => {
       if (!isComparing) return;
-      myAudio = new Audio(myAudioUrl);
-      myAudio.addEventListener('ended', () => { isComparing = false; updateAudioButtons(); });
-      myAudio.play().then(() => updateAudioButtons());
+      playMineWithGain(() => { isComparing = false; });
     });
   });
 
