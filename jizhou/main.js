@@ -66,6 +66,9 @@
   const origSeek = el('orig-seek');
   const origTime = el('orig-time');
   const progressTag = el('progress-tag');
+  const speedDock = el('speed-dock');
+  const speedDockToggle = el('speed-dock-toggle');
+  const speedDockBpm = el('speed-dock-bpm');
   const metroLights = [...el('metro-lights').querySelectorAll('i')];
   const tabImg = el('tab-img');
   const rhythmSummary = el('rhythm-summary');
@@ -162,6 +165,7 @@
   function updateMetroLabel() {
     const bpm = effectiveBpm();
     metroBtn.textContent = metroTimer ? `⏹ 停止独立节拍器 (${bpm} BPM)` : `⏱ 独立节拍器 (${bpm} BPM)`;
+    if (speedDockBpm) speedDockBpm.textContent = `${bpm} BPM`;
   }
 
   function flashBeat(b) {
@@ -489,19 +493,36 @@
   offMinusBtn.addEventListener('click', () => { syncOffsetMs = Math.max(-200, syncOffsetMs - 20); updateOffsetUi(); });
   offPlusBtn.addEventListener('click', () => { syncOffsetMs = Math.min(200, syncOffsetMs + 20); updateOffsetUi(); });
 
+  function syncSpeedButtons() {
+    document.querySelectorAll('.speed-btn').forEach((b) => {
+      b.classList.toggle('active', Math.abs(Number(b.dataset.rate) - rate) < 0.001);
+    });
+  }
+  syncSpeedButtons();
   document.querySelectorAll('.speed-btn').forEach((btn) => {
-    btn.classList.toggle('active', Math.abs(Number(btn.dataset.rate) - rate) < 0.001);
     btn.addEventListener('click', () => {
       rate = Number(btn.dataset.rate);
       localStorage.setItem('jizhou_rate', String(rate));
-      document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
+      syncSpeedButtons();
       if (origAudio) origAudio.playbackRate = rate;
       if (recBackingSrc) recBackingSrc.playbackRate.value = rate;
       if (metroTimer) startMetronome();
       else updateMetroLabel();
     });
   });
+
+  if (speedDock && speedDockToggle) {
+    const applyDockState = (collapsed) => {
+      speedDock.classList.toggle('collapsed', collapsed);
+      speedDockToggle.textContent = collapsed ? '速度' : '收起';
+    };
+    applyDockState(localStorage.getItem('jizhou_speed_dock_collapsed') === '1');
+    speedDockToggle.addEventListener('click', () => {
+      const next = !speedDock.classList.contains('collapsed');
+      applyDockState(next);
+      localStorage.setItem('jizhou_speed_dock_collapsed', next ? '1' : '0');
+    });
+  }
 
   if (origSeek) {
     origSeek.addEventListener('input', () => {

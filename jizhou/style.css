@@ -322,6 +322,99 @@ textarea {
 .nb-item { padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #fffcf5; }
 .nb-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
 
+/* Floating right-side speed dock */
+.speed-dock {
+  position: fixed;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  padding: 8px 6px;
+  background: rgba(255, 253, 248, 0.96);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 rgba(47, 42, 62, 0.14);
+  backdrop-filter: blur(6px);
+  width: 68px;
+}
+.speed-dock.collapsed {
+  width: auto;
+  padding: 6px;
+}
+.speed-dock.collapsed .speed-dock-body { display: none; }
+.speed-dock-toggle {
+  font-size: 11px;
+  padding: 2px 5px;
+  text-align: center;
+}
+.speed-dock-body {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+.speed-dock-title {
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+  color: var(--muted);
+}
+.speed-dock-bpm {
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+  padding: 2px 0;
+  border-radius: 6px;
+  background: rgba(196, 181, 253, 0.35);
+  border: 1px solid rgba(47, 42, 62, 0.25);
+  color: var(--ink);
+}
+.speed-dock-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.speed-dock-list .speed-btn {
+  padding: 3px 4px;
+  font-size: 11.5px;
+  text-align: center;
+  width: 100%;
+}
+
+@media (max-width: 1140px) {
+  .speed-dock {
+    top: auto;
+    bottom: 10px;
+    right: 10px;
+    left: 10px;
+    transform: none;
+    width: auto;
+    flex-direction: row;
+    align-items: center;
+    padding: 6px 8px;
+  }
+  .speed-dock.collapsed {
+    left: auto;
+    right: 10px;
+  }
+  .speed-dock-body {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    flex: 1;
+  }
+  .speed-dock-title { display: none; }
+  .speed-dock-bpm { white-space: nowrap; padding: 3px 7px; }
+  .speed-dock-list { flex-direction: row; gap: 4px; }
+  .speed-dock-list .speed-btn { width: auto; white-space: nowrap; padding: 3px 8px; }
+  .container { margin-bottom: 84px; }
+}
+
 @media (max-width: 720px) {
   .topbar { padding: 8px 12px; }
   .panel { padding: 12px; }

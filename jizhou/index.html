@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>DNF《极昼》电吉他精练本 · 165 BPM</title>
-<link rel="stylesheet" href="style.css?v=3" />
+<link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
 <header class="topbar">
@@ -217,6 +217,27 @@
   </section>
 </main>
 
+<!-- Floating Speed Sidebar -->
+<aside id="speed-dock" class="speed-dock" aria-label="快速调速栏">
+  <button id="speed-dock-toggle" class="btn tiny speed-dock-toggle" type="button" title="收起/展开调速栏">收起</button>
+  <div id="speed-dock-body" class="speed-dock-body">
+    <div class="speed-dock-title">速度</div>
+    <div id="speed-dock-bpm" class="speed-dock-bpm">149 BPM</div>
+    <div class="speed-dock-list">
+      <button class="btn tiny speed-btn" data-rate="0.5" type="button">0.5x</button>
+      <button class="btn tiny speed-btn" data-rate="0.6" type="button">0.6x</button>
+      <button class="btn tiny speed-btn" data-rate="0.75" type="button">0.75x</button>
+      <button class="btn tiny speed-btn" data-rate="0.8" type="button">0.8x</button>
+      <button class="btn tiny speed-btn" data-rate="0.85" type="button">0.85x</button>
+      <button class="btn tiny speed-btn active" data-rate="0.9" type="button">0.9x</button>
+      <button class="btn tiny speed-btn" data-rate="0.92" type="button">0.92x</button>
+      <button class="btn tiny speed-btn" data-rate="0.95" type="button">0.95x</button>
+      <button class="btn tiny speed-btn" data-rate="0.97" type="button">0.97x</button>
+      <button class="btn tiny speed-btn" data-rate="1" type="button">1.0x</button>
+    </div>
+  </div>
+</aside>
+
 <!-- Notes Review Modal -->
 <div id="notes-modal" class="modal-backdrop" hidden>
   <div class="modal-card" role="dialog" aria-modal="true">
@@ -237,6 +258,6 @@
 </div>
 
 <script src="data.js?v=7"></script>
-<script src="main.js?v=10"></script>
+<script src="main.js?v=11"></script>
 </body>
 </html>
