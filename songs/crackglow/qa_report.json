@@ -1,0 +1,101 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "file": "lick-0.mp3",
+      "status": "PASS",
+      "dur": 10.577,
+      "durErrMs": 0.0,
+      "rms": 0.1715,
+      "peak": 0.7361
+    },
+    {
+      "file": "backing-0.mp3",
+      "status": "PASS",
+      "dur": 10.577,
+      "durErrMs": 0.0,
+      "rms": 0.0747,
+      "peak": 0.3399
+    },
+    {
+      "file": "lick-1.mp3",
+      "status": "PASS",
+      "dur": 10.06,
+      "durErrMs": 0.0,
+      "rms": 0.1789,
+      "peak": 0.7106
+    },
+    {
+      "file": "backing-1.mp3",
+      "status": "PASS",
+      "dur": 10.06,
+      "durErrMs": 0.0,
+      "rms": 0.0509,
+      "peak": 0.253
+    },
+    {
+      "file": "lick-2.mp3",
+      "status": "PASS",
+      "dur": 10.39,
+      "durErrMs": 0.0,
+      "rms": 0.1509,
+      "peak": 0.6876
+    },
+    {
+      "file": "backing-2.mp3",
+      "status": "PASS",
+      "dur": 10.39,
+      "durErrMs": 0.0,
+      "rms": 0.0788,
+      "peak": 0.3926
+    },
+    {
+      "file": "lick-3.mp3",
+      "status": "PASS",
+      "dur": 10.37,
+      "durErrMs": 0.0,
+      "rms": 0.1917,
+      "peak": 0.7744
+    },
+    {
+      "file": "backing-3.mp3",
+      "status": "PASS",
+      "dur": 10.37,
+      "durErrMs": 0.0,
+      "rms": 0.0641,
+      "peak": 0.3419
+    },
+    {
+      "file": "lick-4.mp3",
+      "status": "PASS",
+      "dur": 10.92,
+      "durErrMs": 0.2,
+      "rms": 0.1869,
+      "peak": 0.7554
+    },
+    {
+      "file": "backing-4.mp3",
+      "status": "PASS",
+      "dur": 10.92,
+      "durErrMs": 0.2,
+      "rms": 0.0594,
+      "peak": 0.3703
+    },
+    {
+      "file": "lick-5.mp3",
+      "status": "PASS",
+      "dur": 10.22,
+      "durErrMs": 0.0,
+      "rms": 0.147,
+      "peak": 0.7043
+    },
+    {
+      "file": "backing-5.mp3",
+      "status": "PASS",
+      "dur": 10.22,
+      "durErrMs": 0.0,
+      "rms": 0.057,
+      "peak": 0.279
+    }
+  ]
+}

@@ -1,5 +1,8 @@
 (() => {
-  const LICKS = window.GUITAR_LICKS || [];
+  const params = new URLSearchParams(location.search);
+  const SONG_SLUG = params.get('song') || '';
+  const ASSET_BASE = SONG_SLUG ? `../songs/${SONG_SLUG}/` : '';
+  let LICKS = window.GUITAR_LICKS || [];
   let idx = 0;
   let rate = Number(localStorage.getItem('jizhou_rate') || '0.9');
   let looping = false;
@@ -268,10 +271,17 @@
     }
   }
 
+  function assetUrl(rel) {
+    if (!rel) return '';
+    if (/^(https?:|\/|\.\.\/)/.test(rel)) return rel;
+    return ASSET_BASE + rel;
+  }
+
   async function loadBackingBuffer(lickIdx) {
     if (backingBufferCache.has(lickIdx)) return backingBufferCache.get(lickIdx);
     const ctx = getCtx();
-    const res = await fetch(`audio/backing-${lickIdx}.mp3?v=5`);
+    const rel = LICKS[lickIdx]?.backingAudio || `audio/backing-${lickIdx}.mp3`;
+    const res = await fetch(`${assetUrl(rel)}?v=5`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const arr = await res.arrayBuffer();
     const buf = await ctx.decodeAudioData(arr);
@@ -406,7 +416,7 @@
       if (tabHeading) tabHeading.innerHTML = '① 高清原视频谱面（点击放大）<span class="tab-source-badge verified">原视频谱面</span>';
       tabImg.hidden = false;
       tabSvgWrap.hidden = true;
-      tabImg.src = lk.tabImg;
+      tabImg.src = assetUrl(lk.tabImg);
     }
     rhythmSummary.textContent = lk.rhythm.summary;
     rhythmGrids.innerHTML = '';
@@ -464,7 +474,7 @@
   function playOriginal(onEnded) {
     stopAllAudio();
     if (onEnded) isComparing = true;
-    origAudio = new Audio(`${LICKS[idx].audio}?v=4`);
+    origAudio = new Audio(`${assetUrl(LICKS[idx].audio)}?v=4`);
     origAudio.playbackRate = rate;
     origAudio.volume = origVol;
     origAudio.loop = looping && !onEnded;
@@ -1263,5 +1273,25 @@
     else if (e.key === 'ArrowRight' && idx < LICKS.length - 1) { idx += 1; render(); }
   });
 
-  render();
+  async function boot() {
+    if (SONG_SLUG) {
+      try {
+        const res = await fetch(`../songs/${SONG_SLUG}/data.json?v=1`);
+        if (res.ok) {
+          const song = await res.json();
+          LICKS = song.licks || [];
+          const h1 = document.querySelector('.brand h1');
+          const metaTag = el('meta-tag');
+          if (h1 && song.title) h1.textContent = song.title;
+          if (metaTag) metaTag.textContent = `${song.key || ''} · ${song.bpm || ''} BPM · 无谱盲扒`;
+          if (song.title) document.title = `${song.title} · 电吉他精练本`;
+        }
+      } catch (err) {
+        recStatus.textContent = `⚠ 加载曲目 ${SONG_SLUG} 失败：${err.message || err}`;
+      }
+    }
+    render();
+  }
+
+  boot();
 })();

@@ -1,0 +1,7181 @@
+{
+  "slug": "crackglow",
+  "title": "keeno - crack / glow (Solo)",
+  "key": "1=B",
+  "bpm": 92.3,
+  "beatOffsetSec": 0.141,
+  "sourceType": "audio-only",
+  "licks": [
+    {
+      "id": 0,
+      "title": "Lick 1 · 自动切句",
+      "bars": "0.2s–10.8s",
+      "bpm": 92.3,
+      "position": "0–13 品（自动推断）",
+      "audio": "audio/lick-0.mp3",
+      "backingAudio": "audio/backing-0.mp3",
+      "sourceType": "audio-only",
+      "tabMode": "auto-svg",
+      "tabData": {
+        "confidence": 0.604,
+        "columns": [
+          {
+            "id": "l0_n0",
+            "beat": 0.5,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 7,
+            "midi": 47,
+            "deg": "1",
+            "confidence": 0.538,
+            "verified": false
+          },
+          {
+            "id": "l0_n1",
+            "beat": 0.5,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 7,
+            "midi": 47,
+            "deg": "1",
+            "confidence": 0.523,
+            "verified": false
+          },
+          {
+            "id": "l0_n2",
+            "beat": 0.5,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 9,
+            "midi": 54,
+            "deg": "5",
+            "confidence": 0.452,
+            "verified": false
+          },
+          {
+            "id": "l0_n3",
+            "beat": 0.5,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 7,
+            "midi": 47,
+            "deg": "1",
+            "confidence": 0.773,
+            "verified": false
+          },
+          {
+            "id": "l0_n4",
+            "beat": 0.5,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 9,
+            "midi": 54,
+            "deg": "5",
+            "confidence": 0.617,
+            "verified": false
+          },
+          {
+            "id": "l0_n5",
+            "beat": 0.5,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 9,
+            "midi": 59,
+            "deg": "1",
+            "confidence": 0.555,
+            "verified": false
+          },
+          {
+            "id": "l0_n6",
+            "beat": 1.0,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 7,
+            "midi": 47,
+            "deg": "1",
+            "confidence": 0.715,
+            "verified": false
+          },
+          {
+            "id": "l0_n7",
+            "beat": 1.0,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 9,
+            "midi": 54,
+            "deg": "5",
+            "confidence": 0.456,
+            "verified": false
+          },
+          {
+            "id": "l0_n8",
+            "beat": 1.0,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 7,
+            "midi": 47,
+            "deg": "1",
+            "confidence": 0.487,
+            "verified": false
+          },
+          {
+            "id": "l0_n9",
+            "beat": 1.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 0,
+            "midi": 59,
+            "deg": "1",
+            "confidence": 0.637,
+            "verified": false
+          },
+          {
+            "id": "l0_n10",
+            "beat": 1.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 11,
+            "midi": 66,
+            "deg": "5",
+            "confidence": 0.541,
+            "verified": false
+          },
+          {
+            "id": "l0_n11",
+            "beat": 1.5,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 9,
+            "midi": 54,
+            "deg": "5",
+            "confidence": 0.573,
+            "verified": false
+          },
+          {
+            "id": "l0_n12",
+            "beat": 1.5,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 9,
+            "midi": 59,
+            "deg": "1",
+            "confidence": 0.651,
+            "verified": false
+          },
+          {
+            "id": "l0_n13",
+            "beat": 1.5,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 9,
+            "midi": 54,
+            "deg": "5",
+            "confidence": 0.471,
+            "verified": false
+          },
+          {
+            "id": "l0_n14",
+            "beat": 1.5,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 7,
+            "midi": 52,
+            "deg": "4",
+            "confidence": 0.477,
+            "verified": false
+          },
+          {
+            "id": "l0_n15",
+            "beat": 1.5,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 7,
+            "midi": 47,
+            "deg": "1",
+            "confidence": 0.544,
+            "verified": false
+          },
+          {
+            "id": "l0_n16",
+            "beat": 2.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 0,
+            "midi": 59,
+            "deg": "1",
+            "confidence": 0.645,
+            "verified": false
+          },
+          {
+            "id": "l0_n17",
+            "beat": 2.0,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 2,
+            "midi": 47,
+            "deg": "1",
+            "confidence": 0.632,
+            "verified": false
+          },
+          {
+            "id": "l0_n18",
+            "beat": 2.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 0,
+            "midi": 59,
+            "deg": "1",
+            "confidence": 0.627,
+            "verified": false
+          },
+          {
+            "id": "l0_n19",
+            "beat": 2.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 0,
+            "midi": 59,
+            "deg": "1",
+            "confidence": 0.713,
+            "verified": false
+          },
+          {
+            "id": "l0_n20",
+            "beat": 2.5,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 7,
+            "midi": 52,
+            "deg": "4",
+            "confidence": 0.472,
+            "verified": false
+          },
+          {
+            "id": "l0_n21",
+            "beat": 2.5,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 9,
+            "midi": 59,
+            "deg": "1",
+            "confidence": 0.571,
+            "verified": false
+          },
+          {
+            "id": "l0_n22",
+            "beat": 3.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 9,
+            "midi": 59,
+            "deg": "1",
+            "confidence": 0.561,
+            "verified": false
+          },
+          {
+            "id": "l0_n23",
+            "beat": 3.5,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 9,
+            "midi": 59,
+            "deg": "1",
+            "confidence": 0.541,
+            "verified": false
+          },
+          {
+            "id": "l0_n24",
+            "beat": 3.5,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 9,
+            "midi": 64,
+            "deg": "4",
+            "confidence": 0.461,
+            "verified": false
+          },
+          {
+            "id": "l0_n25",
+            "beat": 4.0,
+            "duration": 1.0,
+            "string": 2,
+            "fret": 0,
+            "midi": 59,
+            "deg": "1",
+            "confidence": 0.585,
+            "verified": false
+          },
+          {
+            "id": "l0_n26",
+            "beat": 4.0,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 7,
+            "midi": 47,
+            "deg": "1",
+            "confidence": 0.528,
+            "verified": false
+          },
+          {
+            "id": "l0_n27",
+            "beat": 4.5,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 7,
+            "midi": 47,
+            "deg": "1",
+            "confidence": 0.637,
+            "verified": false
+          },
+          {
+            "id": "l0_n28",
+            "beat": 4.5,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 7,
+            "midi": 47,
+            "deg": "1",
+            "confidence": 0.529,
+            "verified": false
+          },
+          {
+            "id": "l0_n29",
+            "beat": 4.5,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 9,
+            "midi": 54,
+            "deg": "5",
+            "confidence": 0.492,
+            "verified": false
+          },
+          {
+            "id": "l0_n30",
+            "beat": 5.0,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 7,
+            "midi": 47,
+            "deg": "1",
+            "confidence": 0.492,
+            "verified": false
+          },
+          {
+            "id": "l0_n31",
+            "beat": 5.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 9,
+            "midi": 64,
+            "deg": "4",
+            "confidence": 0.868,
+            "verified": false
+          },
+          {
+            "id": "l0_n32",
+            "beat": 5.5,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 9,
+            "midi": 64,
+            "deg": "4",
+            "confidence": 0.619,
+            "verified": false
+          },
+          {
+            "id": "l0_n33",
+            "beat": 5.5,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 10,
+            "midi": 65,
+            "deg": "#4",
+            "confidence": 0.561,
+            "verified": false
+          },
+          {
+            "id": "l0_n34",
+            "beat": 5.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 12,
+            "midi": 71,
+            "deg": "1",
+            "confidence": 0.755,
+            "verified": false
+          },
+          {
+            "id": "l0_n35",
+            "beat": 5.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 0,
+            "midi": 59,
+            "deg": "1",
+            "confidence": 0.486,
+            "verified": false
+          },
+          {
+            "id": "l0_n36",
+            "beat": 6.0,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 7,
+            "midi": 52,
+            "deg": "4",
+            "confidence": 0.602,
+            "verified": false
+          },
+          {
+            "id": "l0_n37",
+            "beat": 6.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 7,
+            "midi": 71,
+            "deg": "1",
+            "confidence": 0.781,
+            "verified": false
+          },
+          {
+            "id": "l0_n38",
+            "beat": 6.5,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 7,
+            "midi": 52,
+            "deg": "4",
+            "confidence": 0.508,
+            "verified": false
+          },
+          {
+            "id": "l0_n39",
+            "beat": 6.5,
+            "duration": 1.0,
+            "string": 1,
+            "fret": 7,
+            "midi": 71,
+            "deg": "1",
+            "confidence": 0.732,
+            "verified": false
+          },
+          {
+            "id": "l0_n40",
+            "beat": 7.0,
+            "duration": 1.0,
+            "string": 5,
+            "fret": 7,
+            "midi": 52,
+            "deg": "4",
+            "confidence": 0.514,
+            "verified": false
+          },
+          {
+            "id": "l0_n41",
+            "beat": 7.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 7,
+            "midi": 71,
+            "deg": "1",
+            "confidence": 0.653,
+            "verified": false
+          },
+          {
+            "id": "l0_n42",
+            "beat": 8.0,
+            "duration": 1.0,
+            "string": 1,
+            "fret": 7,
+            "midi": 71,
+            "deg": "1",
+            "confidence": 0.579,
+            "verified": false
+          },
+          {
+            "id": "l0_n43",
+            "beat": 9.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 9,
+            "midi": 73,
+            "deg": "2",
+            "confidence": 0.757,
+            "verified": false
+          },
+          {
+            "id": "l0_n44",
+            "beat": 9.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 7,
+            "midi": 66,
+            "deg": "5",
+            "confidence": 0.8,
+            "verified": false
+          },
+          {
+            "id": "l0_n45",
+            "beat": 9.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 0,
+            "midi": 59,
+            "deg": "1",
+            "confidence": 0.515,
+            "verified": false
+          },
+          {
+            "id": "l0_n46",
+            "beat": 10.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 7,
+            "midi": 66,
+            "deg": "5",
+            "confidence": 0.576,
+            "verified": false
+          },
+          {
+            "id": "l0_n47",
+            "beat": 10.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 7,
+            "midi": 71,
+            "deg": "1",
+            "confidence": 0.701,
+            "verified": false
+          },
+          {
+            "id": "l0_n48",
+            "beat": 11.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 6,
+            "midi": 70,
+            "deg": "7",
+            "confidence": 0.69,
+            "verified": false
+          },
+          {
+            "id": "l0_n49",
+            "beat": 11.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 7,
+            "midi": 66,
+            "deg": "5",
+            "confidence": 0.723,
+            "verified": false
+          },
+          {
+            "id": "l0_n50",
+            "beat": 11.5,
+            "duration": 1.0,
+            "string": 1,
+            "fret": 0,
+            "midi": 64,
+            "deg": "4",
+            "confidence": 0.649,
+            "verified": false
+          },
+          {
+            "id": "l0_n51",
+            "beat": 12.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 2,
+            "midi": 52,
+            "deg": "4",
+            "confidence": 0.483,
+            "verified": false
+          },
+          {
+            "id": "l0_n52",
+            "beat": 12.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 0,
+            "midi": 64,
+            "deg": "4",
+            "confidence": 0.757,
+            "verified": false
+          },
+          {
+            "id": "l0_n53",
+            "beat": 13.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 0,
+            "midi": 59,
+            "deg": "1",
+            "confidence": 0.424,
+            "verified": false
+          },
+          {
+            "id": "l0_n54",
+            "beat": 13.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 9,
+            "midi": 64,
+            "deg": "4",
+            "confidence": 0.495,
+            "verified": false
+          },
+          {
+            "id": "l0_n55",
+            "beat": 13.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 8,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.622,
+            "verified": false
+          },
+          {
+            "id": "l0_n56",
+            "beat": 13.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 9,
+            "midi": 64,
+            "deg": "4",
+            "confidence": 0.465,
+            "verified": false
+          },
+          {
+            "id": "l0_n57",
+            "beat": 13.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 8,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.744,
+            "verified": false
+          },
+          {
+            "id": "l0_n58",
+            "beat": 13.5,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 9,
+            "midi": 64,
+            "deg": "4",
+            "confidence": 0.782,
+            "verified": false
+          },
+          {
+            "id": "l0_n59",
+            "beat": 14.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 10,
+            "midi": 69,
+            "deg": "#6",
+            "confidence": 0.622,
+            "verified": false
+          },
+          {
+            "id": "l0_n60",
+            "beat": 14.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 11,
+            "midi": 70,
+            "deg": "7",
+            "confidence": 0.592,
+            "verified": false
+          },
+          {
+            "id": "l0_n61",
+            "beat": 14.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 0,
+            "midi": 59,
+            "deg": "1",
+            "confidence": 0.586,
+            "verified": false
+          },
+          {
+            "id": "l0_n62",
+            "beat": 14.0,
+            "duration": 1.0,
+            "string": 2,
+            "fret": 12,
+            "midi": 71,
+            "deg": "1",
+            "confidence": 0.739,
+            "verified": false
+          },
+          {
+            "id": "l0_n63",
+            "beat": 15.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 12,
+            "midi": 71,
+            "deg": "1",
+            "confidence": 0.771,
+            "verified": false
+          },
+          {
+            "id": "l0_n64",
+            "beat": 15.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 12,
+            "midi": 71,
+            "deg": "1",
+            "confidence": 0.665,
+            "verified": false
+          },
+          {
+            "id": "l0_n65",
+            "beat": 16.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 0,
+            "midi": 59,
+            "deg": "1",
+            "confidence": 0.544,
+            "verified": false
+          }
+        ]
+      },
+      "rhythm": {
+        "summary": "AI 自动扒谱生成（平均置信度 60%）：仅标注检测到的实音起音，带问号或浅色格请以耳朵核对为准。",
+        "bars": [
+          {
+            "label": "Bar 1-2 自动扒谱（共 15 下）",
+            "slots": [
+              "rest",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync"
+            ],
+            "notes": [
+              "",
+              "1",
+              "1",
+              "1",
+              "1",
+              "1",
+              "1",
+              "1",
+              "1",
+              "1",
+              "4",
+              "1",
+              "1",
+              "1",
+              "4",
+              "1"
+            ]
+          },
+          {
+            "label": "Bar 3-4 自动扒谱（共 13 下）",
+            "slots": [
+              "down",
+              "rest",
+              "down",
+              "sync",
+              "rest",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "rest",
+              "down",
+              "sync"
+            ],
+            "notes": [
+              "1",
+              "",
+              "2",
+              "5",
+              "",
+              "1",
+              "5",
+              "4",
+              "4",
+              "4",
+              "3",
+              "4",
+              "1",
+              "",
+              "1",
+              "1"
+            ]
+          }
+        ]
+      },
+      "theory": "自动检测调性 1=B（基于吉他分轨色度特征）。",
+      "fretboard": {
+        "startFret": 0,
+        "endFret": 13,
+        "notes": [
+          {
+            "s": 6,
+            "f": 7,
+            "deg": "1",
+            "root": true,
+            "lowConf": true
+          },
+          {
+            "s": 5,
+            "f": 9,
+            "deg": "5",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 4,
+            "f": 9,
+            "deg": "1",
+            "root": true,
+            "lowConf": false
+          },
+          {
+            "s": 2,
+            "f": 0,
+            "deg": "1",
+            "root": true,
+            "lowConf": false
+          },
+          {
+            "s": 3,
+            "f": 11,
+            "deg": "5",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 5,
+            "f": 7,
+            "deg": "4",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 5,
+            "f": 2,
+            "deg": "1",
+            "root": true,
+            "lowConf": false
+          },
+          {
+            "s": 3,
+            "f": 9,
+            "deg": "4",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 3,
+            "f": 10,
+            "deg": "#4",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 2,
+            "f": 12,
+            "deg": "1",
+            "root": true,
+            "lowConf": false
+          },
+          {
+            "s": 1,
+            "f": 7,
+            "deg": "1",
+            "root": true,
+            "lowConf": false
+          },
+          {
+            "s": 1,
+            "f": 9,
+            "deg": "2",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 2,
+            "f": 7,
+            "deg": "5",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 1,
+            "f": 6,
+            "deg": "7",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 1,
+            "f": 0,
+            "deg": "4",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 4,
+            "f": 2,
+            "deg": "4",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 3,
+            "f": 8,
+            "deg": "3",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 2,
+            "f": 10,
+            "deg": "#6",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 2,
+            "f": 11,
+            "deg": "7",
+            "root": false,
+            "lowConf": false
+          }
+        ]
+      },
+      "techniques": [
+        "无原谱自动扒谱：建议先 0.75x 盲听确认推弦/滑音/揉弦细节。"
+      ],
+      "bendTarget": null,
+      "variation": "对比原曲听感，核对黄色/红色低置信度音位是否与你的耳扒一致。"
+    },
+    {
+      "id": 1,
+      "title": "Lick 2 · 自动切句",
+      "bars": "10.8s–20.8s",
+      "bpm": 92.3,
+      "position": "0–20 品（自动推断）",
+      "audio": "audio/lick-1.mp3",
+      "backingAudio": "audio/backing-1.mp3",
+      "sourceType": "audio-only",
+      "tabMode": "auto-svg",
+      "tabData": {
+        "confidence": 0.63,
+        "columns": [
+          {
+            "id": "l1_n0",
+            "beat": 0.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 0,
+            "midi": 59,
+            "deg": "1",
+            "confidence": 0.621,
+            "verified": false
+          },
+          {
+            "id": "l1_n1",
+            "beat": 0.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 12,
+            "midi": 71,
+            "deg": "1",
+            "confidence": 0.598,
+            "verified": false
+          },
+          {
+            "id": "l1_n2",
+            "beat": 0.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.643,
+            "verified": false
+          },
+          {
+            "id": "l1_n3",
+            "beat": 0.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.667,
+            "verified": false
+          },
+          {
+            "id": "l1_n4",
+            "beat": 0.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.599,
+            "verified": false
+          },
+          {
+            "id": "l1_n5",
+            "beat": 0.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 11,
+            "midi": 75,
+            "deg": "3",
+            "confidence": 0.753,
+            "verified": false
+          },
+          {
+            "id": "l1_n6",
+            "beat": 1.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 12,
+            "midi": 71,
+            "deg": "1",
+            "confidence": 0.794,
+            "verified": false
+          },
+          {
+            "id": "l1_n7",
+            "beat": 1.0,
+            "duration": 1.5,
+            "string": 2,
+            "fret": 0,
+            "midi": 59,
+            "deg": "1",
+            "confidence": 0.597,
+            "verified": false
+          },
+          {
+            "id": "l1_n8",
+            "beat": 1.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.454,
+            "verified": false
+          },
+          {
+            "id": "l1_n9",
+            "beat": 1.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 12,
+            "midi": 71,
+            "deg": "1",
+            "confidence": 0.668,
+            "verified": false
+          },
+          {
+            "id": "l1_n10",
+            "beat": 1.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 12,
+            "midi": 71,
+            "deg": "1",
+            "confidence": 0.589,
+            "verified": false
+          },
+          {
+            "id": "l1_n11",
+            "beat": 2.0,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 7,
+            "midi": 47,
+            "deg": "1",
+            "confidence": 0.628,
+            "verified": false
+          },
+          {
+            "id": "l1_n12",
+            "beat": 2.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 7,
+            "midi": 66,
+            "deg": "5",
+            "confidence": 0.815,
+            "verified": false
+          },
+          {
+            "id": "l1_n13",
+            "beat": 2.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 7,
+            "midi": 66,
+            "deg": "5",
+            "confidence": 0.53,
+            "verified": false
+          },
+          {
+            "id": "l1_n14",
+            "beat": 2.5,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 7,
+            "midi": 47,
+            "deg": "1",
+            "confidence": 0.5,
+            "verified": false
+          },
+          {
+            "id": "l1_n15",
+            "beat": 3.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 17,
+            "midi": 81,
+            "deg": "#6",
+            "confidence": 0.724,
+            "verified": false
+          },
+          {
+            "id": "l1_n16",
+            "beat": 3.0,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 7,
+            "midi": 47,
+            "deg": "1",
+            "confidence": 0.678,
+            "verified": false
+          },
+          {
+            "id": "l1_n17",
+            "beat": 3.0,
+            "duration": 1.0,
+            "string": 1,
+            "fret": 16,
+            "midi": 80,
+            "deg": "6",
+            "confidence": 0.782,
+            "verified": false
+          },
+          {
+            "id": "l1_n18",
+            "beat": 4.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 16,
+            "midi": 80,
+            "deg": "6",
+            "confidence": 0.76,
+            "verified": false
+          },
+          {
+            "id": "l1_n19",
+            "beat": 4.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 14,
+            "midi": 78,
+            "deg": "5",
+            "confidence": 0.763,
+            "verified": false
+          },
+          {
+            "id": "l1_n20",
+            "beat": 4.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 0,
+            "midi": 59,
+            "deg": "1",
+            "confidence": 0.451,
+            "verified": false
+          },
+          {
+            "id": "l1_n21",
+            "beat": 5.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.786,
+            "verified": false
+          },
+          {
+            "id": "l1_n22",
+            "beat": 5.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.581,
+            "verified": false
+          },
+          {
+            "id": "l1_n23",
+            "beat": 5.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.746,
+            "verified": false
+          },
+          {
+            "id": "l1_n24",
+            "beat": 6.0,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 12,
+            "midi": 52,
+            "deg": "4",
+            "confidence": 0.532,
+            "verified": false
+          },
+          {
+            "id": "l1_n25",
+            "beat": 6.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 13,
+            "midi": 77,
+            "deg": "#4",
+            "confidence": 0.729,
+            "verified": false
+          },
+          {
+            "id": "l1_n26",
+            "beat": 6.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.742,
+            "verified": false
+          },
+          {
+            "id": "l1_n27",
+            "beat": 6.0,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 12,
+            "midi": 52,
+            "deg": "4",
+            "confidence": 0.564,
+            "verified": false
+          },
+          {
+            "id": "l1_n28",
+            "beat": 6.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.608,
+            "verified": false
+          },
+          {
+            "id": "l1_n29",
+            "beat": 6.5,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 12,
+            "midi": 52,
+            "deg": "4",
+            "confidence": 0.474,
+            "verified": false
+          },
+          {
+            "id": "l1_n30",
+            "beat": 6.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.663,
+            "verified": false
+          },
+          {
+            "id": "l1_n31",
+            "beat": 6.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.794,
+            "verified": false
+          },
+          {
+            "id": "l1_n32",
+            "beat": 7.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.66,
+            "verified": false
+          },
+          {
+            "id": "l1_n33",
+            "beat": 7.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.69,
+            "verified": false
+          },
+          {
+            "id": "l1_n34",
+            "beat": 7.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.54,
+            "verified": false
+          },
+          {
+            "id": "l1_n35",
+            "beat": 8.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 0,
+            "midi": 59,
+            "deg": "1",
+            "confidence": 0.561,
+            "verified": false
+          },
+          {
+            "id": "l1_n36",
+            "beat": 8.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 11,
+            "midi": 75,
+            "deg": "3",
+            "confidence": 0.719,
+            "verified": false
+          },
+          {
+            "id": "l1_n37",
+            "beat": 8.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.465,
+            "verified": false
+          },
+          {
+            "id": "l1_n38",
+            "beat": 8.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 11,
+            "midi": 75,
+            "deg": "3",
+            "confidence": 0.554,
+            "verified": false
+          },
+          {
+            "id": "l1_n39",
+            "beat": 8.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.709,
+            "verified": false
+          },
+          {
+            "id": "l1_n40",
+            "beat": 8.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 0,
+            "midi": 59,
+            "deg": "1",
+            "confidence": 0.504,
+            "verified": false
+          },
+          {
+            "id": "l1_n41",
+            "beat": 8.5,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 11,
+            "midi": 51,
+            "deg": "3",
+            "confidence": 0.461,
+            "verified": false
+          },
+          {
+            "id": "l1_n42",
+            "beat": 8.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.782,
+            "verified": false
+          },
+          {
+            "id": "l1_n43",
+            "beat": 8.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.581,
+            "verified": false
+          },
+          {
+            "id": "l1_n44",
+            "beat": 9.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 0,
+            "midi": 64,
+            "deg": "4",
+            "confidence": 0.471,
+            "verified": false
+          },
+          {
+            "id": "l1_n45",
+            "beat": 9.0,
+            "duration": 1.0,
+            "string": 2,
+            "fret": 12,
+            "midi": 71,
+            "deg": "1",
+            "confidence": 0.742,
+            "verified": false
+          },
+          {
+            "id": "l1_n46",
+            "beat": 9.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 0,
+            "midi": 59,
+            "deg": "1",
+            "confidence": 0.613,
+            "verified": false
+          },
+          {
+            "id": "l1_n47",
+            "beat": 9.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 17,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.478,
+            "verified": false
+          },
+          {
+            "id": "l1_n48",
+            "beat": 9.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 19,
+            "midi": 83,
+            "deg": "1",
+            "confidence": 0.663,
+            "verified": false
+          },
+          {
+            "id": "l1_n49",
+            "beat": 9.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 0,
+            "midi": 64,
+            "deg": "4",
+            "confidence": 0.464,
+            "verified": false
+          },
+          {
+            "id": "l1_n50",
+            "beat": 10.0,
+            "duration": 1.0,
+            "string": 1,
+            "fret": 11,
+            "midi": 75,
+            "deg": "3",
+            "confidence": 0.715,
+            "verified": false
+          },
+          {
+            "id": "l1_n51",
+            "beat": 10.5,
+            "duration": 1.0,
+            "string": 2,
+            "fret": 0,
+            "midi": 59,
+            "deg": "1",
+            "confidence": 0.493,
+            "verified": false
+          },
+          {
+            "id": "l1_n52",
+            "beat": 10.5,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 7,
+            "midi": 47,
+            "deg": "1",
+            "confidence": 0.58,
+            "verified": false
+          },
+          {
+            "id": "l1_n53",
+            "beat": 10.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 17,
+            "midi": 81,
+            "deg": "#6",
+            "confidence": 0.751,
+            "verified": false
+          },
+          {
+            "id": "l1_n54",
+            "beat": 10.5,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 7,
+            "midi": 47,
+            "deg": "1",
+            "confidence": 0.572,
+            "verified": false
+          },
+          {
+            "id": "l1_n55",
+            "beat": 11.0,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 7,
+            "midi": 47,
+            "deg": "1",
+            "confidence": 0.565,
+            "verified": false
+          },
+          {
+            "id": "l1_n56",
+            "beat": 11.0,
+            "duration": 1.0,
+            "string": 1,
+            "fret": 16,
+            "midi": 80,
+            "deg": "6",
+            "confidence": 0.685,
+            "verified": false
+          },
+          {
+            "id": "l1_n57",
+            "beat": 11.5,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 7,
+            "midi": 47,
+            "deg": "1",
+            "confidence": 0.516,
+            "verified": false
+          },
+          {
+            "id": "l1_n58",
+            "beat": 12.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 16,
+            "midi": 80,
+            "deg": "6",
+            "confidence": 0.682,
+            "verified": false
+          },
+          {
+            "id": "l1_n59",
+            "beat": 12.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 17,
+            "midi": 81,
+            "deg": "#6",
+            "confidence": 0.726,
+            "verified": false
+          },
+          {
+            "id": "l1_n60",
+            "beat": 12.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 17,
+            "midi": 81,
+            "deg": "#6",
+            "confidence": 0.514,
+            "verified": false
+          },
+          {
+            "id": "l1_n61",
+            "beat": 12.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 16,
+            "midi": 80,
+            "deg": "6",
+            "confidence": 0.701,
+            "verified": false
+          },
+          {
+            "id": "l1_n62",
+            "beat": 13.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 14,
+            "midi": 78,
+            "deg": "5",
+            "confidence": 0.711,
+            "verified": false
+          },
+          {
+            "id": "l1_n63",
+            "beat": 13.0,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 7,
+            "midi": 47,
+            "deg": "1",
+            "confidence": 0.451,
+            "verified": false
+          },
+          {
+            "id": "l1_n64",
+            "beat": 13.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 14,
+            "midi": 78,
+            "deg": "5",
+            "confidence": 0.514,
+            "verified": false
+          },
+          {
+            "id": "l1_n65",
+            "beat": 13.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.704,
+            "verified": false
+          },
+          {
+            "id": "l1_n66",
+            "beat": 14.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.673,
+            "verified": false
+          },
+          {
+            "id": "l1_n67",
+            "beat": 14.5,
+            "duration": 1.0,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.621,
+            "verified": false
+          },
+          {
+            "id": "l1_n68",
+            "beat": 14.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 12,
+            "midi": 71,
+            "deg": "1",
+            "confidence": 0.769,
+            "verified": false
+          },
+          {
+            "id": "l1_n69",
+            "beat": 14.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 0,
+            "midi": 59,
+            "deg": "1",
+            "confidence": 0.639,
+            "verified": false
+          }
+        ]
+      },
+      "rhythm": {
+        "summary": "AI 自动扒谱生成（平均置信度 63%）：仅标注检测到的实音起音，带问号或浅色格请以耳朵核对为准。",
+        "bars": [
+          {
+            "label": "Bar 1-2 自动扒谱（共 15 下）",
+            "slots": [
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "rest",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync"
+            ],
+            "notes": [
+              "4",
+              "3",
+              "1",
+              "1",
+              "5",
+              "5",
+              "6",
+              "",
+              "6",
+              "5",
+              "4",
+              "4",
+              "4",
+              "4",
+              "4",
+              "4"
+            ]
+          },
+          {
+            "label": "Bar 3-4 自动扒谱（共 14 下）",
+            "slots": [
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "rest",
+              "rest"
+            ],
+            "notes": [
+              "3",
+              "4",
+              "1",
+              "1",
+              "3",
+              "#6",
+              "6",
+              "1",
+              "6",
+              "#6",
+              "5",
+              "4",
+              "4",
+              "1",
+              "",
+              ""
+            ]
+          }
+        ]
+      },
+      "theory": "自动检测调性 1=B（基于吉他分轨色度特征）。",
+      "fretboard": {
+        "startFret": 0,
+        "endFret": 20,
+        "notes": [
+          {
+            "s": 2,
+            "f": 0,
+            "deg": "1",
+            "root": true,
+            "lowConf": false
+          },
+          {
+            "s": 2,
+            "f": 12,
+            "deg": "1",
+            "root": true,
+            "lowConf": false
+          },
+          {
+            "s": 1,
+            "f": 12,
+            "deg": "4",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 1,
+            "f": 11,
+            "deg": "3",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 6,
+            "f": 7,
+            "deg": "1",
+            "root": true,
+            "lowConf": false
+          },
+          {
+            "s": 2,
+            "f": 7,
+            "deg": "5",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 1,
+            "f": 17,
+            "deg": "#6",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 1,
+            "f": 16,
+            "deg": "6",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 1,
+            "f": 14,
+            "deg": "5",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 6,
+            "f": 12,
+            "deg": "4",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 1,
+            "f": 13,
+            "deg": "#4",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 6,
+            "f": 11,
+            "deg": "3",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 1,
+            "f": 0,
+            "deg": "4",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 2,
+            "f": 17,
+            "deg": "4",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 1,
+            "f": 19,
+            "deg": "1",
+            "root": true,
+            "lowConf": false
+          }
+        ]
+      },
+      "techniques": [
+        "无原谱自动扒谱：建议先 0.75x 盲听确认推弦/滑音/揉弦细节。"
+      ],
+      "bendTarget": null,
+      "variation": "对比原曲听感，核对黄色/红色低置信度音位是否与你的耳扒一致。"
+    },
+    {
+      "id": 2,
+      "title": "Lick 3 · 自动切句",
+      "bars": "20.8s–31.2s",
+      "bpm": 92.3,
+      "position": "0–14 品（自动推断）",
+      "audio": "audio/lick-2.mp3",
+      "backingAudio": "audio/backing-2.mp3",
+      "sourceType": "audio-only",
+      "tabMode": "auto-svg",
+      "tabData": {
+        "confidence": 0.601,
+        "columns": [
+          {
+            "id": "l2_n0",
+            "beat": 0.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.753,
+            "verified": false
+          },
+          {
+            "id": "l2_n1",
+            "beat": 0.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.699,
+            "verified": false
+          },
+          {
+            "id": "l2_n2",
+            "beat": 0.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 0,
+            "midi": 59,
+            "deg": "1",
+            "confidence": 0.513,
+            "verified": false
+          },
+          {
+            "id": "l2_n3",
+            "beat": 0.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.623,
+            "verified": false
+          },
+          {
+            "id": "l2_n4",
+            "beat": 0.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.619,
+            "verified": false
+          },
+          {
+            "id": "l2_n5",
+            "beat": 0.5,
+            "duration": 1.0,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.547,
+            "verified": false
+          },
+          {
+            "id": "l2_n6",
+            "beat": 1.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 11,
+            "midi": 75,
+            "deg": "3",
+            "confidence": 0.798,
+            "verified": false
+          },
+          {
+            "id": "l2_n7",
+            "beat": 1.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 11,
+            "midi": 75,
+            "deg": "3",
+            "confidence": 0.531,
+            "verified": false
+          },
+          {
+            "id": "l2_n8",
+            "beat": 1.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.662,
+            "verified": false
+          },
+          {
+            "id": "l2_n9",
+            "beat": 1.5,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 7,
+            "midi": 47,
+            "deg": "1",
+            "confidence": 0.459,
+            "verified": false
+          },
+          {
+            "id": "l2_n10",
+            "beat": 1.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.797,
+            "verified": false
+          },
+          {
+            "id": "l2_n11",
+            "beat": 2.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.633,
+            "verified": false
+          },
+          {
+            "id": "l2_n12",
+            "beat": 2.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.6,
+            "verified": false
+          },
+          {
+            "id": "l2_n13",
+            "beat": 2.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 13,
+            "midi": 77,
+            "deg": "#4",
+            "confidence": 0.642,
+            "verified": false
+          },
+          {
+            "id": "l2_n14",
+            "beat": 2.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.738,
+            "verified": false
+          },
+          {
+            "id": "l2_n15",
+            "beat": 2.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.646,
+            "verified": false
+          },
+          {
+            "id": "l2_n16",
+            "beat": 3.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.666,
+            "verified": false
+          },
+          {
+            "id": "l2_n17",
+            "beat": 3.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.621,
+            "verified": false
+          },
+          {
+            "id": "l2_n18",
+            "beat": 3.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.636,
+            "verified": false
+          },
+          {
+            "id": "l2_n19",
+            "beat": 3.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.683,
+            "verified": false
+          },
+          {
+            "id": "l2_n20",
+            "beat": 4.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.611,
+            "verified": false
+          },
+          {
+            "id": "l2_n21",
+            "beat": 4.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.611,
+            "verified": false
+          },
+          {
+            "id": "l2_n22",
+            "beat": 4.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.726,
+            "verified": false
+          },
+          {
+            "id": "l2_n23",
+            "beat": 4.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.653,
+            "verified": false
+          },
+          {
+            "id": "l2_n24",
+            "beat": 5.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.622,
+            "verified": false
+          },
+          {
+            "id": "l2_n25",
+            "beat": 5.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.552,
+            "verified": false
+          },
+          {
+            "id": "l2_n26",
+            "beat": 5.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.609,
+            "verified": false
+          },
+          {
+            "id": "l2_n27",
+            "beat": 6.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.437,
+            "verified": false
+          },
+          {
+            "id": "l2_n28",
+            "beat": 6.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.58,
+            "verified": false
+          },
+          {
+            "id": "l2_n29",
+            "beat": 6.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.49,
+            "verified": false
+          },
+          {
+            "id": "l2_n30",
+            "beat": 7.0,
+            "duration": 1.0,
+            "string": 2,
+            "fret": 12,
+            "midi": 71,
+            "deg": "1",
+            "confidence": 0.63,
+            "verified": false
+          },
+          {
+            "id": "l2_n31",
+            "beat": 7.5,
+            "duration": 1.0,
+            "string": 1,
+            "fret": 0,
+            "midi": 64,
+            "deg": "4",
+            "confidence": 0.502,
+            "verified": false
+          },
+          {
+            "id": "l2_n32",
+            "beat": 7.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.545,
+            "verified": false
+          },
+          {
+            "id": "l2_n33",
+            "beat": 7.5,
+            "duration": 2.0,
+            "string": 2,
+            "fret": 0,
+            "midi": 59,
+            "deg": "1",
+            "confidence": 0.611,
+            "verified": false
+          },
+          {
+            "id": "l2_n34",
+            "beat": 8.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 0,
+            "midi": 64,
+            "deg": "4",
+            "confidence": 0.649,
+            "verified": false
+          },
+          {
+            "id": "l2_n35",
+            "beat": 8.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 12,
+            "midi": 76,
+            "deg": "4",
+            "confidence": 0.485,
+            "verified": false
+          },
+          {
+            "id": "l2_n36",
+            "beat": 8.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 0,
+            "midi": 64,
+            "deg": "4",
+            "confidence": 0.674,
+            "verified": false
+          },
+          {
+            "id": "l2_n37",
+            "beat": 9.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 7,
+            "midi": 71,
+            "deg": "1",
+            "confidence": 0.491,
+            "verified": false
+          },
+          {
+            "id": "l2_n38",
+            "beat": 9.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 0,
+            "midi": 64,
+            "deg": "4",
+            "confidence": 0.745,
+            "verified": false
+          },
+          {
+            "id": "l2_n39",
+            "beat": 9.5,
+            "duration": 1.0,
+            "string": 1,
+            "fret": 0,
+            "midi": 64,
+            "deg": "4",
+            "confidence": 0.553,
+            "verified": false
+          },
+          {
+            "id": "l2_n40",
+            "beat": 9.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 7,
+            "midi": 66,
+            "deg": "5",
+            "confidence": 0.499,
+            "verified": false
+          },
+          {
+            "id": "l2_n41",
+            "beat": 9.5,
+            "duration": 1.0,
+            "string": 2,
+            "fret": 0,
+            "midi": 59,
+            "deg": "1",
+            "confidence": 0.637,
+            "verified": false
+          },
+          {
+            "id": "l2_n42",
+            "beat": 10.5,
+            "duration": 1.0,
+            "string": 2,
+            "fret": 5,
+            "midi": 64,
+            "deg": "4",
+            "confidence": 0.596,
+            "verified": false
+          },
+          {
+            "id": "l2_n43",
+            "beat": 10.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 0,
+            "midi": 59,
+            "deg": "1",
+            "confidence": 0.683,
+            "verified": false
+          },
+          {
+            "id": "l2_n44",
+            "beat": 10.5,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 2,
+            "midi": 47,
+            "deg": "1",
+            "confidence": 0.565,
+            "verified": false
+          },
+          {
+            "id": "l2_n45",
+            "beat": 11.0,
+            "duration": 1.0,
+            "string": 2,
+            "fret": 0,
+            "midi": 59,
+            "deg": "1",
+            "confidence": 0.572,
+            "verified": false
+          },
+          {
+            "id": "l2_n46",
+            "beat": 11.5,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 9,
+            "midi": 64,
+            "deg": "4",
+            "confidence": 0.724,
+            "verified": false
+          },
+          {
+            "id": "l2_n47",
+            "beat": 12.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.755,
+            "verified": false
+          },
+          {
+            "id": "l2_n48",
+            "beat": 12.5,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 6,
+            "midi": 56,
+            "deg": "6",
+            "confidence": 0.558,
+            "verified": false
+          },
+          {
+            "id": "l2_n49",
+            "beat": 12.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 9,
+            "midi": 73,
+            "deg": "2",
+            "confidence": 0.605,
+            "verified": false
+          },
+          {
+            "id": "l2_n50",
+            "beat": 13.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 6,
+            "midi": 61,
+            "deg": "2",
+            "confidence": 0.594,
+            "verified": false
+          },
+          {
+            "id": "l2_n51",
+            "beat": 13.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 9,
+            "midi": 73,
+            "deg": "2",
+            "confidence": 0.443,
+            "verified": false
+          },
+          {
+            "id": "l2_n52",
+            "beat": 13.0,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 9,
+            "midi": 49,
+            "deg": "2",
+            "confidence": 0.551,
+            "verified": false
+          },
+          {
+            "id": "l2_n53",
+            "beat": 13.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 11,
+            "midi": 61,
+            "deg": "2",
+            "confidence": 0.487,
+            "verified": false
+          },
+          {
+            "id": "l2_n54",
+            "beat": 13.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 9,
+            "midi": 73,
+            "deg": "2",
+            "confidence": 0.587,
+            "verified": false
+          },
+          {
+            "id": "l2_n55",
+            "beat": 13.0,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 9,
+            "midi": 49,
+            "deg": "2",
+            "confidence": 0.597,
+            "verified": false
+          },
+          {
+            "id": "l2_n56",
+            "beat": 13.0,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 11,
+            "midi": 56,
+            "deg": "6",
+            "confidence": 0.426,
+            "verified": false
+          },
+          {
+            "id": "l2_n57",
+            "beat": 13.5,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 9,
+            "midi": 49,
+            "deg": "2",
+            "confidence": 0.562,
+            "verified": false
+          },
+          {
+            "id": "l2_n58",
+            "beat": 13.5,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 11,
+            "midi": 56,
+            "deg": "6",
+            "confidence": 0.594,
+            "verified": false
+          },
+          {
+            "id": "l2_n59",
+            "beat": 13.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 9,
+            "midi": 73,
+            "deg": "2",
+            "confidence": 0.591,
+            "verified": false
+          },
+          {
+            "id": "l2_n60",
+            "beat": 13.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 8,
+            "midi": 72,
+            "deg": "#1",
+            "confidence": 0.69,
+            "verified": false
+          },
+          {
+            "id": "l2_n61",
+            "beat": 13.5,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 6,
+            "midi": 61,
+            "deg": "2",
+            "confidence": 0.593,
+            "verified": false
+          },
+          {
+            "id": "l2_n62",
+            "beat": 14.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 6,
+            "midi": 70,
+            "deg": "7",
+            "confidence": 0.592,
+            "verified": false
+          },
+          {
+            "id": "l2_n63",
+            "beat": 14.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 9,
+            "midi": 73,
+            "deg": "2",
+            "confidence": 0.645,
+            "verified": false
+          },
+          {
+            "id": "l2_n64",
+            "beat": 14.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 6,
+            "midi": 61,
+            "deg": "2",
+            "confidence": 0.56,
+            "verified": false
+          },
+          {
+            "id": "l2_n65",
+            "beat": 14.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 9,
+            "midi": 73,
+            "deg": "2",
+            "confidence": 0.48,
+            "verified": false
+          },
+          {
+            "id": "l2_n66",
+            "beat": 14.5,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 6,
+            "midi": 51,
+            "deg": "3",
+            "confidence": 0.72,
+            "verified": false
+          },
+          {
+            "id": "l2_n67",
+            "beat": 14.5,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 6,
+            "midi": 51,
+            "deg": "3",
+            "confidence": 0.629,
+            "verified": false
+          },
+          {
+            "id": "l2_n68",
+            "beat": 15.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 9,
+            "midi": 73,
+            "deg": "2",
+            "confidence": 0.647,
+            "verified": false
+          },
+          {
+            "id": "l2_n69",
+            "beat": 15.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 9,
+            "midi": 73,
+            "deg": "2",
+            "confidence": 0.509,
+            "verified": false
+          },
+          {
+            "id": "l2_n70",
+            "beat": 15.0,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 11,
+            "midi": 51,
+            "deg": "3",
+            "confidence": 0.601,
+            "verified": false
+          },
+          {
+            "id": "l2_n71",
+            "beat": 15.0,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 11,
+            "midi": 51,
+            "deg": "3",
+            "confidence": 0.553,
+            "verified": false
+          },
+          {
+            "id": "l2_n72",
+            "beat": 15.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 13,
+            "midi": 72,
+            "deg": "#1",
+            "confidence": 0.578,
+            "verified": false
+          },
+          {
+            "id": "l2_n73",
+            "beat": 15.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 13,
+            "midi": 72,
+            "deg": "#1",
+            "confidence": 0.463,
+            "verified": false
+          },
+          {
+            "id": "l2_n74",
+            "beat": 15.5,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 11,
+            "midi": 51,
+            "deg": "3",
+            "confidence": 0.649,
+            "verified": false
+          },
+          {
+            "id": "l2_n75",
+            "beat": 15.5,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 13,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.558,
+            "verified": false
+          },
+          {
+            "id": "l2_n76",
+            "beat": 15.5,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 11,
+            "midi": 51,
+            "deg": "3",
+            "confidence": 0.561,
+            "verified": false
+          }
+        ]
+      },
+      "rhythm": {
+        "summary": "AI 自动扒谱生成（平均置信度 60%）：仅标注检测到的实音起音，带问号或浅色格请以耳朵核对为准。",
+        "bars": [
+          {
+            "label": "Bar 1-2 自动扒谱（共 15 下）",
+            "slots": [
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "rest",
+              "down",
+              "sync",
+              "down",
+              "sync"
+            ],
+            "notes": [
+              "4",
+              "4",
+              "3",
+              "4",
+              "#4",
+              "4",
+              "4",
+              "4",
+              "4",
+              "4",
+              "4",
+              "",
+              "4",
+              "4",
+              "1",
+              "1"
+            ]
+          },
+          {
+            "label": "Bar 3-4 自动扒谱（共 14 下）",
+            "slots": [
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "rest",
+              "sync",
+              "down",
+              "sync",
+              "rest",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync"
+            ],
+            "notes": [
+              "4",
+              "4",
+              "4",
+              "1",
+              "",
+              "1",
+              "1",
+              "4",
+              "",
+              "6",
+              "2",
+              "#1",
+              "2",
+              "3",
+              "2",
+              "3"
+            ]
+          }
+        ]
+      },
+      "theory": "自动检测调性 1=B（基于吉他分轨色度特征）。",
+      "fretboard": {
+        "startFret": 0,
+        "endFret": 14,
+        "notes": [
+          {
+            "s": 1,
+            "f": 12,
+            "deg": "4",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 2,
+            "f": 0,
+            "deg": "1",
+            "root": true,
+            "lowConf": true
+          },
+          {
+            "s": 1,
+            "f": 11,
+            "deg": "3",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 6,
+            "f": 7,
+            "deg": "1",
+            "root": true,
+            "lowConf": true
+          },
+          {
+            "s": 1,
+            "f": 13,
+            "deg": "#4",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 2,
+            "f": 12,
+            "deg": "1",
+            "root": true,
+            "lowConf": false
+          },
+          {
+            "s": 1,
+            "f": 0,
+            "deg": "4",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 1,
+            "f": 7,
+            "deg": "1",
+            "root": true,
+            "lowConf": true
+          },
+          {
+            "s": 2,
+            "f": 7,
+            "deg": "5",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 2,
+            "f": 5,
+            "deg": "4",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 5,
+            "f": 2,
+            "deg": "1",
+            "root": true,
+            "lowConf": false
+          },
+          {
+            "s": 3,
+            "f": 9,
+            "deg": "4",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 2,
+            "f": 9,
+            "deg": "6",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 4,
+            "f": 6,
+            "deg": "6",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 1,
+            "f": 9,
+            "deg": "2",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 3,
+            "f": 6,
+            "deg": "2",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 6,
+            "f": 9,
+            "deg": "2",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 4,
+            "f": 11,
+            "deg": "2",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 5,
+            "f": 11,
+            "deg": "6",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 1,
+            "f": 8,
+            "deg": "#1",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 1,
+            "f": 6,
+            "deg": "7",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 5,
+            "f": 6,
+            "deg": "3",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 6,
+            "f": 11,
+            "deg": "3",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 2,
+            "f": 13,
+            "deg": "#1",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 3,
+            "f": 13,
+            "deg": "6",
+            "root": false,
+            "lowConf": false
+          }
+        ]
+      },
+      "techniques": [
+        "无原谱自动扒谱：建议先 0.75x 盲听确认推弦/滑音/揉弦细节。"
+      ],
+      "bendTarget": null,
+      "variation": "对比原曲听感，核对黄色/红色低置信度音位是否与你的耳扒一致。"
+    },
+    {
+      "id": 3,
+      "title": "Lick 4 · 自动切句",
+      "bars": "31.2s–41.6s",
+      "bpm": 92.3,
+      "position": "3–14 品（自动推断）",
+      "audio": "audio/lick-3.mp3",
+      "backingAudio": "audio/backing-3.mp3",
+      "sourceType": "audio-only",
+      "tabMode": "auto-svg",
+      "tabData": {
+        "confidence": 0.617,
+        "columns": [
+          {
+            "id": "l3_n0",
+            "beat": 0.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 8,
+            "midi": 67,
+            "deg": "#5",
+            "confidence": 0.527,
+            "verified": false
+          },
+          {
+            "id": "l3_n1",
+            "beat": 0.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 8,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.67,
+            "verified": false
+          },
+          {
+            "id": "l3_n2",
+            "beat": 0.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 8,
+            "midi": 58,
+            "deg": "7",
+            "confidence": 0.531,
+            "verified": false
+          },
+          {
+            "id": "l3_n3",
+            "beat": 0.0,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 6,
+            "midi": 51,
+            "deg": "3",
+            "confidence": 0.709,
+            "verified": false
+          },
+          {
+            "id": "l3_n4",
+            "beat": 0.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 8,
+            "midi": 67,
+            "deg": "#5",
+            "confidence": 0.494,
+            "verified": false
+          },
+          {
+            "id": "l3_n5",
+            "beat": 0.5,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 8,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.496,
+            "verified": false
+          },
+          {
+            "id": "l3_n6",
+            "beat": 0.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 8,
+            "midi": 67,
+            "deg": "#5",
+            "confidence": 0.607,
+            "verified": false
+          },
+          {
+            "id": "l3_n7",
+            "beat": 0.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 8,
+            "midi": 67,
+            "deg": "#5",
+            "confidence": 0.583,
+            "verified": false
+          },
+          {
+            "id": "l3_n8",
+            "beat": 0.5,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 8,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.639,
+            "verified": false
+          },
+          {
+            "id": "l3_n9",
+            "beat": 0.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 8,
+            "midi": 67,
+            "deg": "#5",
+            "confidence": 0.582,
+            "verified": false
+          },
+          {
+            "id": "l3_n10",
+            "beat": 0.5,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 6,
+            "midi": 51,
+            "deg": "3",
+            "confidence": 0.52,
+            "verified": false
+          },
+          {
+            "id": "l3_n11",
+            "beat": 1.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 4,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.657,
+            "verified": false
+          },
+          {
+            "id": "l3_n12",
+            "beat": 1.0,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 4,
+            "midi": 44,
+            "deg": "6",
+            "confidence": 0.539,
+            "verified": false
+          },
+          {
+            "id": "l3_n13",
+            "beat": 1.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 4,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.708,
+            "verified": false
+          },
+          {
+            "id": "l3_n14",
+            "beat": 1.0,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 4,
+            "midi": 44,
+            "deg": "6",
+            "confidence": 0.569,
+            "verified": false
+          },
+          {
+            "id": "l3_n15",
+            "beat": 1.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 4,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.663,
+            "verified": false
+          },
+          {
+            "id": "l3_n16",
+            "beat": 1.5,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 4,
+            "midi": 44,
+            "deg": "6",
+            "confidence": 0.513,
+            "verified": false
+          },
+          {
+            "id": "l3_n17",
+            "beat": 1.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 4,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.73,
+            "verified": false
+          },
+          {
+            "id": "l3_n18",
+            "beat": 2.0,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 4,
+            "midi": 44,
+            "deg": "6",
+            "confidence": 0.605,
+            "verified": false
+          },
+          {
+            "id": "l3_n19",
+            "beat": 2.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 4,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.502,
+            "verified": false
+          },
+          {
+            "id": "l3_n20",
+            "beat": 2.0,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 4,
+            "midi": 49,
+            "deg": "2",
+            "confidence": 0.542,
+            "verified": false
+          },
+          {
+            "id": "l3_n21",
+            "beat": 2.0,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 4,
+            "midi": 44,
+            "deg": "6",
+            "confidence": 0.602,
+            "verified": false
+          },
+          {
+            "id": "l3_n22",
+            "beat": 2.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 6,
+            "midi": 56,
+            "deg": "6",
+            "confidence": 0.454,
+            "verified": false
+          },
+          {
+            "id": "l3_n23",
+            "beat": 2.0,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 4,
+            "midi": 44,
+            "deg": "6",
+            "confidence": 0.565,
+            "verified": false
+          },
+          {
+            "id": "l3_n24",
+            "beat": 2.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 4,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.629,
+            "verified": false
+          },
+          {
+            "id": "l3_n25",
+            "beat": 2.5,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 6,
+            "midi": 51,
+            "deg": "3",
+            "confidence": 0.78,
+            "verified": false
+          },
+          {
+            "id": "l3_n26",
+            "beat": 3.0,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 6,
+            "midi": 51,
+            "deg": "3",
+            "confidence": 0.722,
+            "verified": false
+          },
+          {
+            "id": "l3_n27",
+            "beat": 3.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 8,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.551,
+            "verified": false
+          },
+          {
+            "id": "l3_n28",
+            "beat": 3.0,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 6,
+            "midi": 51,
+            "deg": "3",
+            "confidence": 0.745,
+            "verified": false
+          },
+          {
+            "id": "l3_n29",
+            "beat": 3.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 8,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.492,
+            "verified": false
+          },
+          {
+            "id": "l3_n30",
+            "beat": 3.0,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 6,
+            "midi": 51,
+            "deg": "3",
+            "confidence": 0.687,
+            "verified": false
+          },
+          {
+            "id": "l3_n31",
+            "beat": 3.0,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 6,
+            "midi": 51,
+            "deg": "3",
+            "confidence": 0.622,
+            "verified": false
+          },
+          {
+            "id": "l3_n32",
+            "beat": 3.0,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 6,
+            "midi": 51,
+            "deg": "3",
+            "confidence": 0.638,
+            "verified": false
+          },
+          {
+            "id": "l3_n33",
+            "beat": 3.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 6,
+            "midi": 70,
+            "deg": "7",
+            "confidence": 0.446,
+            "verified": false
+          },
+          {
+            "id": "l3_n34",
+            "beat": 3.5,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 6,
+            "midi": 51,
+            "deg": "3",
+            "confidence": 0.603,
+            "verified": false
+          },
+          {
+            "id": "l3_n35",
+            "beat": 3.5,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 8,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.721,
+            "verified": false
+          },
+          {
+            "id": "l3_n36",
+            "beat": 3.5,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 6,
+            "midi": 51,
+            "deg": "3",
+            "confidence": 0.624,
+            "verified": false
+          },
+          {
+            "id": "l3_n37",
+            "beat": 3.5,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 6,
+            "midi": 56,
+            "deg": "6",
+            "confidence": 0.657,
+            "verified": false
+          },
+          {
+            "id": "l3_n38",
+            "beat": 4.0,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 6,
+            "midi": 51,
+            "deg": "3",
+            "confidence": 0.537,
+            "verified": false
+          },
+          {
+            "id": "l3_n39",
+            "beat": 4.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 8,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.498,
+            "verified": false
+          },
+          {
+            "id": "l3_n40",
+            "beat": 4.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.592,
+            "verified": false
+          },
+          {
+            "id": "l3_n41",
+            "beat": 4.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 8,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.716,
+            "verified": false
+          },
+          {
+            "id": "l3_n42",
+            "beat": 4.0,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 6,
+            "midi": 51,
+            "deg": "3",
+            "confidence": 0.576,
+            "verified": false
+          },
+          {
+            "id": "l3_n43",
+            "beat": 4.0,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 4,
+            "midi": 44,
+            "deg": "6",
+            "confidence": 0.54,
+            "verified": false
+          },
+          {
+            "id": "l3_n44",
+            "beat": 4.5,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 6,
+            "midi": 51,
+            "deg": "3",
+            "confidence": 0.536,
+            "verified": false
+          },
+          {
+            "id": "l3_n45",
+            "beat": 4.5,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 8,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.551,
+            "verified": false
+          },
+          {
+            "id": "l3_n46",
+            "beat": 4.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.513,
+            "verified": false
+          },
+          {
+            "id": "l3_n47",
+            "beat": 4.5,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 8,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.706,
+            "verified": false
+          },
+          {
+            "id": "l3_n48",
+            "beat": 4.5,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 6,
+            "midi": 56,
+            "deg": "6",
+            "confidence": 0.5,
+            "verified": false
+          },
+          {
+            "id": "l3_n49",
+            "beat": 5.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 8,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.577,
+            "verified": false
+          },
+          {
+            "id": "l3_n50",
+            "beat": 5.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 6,
+            "midi": 56,
+            "deg": "6",
+            "confidence": 0.619,
+            "verified": false
+          },
+          {
+            "id": "l3_n51",
+            "beat": 5.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 8,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.54,
+            "verified": false
+          },
+          {
+            "id": "l3_n52",
+            "beat": 5.5,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 8,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.581,
+            "verified": false
+          },
+          {
+            "id": "l3_n53",
+            "beat": 5.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 8,
+            "midi": 67,
+            "deg": "#5",
+            "confidence": 0.618,
+            "verified": false
+          },
+          {
+            "id": "l3_n54",
+            "beat": 5.5,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 8,
+            "midi": 58,
+            "deg": "7",
+            "confidence": 0.545,
+            "verified": false
+          },
+          {
+            "id": "l3_n55",
+            "beat": 5.5,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 8,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.59,
+            "verified": false
+          },
+          {
+            "id": "l3_n56",
+            "beat": 5.5,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 7,
+            "midi": 62,
+            "deg": "#2",
+            "confidence": 0.618,
+            "verified": false
+          },
+          {
+            "id": "l3_n57",
+            "beat": 5.5,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 6,
+            "midi": 61,
+            "deg": "2",
+            "confidence": 0.704,
+            "verified": false
+          },
+          {
+            "id": "l3_n58",
+            "beat": 6.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 6,
+            "midi": 65,
+            "deg": "#4",
+            "confidence": 0.666,
+            "verified": false
+          },
+          {
+            "id": "l3_n59",
+            "beat": 6.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 6,
+            "midi": 56,
+            "deg": "6",
+            "confidence": 0.5,
+            "verified": false
+          },
+          {
+            "id": "l3_n60",
+            "beat": 6.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 6,
+            "midi": 61,
+            "deg": "2",
+            "confidence": 0.619,
+            "verified": false
+          },
+          {
+            "id": "l3_n61",
+            "beat": 6.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 8,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.757,
+            "verified": false
+          },
+          {
+            "id": "l3_n62",
+            "beat": 6.0,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 6,
+            "midi": 51,
+            "deg": "3",
+            "confidence": 0.604,
+            "verified": false
+          },
+          {
+            "id": "l3_n63",
+            "beat": 6.5,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 8,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.664,
+            "verified": false
+          },
+          {
+            "id": "l3_n64",
+            "beat": 6.5,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 6,
+            "midi": 51,
+            "deg": "3",
+            "confidence": 0.593,
+            "verified": false
+          },
+          {
+            "id": "l3_n65",
+            "beat": 6.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 8,
+            "midi": 67,
+            "deg": "#5",
+            "confidence": 0.49,
+            "verified": false
+          },
+          {
+            "id": "l3_n66",
+            "beat": 6.5,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 6,
+            "midi": 51,
+            "deg": "3",
+            "confidence": 0.532,
+            "verified": false
+          },
+          {
+            "id": "l3_n67",
+            "beat": 6.5,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 8,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.511,
+            "verified": false
+          },
+          {
+            "id": "l3_n68",
+            "beat": 7.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 10,
+            "midi": 69,
+            "deg": "#6",
+            "confidence": 0.587,
+            "verified": false
+          },
+          {
+            "id": "l3_n69",
+            "beat": 7.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.755,
+            "verified": false
+          },
+          {
+            "id": "l3_n70",
+            "beat": 7.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.614,
+            "verified": false
+          },
+          {
+            "id": "l3_n71",
+            "beat": 7.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.778,
+            "verified": false
+          },
+          {
+            "id": "l3_n72",
+            "beat": 8.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.605,
+            "verified": false
+          },
+          {
+            "id": "l3_n73",
+            "beat": 8.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.609,
+            "verified": false
+          },
+          {
+            "id": "l3_n74",
+            "beat": 8.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 8,
+            "midi": 67,
+            "deg": "#5",
+            "confidence": 0.69,
+            "verified": false
+          },
+          {
+            "id": "l3_n75",
+            "beat": 8.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 7,
+            "midi": 66,
+            "deg": "5",
+            "confidence": 0.657,
+            "verified": false
+          },
+          {
+            "id": "l3_n76",
+            "beat": 8.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.514,
+            "verified": false
+          },
+          {
+            "id": "l3_n77",
+            "beat": 8.5,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 10,
+            "midi": 65,
+            "deg": "#4",
+            "confidence": 0.822,
+            "verified": false
+          },
+          {
+            "id": "l3_n78",
+            "beat": 8.5,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 10,
+            "midi": 65,
+            "deg": "#4",
+            "confidence": 0.604,
+            "verified": false
+          },
+          {
+            "id": "l3_n79",
+            "beat": 8.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.778,
+            "verified": false
+          },
+          {
+            "id": "l3_n80",
+            "beat": 9.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 8,
+            "midi": 67,
+            "deg": "#5",
+            "confidence": 0.646,
+            "verified": false
+          },
+          {
+            "id": "l3_n81",
+            "beat": 9.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 8,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.442,
+            "verified": false
+          },
+          {
+            "id": "l3_n82",
+            "beat": 9.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.786,
+            "verified": false
+          },
+          {
+            "id": "l3_n83",
+            "beat": 9.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.735,
+            "verified": false
+          },
+          {
+            "id": "l3_n84",
+            "beat": 9.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 11,
+            "midi": 75,
+            "deg": "3",
+            "confidence": 0.745,
+            "verified": false
+          },
+          {
+            "id": "l3_n85",
+            "beat": 9.5,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 9,
+            "midi": 49,
+            "deg": "2",
+            "confidence": 0.633,
+            "verified": false
+          },
+          {
+            "id": "l3_n86",
+            "beat": 9.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 9,
+            "midi": 73,
+            "deg": "2",
+            "confidence": 0.772,
+            "verified": false
+          },
+          {
+            "id": "l3_n87",
+            "beat": 9.5,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 6,
+            "midi": 61,
+            "deg": "2",
+            "confidence": 0.439,
+            "verified": false
+          },
+          {
+            "id": "l3_n88",
+            "beat": 10.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 9,
+            "midi": 73,
+            "deg": "2",
+            "confidence": 0.631,
+            "verified": false
+          },
+          {
+            "id": "l3_n89",
+            "beat": 10.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 8,
+            "midi": 72,
+            "deg": "#1",
+            "confidence": 0.689,
+            "verified": false
+          },
+          {
+            "id": "l3_n90",
+            "beat": 10.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 6,
+            "midi": 56,
+            "deg": "6",
+            "confidence": 0.537,
+            "verified": false
+          },
+          {
+            "id": "l3_n91",
+            "beat": 10.5,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 6,
+            "midi": 56,
+            "deg": "6",
+            "confidence": 0.637,
+            "verified": false
+          },
+          {
+            "id": "l3_n92",
+            "beat": 10.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.628,
+            "verified": false
+          },
+          {
+            "id": "l3_n93",
+            "beat": 10.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 11,
+            "midi": 75,
+            "deg": "3",
+            "confidence": 0.451,
+            "verified": false
+          },
+          {
+            "id": "l3_n94",
+            "beat": 10.5,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 11,
+            "midi": 56,
+            "deg": "6",
+            "confidence": 0.522,
+            "verified": false
+          },
+          {
+            "id": "l3_n95",
+            "beat": 10.5,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 13,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.678,
+            "verified": false
+          },
+          {
+            "id": "l3_n96",
+            "beat": 11.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 13,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.613,
+            "verified": false
+          },
+          {
+            "id": "l3_n97",
+            "beat": 11.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 13,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.625,
+            "verified": false
+          },
+          {
+            "id": "l3_n98",
+            "beat": 11.5,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 11,
+            "midi": 56,
+            "deg": "6",
+            "confidence": 0.451,
+            "verified": false
+          },
+          {
+            "id": "l3_n99",
+            "beat": 11.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.598,
+            "verified": false
+          },
+          {
+            "id": "l3_n100",
+            "beat": 11.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 10,
+            "midi": 69,
+            "deg": "#6",
+            "confidence": 0.644,
+            "verified": false
+          },
+          {
+            "id": "l3_n101",
+            "beat": 11.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 11,
+            "midi": 70,
+            "deg": "7",
+            "confidence": 0.711,
+            "verified": false
+          },
+          {
+            "id": "l3_n102",
+            "beat": 11.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 10,
+            "midi": 69,
+            "deg": "#6",
+            "confidence": 0.594,
+            "verified": false
+          },
+          {
+            "id": "l3_n103",
+            "beat": 11.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.865,
+            "verified": false
+          },
+          {
+            "id": "l3_n104",
+            "beat": 11.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.653,
+            "verified": false
+          },
+          {
+            "id": "l3_n105",
+            "beat": 12.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.631,
+            "verified": false
+          },
+          {
+            "id": "l3_n106",
+            "beat": 12.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.616,
+            "verified": false
+          },
+          {
+            "id": "l3_n107",
+            "beat": 12.5,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 8,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.77,
+            "verified": false
+          },
+          {
+            "id": "l3_n108",
+            "beat": 12.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.551,
+            "verified": false
+          },
+          {
+            "id": "l3_n109",
+            "beat": 12.5,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 11,
+            "midi": 56,
+            "deg": "6",
+            "confidence": 0.608,
+            "verified": false
+          },
+          {
+            "id": "l3_n110",
+            "beat": 13.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 13,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.65,
+            "verified": false
+          },
+          {
+            "id": "l3_n111",
+            "beat": 13.5,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 12,
+            "midi": 67,
+            "deg": "#5",
+            "confidence": 0.56,
+            "verified": false
+          },
+          {
+            "id": "l3_n112",
+            "beat": 13.5,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 13,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.704,
+            "verified": false
+          },
+          {
+            "id": "l3_n113",
+            "beat": 13.5,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 13,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.588,
+            "verified": false
+          },
+          {
+            "id": "l3_n114",
+            "beat": 13.5,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 13,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.54,
+            "verified": false
+          },
+          {
+            "id": "l3_n115",
+            "beat": 14.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 12,
+            "midi": 62,
+            "deg": "#2",
+            "confidence": 0.556,
+            "verified": false
+          },
+          {
+            "id": "l3_n116",
+            "beat": 14.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 10,
+            "midi": 60,
+            "deg": "#1",
+            "confidence": 0.802,
+            "verified": false
+          },
+          {
+            "id": "l3_n117",
+            "beat": 14.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 10,
+            "midi": 60,
+            "deg": "#1",
+            "confidence": 0.768,
+            "verified": false
+          },
+          {
+            "id": "l3_n118",
+            "beat": 14.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 10,
+            "midi": 60,
+            "deg": "#1",
+            "confidence": 0.563,
+            "verified": false
+          },
+          {
+            "id": "l3_n119",
+            "beat": 14.5,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 13,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.556,
+            "verified": false
+          },
+          {
+            "id": "l3_n120",
+            "beat": 14.5,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 11,
+            "midi": 61,
+            "deg": "2",
+            "confidence": 0.812,
+            "verified": false
+          },
+          {
+            "id": "l3_n121",
+            "beat": 14.5,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 11,
+            "midi": 61,
+            "deg": "2",
+            "confidence": 0.545,
+            "verified": false
+          },
+          {
+            "id": "l3_n122",
+            "beat": 14.5,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 13,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.641,
+            "verified": false
+          },
+          {
+            "id": "l3_n123",
+            "beat": 15.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 13,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.792,
+            "verified": false
+          },
+          {
+            "id": "l3_n124",
+            "beat": 15.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 13,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.567,
+            "verified": false
+          },
+          {
+            "id": "l3_n125",
+            "beat": 15.5,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 11,
+            "midi": 61,
+            "deg": "2",
+            "confidence": 0.603,
+            "verified": false
+          },
+          {
+            "id": "l3_n126",
+            "beat": 15.5,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 12,
+            "midi": 67,
+            "deg": "#5",
+            "confidence": 0.517,
+            "verified": false
+          },
+          {
+            "id": "l3_n127",
+            "beat": 15.5,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 12,
+            "midi": 67,
+            "deg": "#5",
+            "confidence": 0.794,
+            "verified": false
+          }
+        ]
+      },
+      "rhythm": {
+        "summary": "AI 自动扒谱生成（平均置信度 62%）：仅标注检测到的实音起音，带问号或浅色格请以耳朵核对为准。",
+        "bars": [
+          {
+            "label": "Bar 1-2 自动扒谱（共 16 下）",
+            "slots": [
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync"
+            ],
+            "notes": [
+              "3",
+              "3",
+              "3",
+              "3",
+              "6",
+              "3",
+              "3",
+              "3",
+              "3",
+              "3",
+              "6",
+              "2",
+              "3",
+              "3",
+              "6",
+              "6"
+            ]
+          },
+          {
+            "label": "Bar 3-4 自动扒谱（共 16 下）",
+            "slots": [
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync"
+            ],
+            "notes": [
+              "#5",
+              "#4",
+              "6",
+              "2",
+              "#1",
+              "6",
+              "6",
+              "6",
+              "6",
+              "3",
+              "6",
+              "3",
+              "#1",
+              "2",
+              "6",
+              "#5"
+            ]
+          }
+        ]
+      },
+      "theory": "自动检测调性 1=B（基于吉他分轨色度特征）。",
+      "fretboard": {
+        "startFret": 3,
+        "endFret": 14,
+        "notes": [
+          {
+            "s": 2,
+            "f": 8,
+            "deg": "#5",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 3,
+            "f": 8,
+            "deg": "3",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 4,
+            "f": 8,
+            "deg": "7",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 5,
+            "f": 6,
+            "deg": "3",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 2,
+            "f": 4,
+            "deg": "3",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 6,
+            "f": 4,
+            "deg": "6",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 5,
+            "f": 4,
+            "deg": "2",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 4,
+            "f": 6,
+            "deg": "6",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 1,
+            "f": 6,
+            "deg": "7",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 2,
+            "f": 9,
+            "deg": "6",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 3,
+            "f": 7,
+            "deg": "#2",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 3,
+            "f": 6,
+            "deg": "2",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 2,
+            "f": 6,
+            "deg": "#4",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 2,
+            "f": 10,
+            "deg": "#6",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 2,
+            "f": 7,
+            "deg": "5",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 3,
+            "f": 10,
+            "deg": "#4",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 1,
+            "f": 11,
+            "deg": "3",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 6,
+            "f": 9,
+            "deg": "2",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 1,
+            "f": 9,
+            "deg": "2",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 1,
+            "f": 8,
+            "deg": "#1",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 5,
+            "f": 11,
+            "deg": "6",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 3,
+            "f": 13,
+            "deg": "6",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 2,
+            "f": 11,
+            "deg": "7",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 3,
+            "f": 12,
+            "deg": "#5",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 4,
+            "f": 13,
+            "deg": "3",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 4,
+            "f": 12,
+            "deg": "#2",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 4,
+            "f": 10,
+            "deg": "#1",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 4,
+            "f": 11,
+            "deg": "2",
+            "root": false,
+            "lowConf": false
+          }
+        ]
+      },
+      "techniques": [
+        "无原谱自动扒谱：建议先 0.75x 盲听确认推弦/滑音/揉弦细节。"
+      ],
+      "bendTarget": null,
+      "variation": "对比原曲听感，核对黄色/红色低置信度音位是否与你的耳扒一致。"
+    },
+    {
+      "id": 4,
+      "title": "Lick 5 · 自动切句",
+      "bars": "41.6s–52.5s",
+      "bpm": 92.3,
+      "position": "0–19 品（自动推断）",
+      "audio": "audio/lick-4.mp3",
+      "backingAudio": "audio/backing-4.mp3",
+      "sourceType": "audio-only",
+      "tabMode": "auto-svg",
+      "tabData": {
+        "confidence": 0.633,
+        "columns": [
+          {
+            "id": "l4_n0",
+            "beat": 0.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.535,
+            "verified": false
+          },
+          {
+            "id": "l4_n1",
+            "beat": 0.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.808,
+            "verified": false
+          },
+          {
+            "id": "l4_n2",
+            "beat": 0.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.589,
+            "verified": false
+          },
+          {
+            "id": "l4_n3",
+            "beat": 0.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 9,
+            "midi": 73,
+            "deg": "2",
+            "confidence": 0.746,
+            "verified": false
+          },
+          {
+            "id": "l4_n4",
+            "beat": 0.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 8,
+            "midi": 72,
+            "deg": "#1",
+            "confidence": 0.737,
+            "verified": false
+          },
+          {
+            "id": "l4_n5",
+            "beat": 1.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 8,
+            "midi": 72,
+            "deg": "#1",
+            "confidence": 0.5,
+            "verified": false
+          },
+          {
+            "id": "l4_n6",
+            "beat": 1.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 10,
+            "midi": 69,
+            "deg": "#6",
+            "confidence": 0.606,
+            "verified": false
+          },
+          {
+            "id": "l4_n7",
+            "beat": 1.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.758,
+            "verified": false
+          },
+          {
+            "id": "l4_n8",
+            "beat": 1.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.6,
+            "verified": false
+          },
+          {
+            "id": "l4_n9",
+            "beat": 1.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 10,
+            "midi": 69,
+            "deg": "#6",
+            "confidence": 0.646,
+            "verified": false
+          },
+          {
+            "id": "l4_n10",
+            "beat": 1.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 10,
+            "midi": 69,
+            "deg": "#6",
+            "confidence": 0.632,
+            "verified": false
+          },
+          {
+            "id": "l4_n11",
+            "beat": 2.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 0,
+            "midi": 50,
+            "deg": "#2",
+            "confidence": 0.702,
+            "verified": false
+          },
+          {
+            "id": "l4_n12",
+            "beat": 2.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 12,
+            "midi": 62,
+            "deg": "#2",
+            "confidence": 0.637,
+            "verified": false
+          },
+          {
+            "id": "l4_n13",
+            "beat": 2.0,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 11,
+            "midi": 56,
+            "deg": "6",
+            "confidence": 0.48,
+            "verified": false
+          },
+          {
+            "id": "l4_n14",
+            "beat": 2.5,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 10,
+            "midi": 60,
+            "deg": "#1",
+            "confidence": 0.7,
+            "verified": false
+          },
+          {
+            "id": "l4_n15",
+            "beat": 2.5,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 10,
+            "midi": 60,
+            "deg": "#1",
+            "confidence": 0.524,
+            "verified": false
+          },
+          {
+            "id": "l4_n16",
+            "beat": 3.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 10,
+            "midi": 60,
+            "deg": "#1",
+            "confidence": 0.721,
+            "verified": false
+          },
+          {
+            "id": "l4_n17",
+            "beat": 3.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 10,
+            "midi": 60,
+            "deg": "#1",
+            "confidence": 0.617,
+            "verified": false
+          },
+          {
+            "id": "l4_n18",
+            "beat": 3.5,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 10,
+            "midi": 60,
+            "deg": "#1",
+            "confidence": 0.649,
+            "verified": false
+          },
+          {
+            "id": "l4_n19",
+            "beat": 3.5,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 11,
+            "midi": 61,
+            "deg": "2",
+            "confidence": 0.675,
+            "verified": false
+          },
+          {
+            "id": "l4_n20",
+            "beat": 4.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 11,
+            "midi": 61,
+            "deg": "2",
+            "confidence": 0.644,
+            "verified": false
+          },
+          {
+            "id": "l4_n21",
+            "beat": 4.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 12,
+            "midi": 62,
+            "deg": "#2",
+            "confidence": 0.554,
+            "verified": false
+          },
+          {
+            "id": "l4_n22",
+            "beat": 4.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 12,
+            "midi": 62,
+            "deg": "#2",
+            "confidence": 0.604,
+            "verified": false
+          },
+          {
+            "id": "l4_n23",
+            "beat": 4.5,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 13,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.656,
+            "verified": false
+          },
+          {
+            "id": "l4_n24",
+            "beat": 4.5,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 11,
+            "midi": 51,
+            "deg": "3",
+            "confidence": 0.452,
+            "verified": false
+          },
+          {
+            "id": "l4_n25",
+            "beat": 4.5,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 13,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.722,
+            "verified": false
+          },
+          {
+            "id": "l4_n26",
+            "beat": 4.5,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 11,
+            "midi": 51,
+            "deg": "3",
+            "confidence": 0.47,
+            "verified": false
+          },
+          {
+            "id": "l4_n27",
+            "beat": 4.5,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 13,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.544,
+            "verified": false
+          },
+          {
+            "id": "l4_n28",
+            "beat": 5.0,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 13,
+            "midi": 58,
+            "deg": "7",
+            "confidence": 0.616,
+            "verified": false
+          },
+          {
+            "id": "l4_n29",
+            "beat": 5.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 13,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.547,
+            "verified": false
+          },
+          {
+            "id": "l4_n30",
+            "beat": 5.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 13,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.623,
+            "verified": false
+          },
+          {
+            "id": "l4_n31",
+            "beat": 5.0,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 11,
+            "midi": 56,
+            "deg": "6",
+            "confidence": 0.515,
+            "verified": false
+          },
+          {
+            "id": "l4_n32",
+            "beat": 5.5,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 11,
+            "midi": 51,
+            "deg": "3",
+            "confidence": 0.646,
+            "verified": false
+          },
+          {
+            "id": "l4_n33",
+            "beat": 5.5,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 11,
+            "midi": 56,
+            "deg": "6",
+            "confidence": 0.438,
+            "verified": false
+          },
+          {
+            "id": "l4_n34",
+            "beat": 5.5,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 11,
+            "midi": 51,
+            "deg": "3",
+            "confidence": 0.487,
+            "verified": false
+          },
+          {
+            "id": "l4_n35",
+            "beat": 6.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.573,
+            "verified": false
+          },
+          {
+            "id": "l4_n36",
+            "beat": 6.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 10,
+            "midi": 69,
+            "deg": "#6",
+            "confidence": 0.585,
+            "verified": false
+          },
+          {
+            "id": "l4_n37",
+            "beat": 6.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.728,
+            "verified": false
+          },
+          {
+            "id": "l4_n38",
+            "beat": 6.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.533,
+            "verified": false
+          },
+          {
+            "id": "l4_n39",
+            "beat": 6.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 8,
+            "midi": 67,
+            "deg": "#5",
+            "confidence": 0.869,
+            "verified": false
+          },
+          {
+            "id": "l4_n40",
+            "beat": 6.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 8,
+            "midi": 67,
+            "deg": "#5",
+            "confidence": 0.576,
+            "verified": false
+          },
+          {
+            "id": "l4_n41",
+            "beat": 7.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 8,
+            "midi": 67,
+            "deg": "#5",
+            "confidence": 0.789,
+            "verified": false
+          },
+          {
+            "id": "l4_n42",
+            "beat": 7.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.866,
+            "verified": false
+          },
+          {
+            "id": "l4_n43",
+            "beat": 7.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 6,
+            "midi": 56,
+            "deg": "6",
+            "confidence": 0.515,
+            "verified": false
+          },
+          {
+            "id": "l4_n44",
+            "beat": 7.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.608,
+            "verified": false
+          },
+          {
+            "id": "l4_n45",
+            "beat": 7.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 8,
+            "midi": 67,
+            "deg": "#5",
+            "confidence": 0.768,
+            "verified": false
+          },
+          {
+            "id": "l4_n46",
+            "beat": 7.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 8,
+            "midi": 67,
+            "deg": "#5",
+            "confidence": 0.715,
+            "verified": false
+          },
+          {
+            "id": "l4_n47",
+            "beat": 7.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.773,
+            "verified": false
+          },
+          {
+            "id": "l4_n48",
+            "beat": 7.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 8,
+            "midi": 67,
+            "deg": "#5",
+            "confidence": 0.781,
+            "verified": false
+          },
+          {
+            "id": "l4_n49",
+            "beat": 8.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 8,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.758,
+            "verified": false
+          },
+          {
+            "id": "l4_n50",
+            "beat": 8.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 8,
+            "midi": 58,
+            "deg": "7",
+            "confidence": 0.605,
+            "verified": false
+          },
+          {
+            "id": "l4_n51",
+            "beat": 8.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.637,
+            "verified": false
+          },
+          {
+            "id": "l4_n52",
+            "beat": 8.5,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 6,
+            "midi": 56,
+            "deg": "6",
+            "confidence": 0.796,
+            "verified": false
+          },
+          {
+            "id": "l4_n53",
+            "beat": 8.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.426,
+            "verified": false
+          },
+          {
+            "id": "l4_n54",
+            "beat": 9.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 11,
+            "midi": 70,
+            "deg": "7",
+            "confidence": 0.781,
+            "verified": false
+          },
+          {
+            "id": "l4_n55",
+            "beat": 9.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 11,
+            "midi": 70,
+            "deg": "7",
+            "confidence": 0.65,
+            "verified": false
+          },
+          {
+            "id": "l4_n56",
+            "beat": 9.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 8,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.48,
+            "verified": false
+          },
+          {
+            "id": "l4_n57",
+            "beat": 9.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.693,
+            "verified": false
+          },
+          {
+            "id": "l4_n58",
+            "beat": 9.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 8,
+            "midi": 67,
+            "deg": "#5",
+            "confidence": 0.646,
+            "verified": false
+          },
+          {
+            "id": "l4_n59",
+            "beat": 9.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 8,
+            "midi": 67,
+            "deg": "#5",
+            "confidence": 0.662,
+            "verified": false
+          },
+          {
+            "id": "l4_n60",
+            "beat": 9.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.656,
+            "verified": false
+          },
+          {
+            "id": "l4_n61",
+            "beat": 10.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.69,
+            "verified": false
+          },
+          {
+            "id": "l4_n62",
+            "beat": 10.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.744,
+            "verified": false
+          },
+          {
+            "id": "l4_n63",
+            "beat": 10.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.677,
+            "verified": false
+          },
+          {
+            "id": "l4_n64",
+            "beat": 10.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.714,
+            "verified": false
+          },
+          {
+            "id": "l4_n65",
+            "beat": 10.5,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 8,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.465,
+            "verified": false
+          },
+          {
+            "id": "l4_n66",
+            "beat": 10.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 8,
+            "midi": 67,
+            "deg": "#5",
+            "confidence": 0.639,
+            "verified": false
+          },
+          {
+            "id": "l4_n67",
+            "beat": 11.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 0,
+            "midi": 50,
+            "deg": "#2",
+            "confidence": 0.614,
+            "verified": false
+          },
+          {
+            "id": "l4_n68",
+            "beat": 11.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 15,
+            "midi": 65,
+            "deg": "#4",
+            "confidence": 0.703,
+            "verified": false
+          },
+          {
+            "id": "l4_n69",
+            "beat": 11.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 0,
+            "midi": 50,
+            "deg": "#2",
+            "confidence": 0.606,
+            "verified": false
+          },
+          {
+            "id": "l4_n70",
+            "beat": 11.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 18,
+            "midi": 73,
+            "deg": "2",
+            "confidence": 0.522,
+            "verified": false
+          },
+          {
+            "id": "l4_n71",
+            "beat": 11.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 0,
+            "midi": 50,
+            "deg": "#2",
+            "confidence": 0.464,
+            "verified": false
+          },
+          {
+            "id": "l4_n72",
+            "beat": 11.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 9,
+            "midi": 73,
+            "deg": "2",
+            "confidence": 0.711,
+            "verified": false
+          },
+          {
+            "id": "l4_n73",
+            "beat": 11.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 9,
+            "midi": 73,
+            "deg": "2",
+            "confidence": 0.702,
+            "verified": false
+          },
+          {
+            "id": "l4_n74",
+            "beat": 11.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 8,
+            "midi": 72,
+            "deg": "#1",
+            "confidence": 0.708,
+            "verified": false
+          },
+          {
+            "id": "l4_n75",
+            "beat": 12.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 10,
+            "midi": 69,
+            "deg": "#6",
+            "confidence": 0.581,
+            "verified": false
+          },
+          {
+            "id": "l4_n76",
+            "beat": 12.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 11,
+            "midi": 70,
+            "deg": "7",
+            "confidence": 0.755,
+            "verified": false
+          },
+          {
+            "id": "l4_n77",
+            "beat": 12.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.626,
+            "verified": false
+          },
+          {
+            "id": "l4_n78",
+            "beat": 12.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.73,
+            "verified": false
+          },
+          {
+            "id": "l4_n79",
+            "beat": 13.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 8,
+            "midi": 67,
+            "deg": "#5",
+            "confidence": 0.738,
+            "verified": false
+          },
+          {
+            "id": "l4_n80",
+            "beat": 13.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 4,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.633,
+            "verified": false
+          },
+          {
+            "id": "l4_n81",
+            "beat": 13.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 4,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.655,
+            "verified": false
+          },
+          {
+            "id": "l4_n82",
+            "beat": 13.5,
+            "duration": 1.0,
+            "string": 2,
+            "fret": 4,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.558,
+            "verified": false
+          },
+          {
+            "id": "l4_n83",
+            "beat": 14.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 4,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.59,
+            "verified": false
+          },
+          {
+            "id": "l4_n84",
+            "beat": 14.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 4,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.596,
+            "verified": false
+          },
+          {
+            "id": "l4_n85",
+            "beat": 14.0,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 4,
+            "midi": 44,
+            "deg": "6",
+            "confidence": 0.545,
+            "verified": false
+          },
+          {
+            "id": "l4_n86",
+            "beat": 14.0,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 4,
+            "midi": 44,
+            "deg": "6",
+            "confidence": 0.47,
+            "verified": false
+          },
+          {
+            "id": "l4_n87",
+            "beat": 14.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 4,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.506,
+            "verified": false
+          },
+          {
+            "id": "l4_n88",
+            "beat": 14.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 4,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.521,
+            "verified": false
+          },
+          {
+            "id": "l4_n89",
+            "beat": 14.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 8,
+            "midi": 67,
+            "deg": "#5",
+            "confidence": 0.676,
+            "verified": false
+          },
+          {
+            "id": "l4_n90",
+            "beat": 15.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 8,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.533,
+            "verified": false
+          },
+          {
+            "id": "l4_n91",
+            "beat": 15.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 8,
+            "midi": 67,
+            "deg": "#5",
+            "confidence": 0.637,
+            "verified": false
+          },
+          {
+            "id": "l4_n92",
+            "beat": 15.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 8,
+            "midi": 67,
+            "deg": "#5",
+            "confidence": 0.593,
+            "verified": false
+          },
+          {
+            "id": "l4_n93",
+            "beat": 15.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.697,
+            "verified": false
+          },
+          {
+            "id": "l4_n94",
+            "beat": 15.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 8,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.454,
+            "verified": false
+          },
+          {
+            "id": "l4_n95",
+            "beat": 15.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 6,
+            "midi": 56,
+            "deg": "6",
+            "confidence": 0.645,
+            "verified": false
+          },
+          {
+            "id": "l4_n96",
+            "beat": 15.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.645,
+            "verified": false
+          },
+          {
+            "id": "l4_n97",
+            "beat": 16.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.781,
+            "verified": false
+          },
+          {
+            "id": "l4_n98",
+            "beat": 16.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 6,
+            "midi": 56,
+            "deg": "6",
+            "confidence": 0.681,
+            "verified": false
+          },
+          {
+            "id": "l4_n99",
+            "beat": 16.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.555,
+            "verified": false
+          },
+          {
+            "id": "l4_n100",
+            "beat": 16.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.677,
+            "verified": false
+          }
+        ]
+      },
+      "rhythm": {
+        "summary": "AI 自动扒谱生成（平均置信度 63%）：仅标注检测到的实音起音，带问号或浅色格请以耳朵核对为准。",
+        "bars": [
+          {
+            "label": "Bar 1-2 自动扒谱（共 16 下）",
+            "slots": [
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync"
+            ],
+            "notes": [
+              "6",
+              "2",
+              "#6",
+              "6",
+              "#2",
+              "#1",
+              "#1",
+              "2",
+              "2",
+              "3",
+              "6",
+              "3",
+              "6",
+              "#5",
+              "6",
+              "#5"
+            ]
+          },
+          {
+            "label": "Bar 3-4 自动扒谱（共 16 下）",
+            "slots": [
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync"
+            ],
+            "notes": [
+              "3",
+              "6",
+              "7",
+              "#5",
+              "6",
+              "6",
+              "2",
+              "#1",
+              "#6",
+              "7",
+              "#5",
+              "3",
+              "6",
+              "#5",
+              "6",
+              "6"
+            ]
+          }
+        ]
+      },
+      "theory": "自动检测调性 1=B（基于吉他分轨色度特征）。",
+      "fretboard": {
+        "startFret": 0,
+        "endFret": 19,
+        "notes": [
+          {
+            "s": 2,
+            "f": 9,
+            "deg": "6",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 1,
+            "f": 9,
+            "deg": "2",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 1,
+            "f": 8,
+            "deg": "#1",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 2,
+            "f": 10,
+            "deg": "#6",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 4,
+            "f": 0,
+            "deg": "#2",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 4,
+            "f": 12,
+            "deg": "#2",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 5,
+            "f": 11,
+            "deg": "6",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 4,
+            "f": 10,
+            "deg": "#1",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 4,
+            "f": 11,
+            "deg": "2",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 4,
+            "f": 13,
+            "deg": "3",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 6,
+            "f": 11,
+            "deg": "3",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 5,
+            "f": 13,
+            "deg": "7",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 3,
+            "f": 13,
+            "deg": "6",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 2,
+            "f": 8,
+            "deg": "#5",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 4,
+            "f": 6,
+            "deg": "6",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 3,
+            "f": 8,
+            "deg": "3",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 4,
+            "f": 8,
+            "deg": "7",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 2,
+            "f": 11,
+            "deg": "7",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 4,
+            "f": 15,
+            "deg": "#4",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 3,
+            "f": 18,
+            "deg": "2",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 2,
+            "f": 4,
+            "deg": "3",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 1,
+            "f": 4,
+            "deg": "6",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 6,
+            "f": 4,
+            "deg": "6",
+            "root": false,
+            "lowConf": true
+          }
+        ]
+      },
+      "techniques": [
+        "无原谱自动扒谱：建议先 0.75x 盲听确认推弦/滑音/揉弦细节。"
+      ],
+      "bendTarget": null,
+      "variation": "对比原曲听感，核对黄色/红色低置信度音位是否与你的耳扒一致。"
+    },
+    {
+      "id": 5,
+      "title": "Lick 6 · 自动切句",
+      "bars": "52.5s–62.7s",
+      "bpm": 92.3,
+      "position": "7–16 品（自动推断）",
+      "audio": "audio/lick-5.mp3",
+      "backingAudio": "audio/backing-5.mp3",
+      "sourceType": "audio-only",
+      "tabMode": "auto-svg",
+      "tabData": {
+        "confidence": 0.634,
+        "columns": [
+          {
+            "id": "l5_n0",
+            "beat": 0.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 13,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.718,
+            "verified": false
+          },
+          {
+            "id": "l5_n1",
+            "beat": 0.0,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 11,
+            "midi": 56,
+            "deg": "6",
+            "confidence": 0.498,
+            "verified": false
+          },
+          {
+            "id": "l5_n2",
+            "beat": 0.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.734,
+            "verified": false
+          },
+          {
+            "id": "l5_n3",
+            "beat": 0.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 10,
+            "midi": 69,
+            "deg": "#6",
+            "confidence": 0.462,
+            "verified": false
+          },
+          {
+            "id": "l5_n4",
+            "beat": 0.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.708,
+            "verified": false
+          },
+          {
+            "id": "l5_n5",
+            "beat": 0.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.599,
+            "verified": false
+          },
+          {
+            "id": "l5_n6",
+            "beat": 1.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.665,
+            "verified": false
+          },
+          {
+            "id": "l5_n7",
+            "beat": 1.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.627,
+            "verified": false
+          },
+          {
+            "id": "l5_n8",
+            "beat": 1.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.664,
+            "verified": false
+          },
+          {
+            "id": "l5_n9",
+            "beat": 1.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 9,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.617,
+            "verified": false
+          },
+          {
+            "id": "l5_n10",
+            "beat": 1.5,
+            "duration": 0.5,
+            "string": 5,
+            "fret": 11,
+            "midi": 56,
+            "deg": "6",
+            "confidence": 0.511,
+            "verified": false
+          },
+          {
+            "id": "l5_n11",
+            "beat": 2.0,
+            "duration": 1.0,
+            "string": 1,
+            "fret": 13,
+            "midi": 77,
+            "deg": "#4",
+            "confidence": 0.797,
+            "verified": false
+          },
+          {
+            "id": "l5_n12",
+            "beat": 3.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 11,
+            "midi": 75,
+            "deg": "3",
+            "confidence": 0.78,
+            "verified": false
+          },
+          {
+            "id": "l5_n13",
+            "beat": 3.0,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 11,
+            "midi": 51,
+            "deg": "3",
+            "confidence": 0.435,
+            "verified": false
+          },
+          {
+            "id": "l5_n14",
+            "beat": 3.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 11,
+            "midi": 75,
+            "deg": "3",
+            "confidence": 0.707,
+            "verified": false
+          },
+          {
+            "id": "l5_n15",
+            "beat": 3.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 11,
+            "midi": 75,
+            "deg": "3",
+            "confidence": 0.668,
+            "verified": false
+          },
+          {
+            "id": "l5_n16",
+            "beat": 3.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 11,
+            "midi": 75,
+            "deg": "3",
+            "confidence": 0.673,
+            "verified": false
+          },
+          {
+            "id": "l5_n17",
+            "beat": 3.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 11,
+            "midi": 75,
+            "deg": "3",
+            "confidence": 0.608,
+            "verified": false
+          },
+          {
+            "id": "l5_n18",
+            "beat": 4.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 11,
+            "midi": 75,
+            "deg": "3",
+            "confidence": 0.633,
+            "verified": false
+          },
+          {
+            "id": "l5_n19",
+            "beat": 4.0,
+            "duration": 1.0,
+            "string": 1,
+            "fret": 11,
+            "midi": 75,
+            "deg": "3",
+            "confidence": 0.717,
+            "verified": false
+          },
+          {
+            "id": "l5_n20",
+            "beat": 4.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 8,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.456,
+            "verified": false
+          },
+          {
+            "id": "l5_n21",
+            "beat": 4.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 11,
+            "midi": 75,
+            "deg": "3",
+            "confidence": 0.691,
+            "verified": false
+          },
+          {
+            "id": "l5_n22",
+            "beat": 5.0,
+            "duration": 1.5,
+            "string": 1,
+            "fret": 11,
+            "midi": 75,
+            "deg": "3",
+            "confidence": 0.724,
+            "verified": false
+          },
+          {
+            "id": "l5_n23",
+            "beat": 5.0,
+            "duration": 2.0,
+            "string": 3,
+            "fret": 8,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.477,
+            "verified": false
+          },
+          {
+            "id": "l5_n24",
+            "beat": 6.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 8,
+            "midi": 58,
+            "deg": "7",
+            "confidence": 0.456,
+            "verified": false
+          },
+          {
+            "id": "l5_n25",
+            "beat": 6.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 11,
+            "midi": 75,
+            "deg": "3",
+            "confidence": 0.611,
+            "verified": false
+          },
+          {
+            "id": "l5_n26",
+            "beat": 7.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 10,
+            "midi": 74,
+            "deg": "#2",
+            "confidence": 0.668,
+            "verified": false
+          },
+          {
+            "id": "l5_n27",
+            "beat": 7.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 9,
+            "midi": 73,
+            "deg": "2",
+            "confidence": 0.607,
+            "verified": false
+          },
+          {
+            "id": "l5_n28",
+            "beat": 7.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 8,
+            "midi": 72,
+            "deg": "#1",
+            "confidence": 0.693,
+            "verified": false
+          },
+          {
+            "id": "l5_n29",
+            "beat": 7.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 10,
+            "midi": 69,
+            "deg": "#6",
+            "confidence": 0.653,
+            "verified": false
+          },
+          {
+            "id": "l5_n30",
+            "beat": 7.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 11,
+            "midi": 75,
+            "deg": "3",
+            "confidence": 0.494,
+            "verified": false
+          },
+          {
+            "id": "l5_n31",
+            "beat": 7.5,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 12,
+            "midi": 67,
+            "deg": "#5",
+            "confidence": 0.702,
+            "verified": false
+          },
+          {
+            "id": "l5_n32",
+            "beat": 7.5,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 11,
+            "midi": 66,
+            "deg": "5",
+            "confidence": 0.696,
+            "verified": false
+          },
+          {
+            "id": "l5_n33",
+            "beat": 7.5,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 10,
+            "midi": 65,
+            "deg": "#4",
+            "confidence": 0.493,
+            "verified": false
+          },
+          {
+            "id": "l5_n34",
+            "beat": 8.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 10,
+            "midi": 74,
+            "deg": "#2",
+            "confidence": 0.536,
+            "verified": false
+          },
+          {
+            "id": "l5_n35",
+            "beat": 8.5,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 11,
+            "midi": 66,
+            "deg": "5",
+            "confidence": 0.54,
+            "verified": false
+          },
+          {
+            "id": "l5_n36",
+            "beat": 9.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 8,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.581,
+            "verified": false
+          },
+          {
+            "id": "l5_n37",
+            "beat": 9.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 8,
+            "midi": 72,
+            "deg": "#1",
+            "confidence": 0.613,
+            "verified": false
+          },
+          {
+            "id": "l5_n38",
+            "beat": 10.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 9,
+            "midi": 73,
+            "deg": "2",
+            "confidence": 0.559,
+            "verified": false
+          },
+          {
+            "id": "l5_n39",
+            "beat": 10.0,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 11,
+            "midi": 51,
+            "deg": "3",
+            "confidence": 0.535,
+            "verified": false
+          },
+          {
+            "id": "l5_n40",
+            "beat": 10.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 15,
+            "midi": 79,
+            "deg": "#5",
+            "confidence": 0.501,
+            "verified": false
+          },
+          {
+            "id": "l5_n41",
+            "beat": 10.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 14,
+            "midi": 73,
+            "deg": "2",
+            "confidence": 0.54,
+            "verified": false
+          },
+          {
+            "id": "l5_n42",
+            "beat": 10.5,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 14,
+            "midi": 73,
+            "deg": "2",
+            "confidence": 0.52,
+            "verified": false
+          },
+          {
+            "id": "l5_n43",
+            "beat": 10.5,
+            "duration": 1.0,
+            "string": 3,
+            "fret": 12,
+            "midi": 67,
+            "deg": "#5",
+            "confidence": 0.691,
+            "verified": false
+          },
+          {
+            "id": "l5_n44",
+            "beat": 10.5,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 13,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.611,
+            "verified": false
+          },
+          {
+            "id": "l5_n45",
+            "beat": 10.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 11,
+            "midi": 75,
+            "deg": "3",
+            "confidence": 0.592,
+            "verified": false
+          },
+          {
+            "id": "l5_n46",
+            "beat": 10.5,
+            "duration": 1.0,
+            "string": 6,
+            "fret": 11,
+            "midi": 51,
+            "deg": "3",
+            "confidence": 0.65,
+            "verified": false
+          },
+          {
+            "id": "l5_n47",
+            "beat": 11.0,
+            "duration": 1.5,
+            "string": 2,
+            "fret": 13,
+            "midi": 72,
+            "deg": "#1",
+            "confidence": 0.685,
+            "verified": false
+          },
+          {
+            "id": "l5_n48",
+            "beat": 11.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 13,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.752,
+            "verified": false
+          },
+          {
+            "id": "l5_n49",
+            "beat": 11.5,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 13,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.576,
+            "verified": false
+          },
+          {
+            "id": "l5_n50",
+            "beat": 11.5,
+            "duration": 1.0,
+            "string": 6,
+            "fret": 13,
+            "midi": 53,
+            "deg": "#4",
+            "confidence": 0.807,
+            "verified": false
+          },
+          {
+            "id": "l5_n51",
+            "beat": 12.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 13,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.824,
+            "verified": false
+          },
+          {
+            "id": "l5_n52",
+            "beat": 12.5,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 13,
+            "midi": 53,
+            "deg": "#4",
+            "confidence": 0.625,
+            "verified": false
+          },
+          {
+            "id": "l5_n53",
+            "beat": 13.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 13,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.631,
+            "verified": false
+          },
+          {
+            "id": "l5_n54",
+            "beat": 13.0,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 13,
+            "midi": 53,
+            "deg": "#4",
+            "confidence": 0.583,
+            "verified": false
+          },
+          {
+            "id": "l5_n55",
+            "beat": 13.0,
+            "duration": 0.5,
+            "string": 2,
+            "fret": 13,
+            "midi": 72,
+            "deg": "#1",
+            "confidence": 0.681,
+            "verified": false
+          },
+          {
+            "id": "l5_n56",
+            "beat": 13.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 13,
+            "midi": 68,
+            "deg": "6",
+            "confidence": 0.71,
+            "verified": false
+          },
+          {
+            "id": "l5_n57",
+            "beat": 13.5,
+            "duration": 0.5,
+            "string": 6,
+            "fret": 13,
+            "midi": 53,
+            "deg": "#4",
+            "confidence": 0.565,
+            "verified": false
+          },
+          {
+            "id": "l5_n58",
+            "beat": 13.5,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 13,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.856,
+            "verified": false
+          },
+          {
+            "id": "l5_n59",
+            "beat": 13.5,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 13,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.716,
+            "verified": false
+          },
+          {
+            "id": "l5_n60",
+            "beat": 14.0,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 15,
+            "midi": 79,
+            "deg": "#5",
+            "confidence": 0.59,
+            "verified": false
+          },
+          {
+            "id": "l5_n61",
+            "beat": 14.0,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 13,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.724,
+            "verified": false
+          },
+          {
+            "id": "l5_n62",
+            "beat": 14.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 15,
+            "midi": 70,
+            "deg": "7",
+            "confidence": 0.748,
+            "verified": false
+          },
+          {
+            "id": "l5_n63",
+            "beat": 14.0,
+            "duration": 0.5,
+            "string": 3,
+            "fret": 12,
+            "midi": 67,
+            "deg": "#5",
+            "confidence": 0.766,
+            "verified": false
+          },
+          {
+            "id": "l5_n64",
+            "beat": 14.5,
+            "duration": 0.5,
+            "string": 1,
+            "fret": 15,
+            "midi": 79,
+            "deg": "#5",
+            "confidence": 0.525,
+            "verified": false
+          },
+          {
+            "id": "l5_n65",
+            "beat": 14.5,
+            "duration": 0.5,
+            "string": 4,
+            "fret": 13,
+            "midi": 63,
+            "deg": "3",
+            "confidence": 0.756,
+            "verified": false
+          }
+        ]
+      },
+      "rhythm": {
+        "summary": "AI 自动扒谱生成（平均置信度 63%）：仅标注检测到的实音起音，带问号或浅色格请以耳朵核对为准。",
+        "bars": [
+          {
+            "label": "Bar 1-2 自动扒谱（共 14 下）",
+            "slots": [
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "rest",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "rest",
+              "down",
+              "sync",
+              "down",
+              "sync"
+            ],
+            "notes": [
+              "6",
+              "6",
+              "6",
+              "6",
+              "#4",
+              "",
+              "3",
+              "3",
+              "3",
+              "3",
+              "3",
+              "",
+              "7",
+              "3",
+              "#1",
+              "#5"
+            ]
+          },
+          {
+            "label": "Bar 3-4 自动扒谱（共 14 下）",
+            "slots": [
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "down",
+              "sync",
+              "rest",
+              "rest"
+            ],
+            "notes": [
+              "#2",
+              "5",
+              "3",
+              "#1",
+              "2",
+              "#5",
+              "3",
+              "#4",
+              "3",
+              "#4",
+              "6",
+              "3",
+              "#5",
+              "3",
+              "",
+              ""
+            ]
+          }
+        ]
+      },
+      "theory": "自动检测调性 1=B（基于吉他分轨色度特征）。",
+      "fretboard": {
+        "startFret": 7,
+        "endFret": 16,
+        "notes": [
+          {
+            "s": 3,
+            "f": 13,
+            "deg": "6",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 5,
+            "f": 11,
+            "deg": "6",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 2,
+            "f": 9,
+            "deg": "6",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 2,
+            "f": 10,
+            "deg": "#6",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 1,
+            "f": 13,
+            "deg": "#4",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 1,
+            "f": 11,
+            "deg": "3",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 6,
+            "f": 11,
+            "deg": "3",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 3,
+            "f": 8,
+            "deg": "3",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 4,
+            "f": 8,
+            "deg": "7",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 1,
+            "f": 10,
+            "deg": "#2",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 1,
+            "f": 9,
+            "deg": "2",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 1,
+            "f": 8,
+            "deg": "#1",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 3,
+            "f": 12,
+            "deg": "#5",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 3,
+            "f": 11,
+            "deg": "5",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 3,
+            "f": 10,
+            "deg": "#4",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 1,
+            "f": 15,
+            "deg": "#5",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 2,
+            "f": 14,
+            "deg": "2",
+            "root": false,
+            "lowConf": true
+          },
+          {
+            "s": 4,
+            "f": 13,
+            "deg": "3",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 2,
+            "f": 13,
+            "deg": "#1",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 6,
+            "f": 13,
+            "deg": "#4",
+            "root": false,
+            "lowConf": false
+          },
+          {
+            "s": 3,
+            "f": 15,
+            "deg": "7",
+            "root": false,
+            "lowConf": false
+          }
+        ]
+      },
+      "techniques": [
+        "无原谱自动扒谱：建议先 0.75x 盲听确认推弦/滑音/揉弦细节。"
+      ],
+      "bendTarget": null,
+      "variation": "对比原曲听感，核对黄色/红色低置信度音位是否与你的耳扒一致。"
+    }
+  ]
+}
