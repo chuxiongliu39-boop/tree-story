@@ -110,10 +110,23 @@ window.GUITAR_LICKS = [
     audio: 'audio/lick-2.mp3',
     tabImg: 'tabs/tab-2.jpg',
     rhythm: {
-      summary: '从 Bar 10 第 1 拍干净起句，经过 Bar 11–13 连续八分音符跑动，一直完整落到 Bar 17 滑出 + Bar 18 整小节空拍休止（不硬切跨小节延音）。',
+      summary: '严格区分带括号延音（不拨）与实音：Bar 10 开头 1 延 2 拍半后拨 6 7 1；Bar 11–13 跨小节 (13)/(15) 不拨，后面连续八分实音；Bar 17 结尾 (15)/(12) 全是延音，只拨 3 和 7。',
       bars: [
-        { label: 'Bar 11-12 连续八分', slots: ['tie','down','sync','down','sync','down','sync','tie','down','sync','down','sync','down','sync','down','sync'] },
-        { label: 'Bar 16-17 收尾滑出', slots: ['tie','down','sync','down','sync','down','sync','tie','down','tie','down','sync','down','sync','rest','rest'] }
+        {
+          label: 'Bar 10-11 起句与八分跑动（共 11 下）',
+          slots: ['down','tie','tie','tie','tie','sync','down','sync','tie','sync','down','sync','down','sync','down','sync'],
+          notes: ['1','延','延','延','(1)延','6','7','1','(1)延','5','1','5','5','4','3','1']
+        },
+        {
+          label: 'Bar 12-13 连续八分（共 14 下）',
+          slots: ['tie','sync','down','sync','down','sync','down','sync','tie','sync','down','sync','down','sync','down','sync'],
+          notes: ['(1)延','5','1','5','4','3','1','2','(2)延','3','2','1','7','3','7','1']
+        },
+        {
+          label: 'Bar 16-17 收尾滑出（共 9 下）',
+          slots: ['tie','sync','down','sync','down','sync','down','sync','tie','tie','tie','sync','tie','sync','tie','tie'],
+          notes: ['(1)延','5','7','1','5','4','3','2','(2)延','延','延','3','(3)延','7','(7)滑','延']
+        }
       ],
       tapPattern: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5]
     },
@@ -147,10 +160,18 @@ window.GUITAR_LICKS = [
     audio: 'audio/lick-3.mp3',
     tabImg: 'tabs/tab-3.jpg',
     rhythm: {
-      summary: '和弦全部落在正拍或反拍后做长延音（跨 1.5 小节），中间穿插 1-0-1（2弦1品-空弦-1品）的八分音符过门衔接，千万不要把延音数短了！',
+      summary: '和弦带括号延音全部标为 tie（不响）：Bar 19–20 只拨 Am7 + 1 7 1 + Fmaj7（共 5 下）；Bar 25–26 只拨 G + Em + Am7（共 3 下）。',
       bars: [
-        { label: 'Bar 19-20 Am7 延音', slots: ['down','tie','tie','tie','tie','tie','tie','tie','tie','tie','down','sync','down','sync','down','sync'] },
-        { label: 'Bar 25-26 G → Em', slots: ['down','tie','tie','tie','tie','tie','tie','tie','down','tie','tie','tie','down','sync','down','tie'] }
+        {
+          label: 'Bar 19-20 Am7 延音（共 5 下）',
+          slots: ['down','tie','tie','tie','tie','tie','tie','tie','tie','tie','down','sync','down','sync','tie','tie'],
+          notes: ['Am7','延','延','延','延','延','延','延','(Am7)延','延','1','7','1','F','延','延']
+        },
+        {
+          label: 'Bar 25-26 G → Em（共 3 下）',
+          slots: ['down','tie','tie','tie','tie','tie','tie','tie','down','tie','tie','tie','tie','tie','down','tie'],
+          notes: ['G','延','延','延','延','延','延','延','Em','延','延','延','延','延','Am7','延']
+        }
       ],
       tapPattern: [0, 4, 5, 5.5, 6, 6.5, 7, 7.5]
     },
@@ -185,10 +206,18 @@ window.GUITAR_LICKS = [
     audio: 'audio/lick-4.mp3',
     tabImg: 'tabs/tab-4.jpg',
     rhythm: {
-      summary: '与 B1 对称的和弦长延音呼吸感，在第 34 小节后半拍留出休止，4& 拍直接切回 2弦13品冲进副歌！',
+      summary: '严格区分延音与休止：Bar 27–28 共 5 下；Bar 33–34 只有 G 和弦 + Bar 34 最后 4& 抢拍进副歌的 1（共 2 下）。',
       bars: [
-        { label: 'Bar 27-28 和弦呼吸', slots: ['down','tie','tie','tie','tie','tie','tie','tie','tie','tie','down','sync','down','sync','down','sync'] },
-        { label: 'Bar 33-34 切回副歌', slots: ['down','tie','tie','tie','tie','tie','tie','tie','down','tie','tie','tie','rest','rest','rest','sync'] }
+        {
+          label: 'Bar 27-28 和弦呼吸（共 5 下）',
+          slots: ['down','tie','tie','tie','tie','tie','tie','tie','tie','tie','down','sync','down','sync','tie','tie'],
+          notes: ['Am7','延','延','延','延','延','延','延','(Am7)延','延','1','7','1','F','延','延']
+        },
+        {
+          label: 'Bar 33-34 切回副歌（共 2 下）',
+          slots: ['down','tie','tie','tie','tie','tie','tie','tie','tie','tie','rest','rest','rest','rest','rest','sync'],
+          notes: ['G','延','延','延','延','延','延','延','(G)延','延','休','休','休','休','休','1']
+        }
       ],
       tapPattern: [0, 4, 6, 7.5]
     },
@@ -221,10 +250,18 @@ window.GUITAR_LICKS = [
     audio: 'audio/lick-5.mp3',
     tabImg: 'tabs/tab-5.jpg',
     rhythm: {
-      summary: 'Bar 38 的 2弦15品连续两次 full 全音推弦都落在切分延音上；Bar 39–40 出现附点四分音符 + 切分（#6 - 5 5），非常容易抢拍！',
+      summary: '所有带括号延音 (12)/(13)/(15)/(8) 全部标为 tie（不响）：Bar 37–38 只拨 7 下（含两次全音推弦）；Bar 39–40 只拨 6 下。',
       bars: [
-        { label: 'Bar 37-38 全音推弦', slots: ['down','tie','down','sync','down','sync','down','sync','down','tie','sync','tie','down','tie','tie','tie'] },
-        { label: 'Bar 39-40 附点切分', slots: ['down','tie','tie','sync','down','tie','tie','tie','down','sync','down','sync','down','tie','tie','tie'] }
+        {
+          label: 'Bar 37-38 全音推弦（共 7 下）',
+          slots: ['down','tie','tie','sync','tie','sync','tie','sync','down','tie','tie','sync','tie','sync','tie','tie'],
+          notes: ['6','延','延','5','(5)延','1','(1)延','2','2↑','延','延','2↑','(2)延','2','(2)延','延']
+        },
+        {
+          label: 'Bar 39-40 附点切分（共 6 下）',
+          slots: ['down','tie','tie','sync','tie','tie','tie','tie','down','tie','down','sync','tie','sync','tie','tie'],
+          notes: ['#6','延','延','5','(5)延','延','延','延','4','延','#6','5','(5)延','4','延','延']
+        }
       ],
       tapPattern: [0, 1.5, 2, 4, 5.5, 6, 7]
     },
@@ -260,10 +297,18 @@ window.GUITAR_LICKS = [
     audio: 'audio/lick-6.mp3',
     tabImg: 'tabs/tab-6.jpg',
     rhythm: {
-      summary: 'Bar 46 1弦19品连续两次半音推弦都在切分拍；Bar 49–50 一路八分音符爬到 22 品全音推弦，切分感极强！',
+      summary: '所有带括号延音 (19)/(15)/(20)/(22) 全部标为 tie（不响）：Bar 46–47 只拨 5 下；Bar 49–50 只拨 10 下。',
       bars: [
-        { label: 'Bar 45-46 19品半音推', slots: ['down','sync','down','tie','down','sync','down','sync','down','tie','sync','tie','down','tie','tie','tie'] },
-        { label: 'Bar 49-50 冲22品推弦', slots: ['down','sync','down','sync','down','sync','down','sync','tie','down','down','sync','down','sync','down','sync'] }
+        {
+          label: 'Bar 46-47 19品半音推（共 5 下）',
+          slots: ['down','tie','tie','sync','tie','sync','tie','tie','down','tie','tie','sync','tie','tie','tie','tie'],
+          notes: ['7','延','延','7↑','(7)延','7↑','(7)延','延','#6','延','延','5','(5)延','延','延','延']
+        },
+        {
+          label: 'Bar 49-50 冲22品推弦（共 10 下）',
+          slots: ['down','tie','down','sync','tie','sync','tie','sync','tie','sync','down','tie','down','sync','rest','sync'],
+          notes: ['6','延','6','7','(7)延','1','(1)延','2','(2)延','2↑','2','延','1','2','休','6']
+        }
       ],
       tapPattern: [0, 1.5, 2, 4, 4.5, 5, 5.5, 6, 6.5]
     },
@@ -300,10 +345,18 @@ window.GUITAR_LICKS = [
     audio: 'audio/lick-7.mp3',
     tabImg: 'tabs/tab-7.jpg',
     rhythm: {
-      summary: 'Bar 51 先空半拍再进 17 品揉弦；Bar 53–56 连续跨小节切分延音（18-20 / 20-22），最后 Bar 57–58 在 22 品长延音后做一个全音推弦收尾。',
+      summary: '严格区分带括号延音 (17)/(19)/(22)（不响）：Bar 51–52 只拨 7 下；Bar 57–58 全是 22 品延音接推全音收尾（不新拨弦）。',
       bars: [
-        { label: 'Bar 51-52 空半拍进音', slots: ['rest','sync','tie','tie','tie','down','sync','down','sync','down','tie','tie','down','sync','down','sync'] },
-        { label: 'Bar 55-58 结尾冲顶', slots: ['tie','down','sync','down','sync','down','sync','tie','down','tie','tie','tie','tie','tie','tie','down'] }
+        {
+          label: 'Bar 51-52 超高把位延音（共 7 下）',
+          slots: ['tie','tie','tie','tie','down','sync','down','sync','tie','tie','tie','tie','tie','sync','down','sync'],
+          notes: ['(1)延','延','延','延','17','19','17','H19','(2)延','延','延','延','(2)延','17','19','17']
+        },
+        {
+          label: 'Bar 57-58 长延音推弦收尾（0 新拨）',
+          slots: ['tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie'],
+          notes: ['(2)延','延','延','延','延','延','延','延','(2)延','延','延','延','延','延','延','↑full']
+        }
       ],
       tapPattern: [0.5, 2.5, 3, 4, 5.5, 6, 7]
     },
