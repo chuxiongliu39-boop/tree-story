@@ -18,7 +18,8 @@
   let syncMetroRaf = 0;
   let lastSyncBeat = -1;
   let rhythmTimer = null;
-  const LICK_BEAT_OFFSET = 0.12; // Beat 1 inside each sliced lick MP3 (t0 + (b1-1)*bar - st)
+  const LICK_BEAT_OFFSET = 0.166; // Measured via librosa: t0=0.463s (165.0 BPM, 8ms std) - 0.44 + 0.12 + 0.023 MP3 delay
+  let syncOffsetMs = Number(localStorage.getItem('jizhou_sync_off_ms') || '0');
 
   // Tap test state
   let tapRunning = false;
@@ -44,6 +45,9 @@
   const loopBtn = el('loop-btn');
   const metroBtn = el('metro-btn');
   const syncMetroChk = el('sync-metro-chk');
+  const offMinusBtn = el('off-minus');
+  const offPlusBtn = el('off-plus');
+  const offVal = el('off-val');
   const metroLights = [...el('metro-lights').querySelectorAll('i')];
   const tabImg = el('tab-img');
   const rhythmSummary = el('rhythm-summary');
@@ -130,14 +134,15 @@
     stopSyncMetro();
     if (!syncMetroChk.checked || !origAudio) return;
     const beatDur = 60 / (LICKS[idx]?.bpm || 165);
+    const baseOffset = LICK_BEAT_OFFSET + (syncOffsetMs / 1000);
     const tick = () => {
       if (!origAudio || origAudio.paused || !syncMetroChk.checked) {
         stopSyncMetro();
         return;
       }
       const t = origAudio.currentTime;
-      if (t >= LICK_BEAT_OFFSET) {
-        const beatIdx = Math.floor((t - LICK_BEAT_OFFSET) / beatDur);
+      if (t >= baseOffset) {
+        const beatIdx = Math.floor((t - baseOffset) / beatDur);
         if (beatIdx !== lastSyncBeat) {
           lastSyncBeat = beatIdx;
           flashBeat(beatIdx % 4);
@@ -357,6 +362,15 @@
       stopSyncMetro();
     }
   });
+
+  function updateOffsetUi() {
+    offVal.textContent = `${syncOffsetMs >= 0 ? '+' : ''}${syncOffsetMs}ms`;
+    localStorage.setItem('jizhou_sync_off_ms', String(syncOffsetMs));
+    if (syncMetroChk.checked && origAudio && !origAudio.paused) startSyncMetro();
+  }
+  updateOffsetUi();
+  offMinusBtn.addEventListener('click', () => { syncOffsetMs = Math.max(-200, syncOffsetMs - 20); updateOffsetUi(); });
+  offPlusBtn.addEventListener('click', () => { syncOffsetMs = Math.min(200, syncOffsetMs + 20); updateOffsetUi(); });
 
   document.querySelectorAll('.speed-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
