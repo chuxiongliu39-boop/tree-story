@@ -215,49 +215,141 @@ def find_valley_boundaries(guitar_mono: np.ndarray, sr: int, bpm: float, t0: flo
     return windows
 
 
-def transcribe_lick(guitar_seg: np.ndarray, sr: int, bpm: float, root_pc: int, lick_idx: int) -> dict:
-    """Transcribe isolated monophonic/lead guitar lick into TAB columns + 8th-note rhythm grid."""
-    y = to_mono(guitar_seg).astype('float32')
-    beat_dur = 60.0 / bpm
-    eighth_dur = beat_dur / 2.0
+def get_basic_pitch_session():
+    """Load Spotify Basic Pitch ONNX model directly via onnxruntime (no TF/old numpy needed)."""
+    import basic_pitch
+    import onnxruntime as ort
 
-    # Onset detection on isolated guitar stem
-    onset_frames = librosa.onset.onset_detect(y=y, sr=sr, backtrack=True, units='frames')
-    onset_times = librosa.frames_to_time(onset_frames, sr=sr)
+    model_path = os.path.join(os.path.dirname(basic_pitch.__file__), 'saved_models', 'icassp_2022', 'nmp.onnx')
+    return ort.InferenceSession(model_path, providers=['CPUExecutionProvider'])
 
-    # Pitch tracking with pYIN across guitar range E2..E6
-    f0, voiced_flag, voiced_prob = librosa.pyin(
-        y,
-        fmin=librosa.note_to_hz('E2'),
-        fmax=librosa.note_to_hz('E6'),
-        sr=sr,
-        frame_length=2048,
-        hop_length=512,
-    )
-    f0_times = librosa.times_like(f0, sr=sr, hop_length=512)
 
-    raw_notes = []
-    dur_total = len(y) / sr
-    for i, ot in enumerate(onset_times):
-        end_t = float(onset_times[i + 1]) if i + 1 < len(onset_times) else dur_total
-        if end_t - ot < 0.06:
-            continue
-        mask = (f0_times >= ot) & (f0_times < min(end_t, ot + 0.35)) & voiced_flag & np.isfinite(f0)
-        if not np.any(mask):
-            continue
-        freqs = f0[mask]
-        probs = voiced_prob[mask]
-        med_hz = float(np.median(freqs))
-        conf = float(np.clip(np.median(probs), 0.15, 0.99))
-        midi = int(round(librosa.hz_to_midi(med_hz)))
-        if 40 <= midi <= 88:
-            raw_notes.append({
-                'onsetSec': float(ot),
-                'durSec': float(end_t - ot),
-                'midi': midi,
-                'hz': round(med_hz, 2),
+def run_basic_pitch_onnx(y_mono: np.ndarray, sr: int, onset_thresh: float = 0.5, frame_thresh: float = 0.3, min_note_sec: float = 0.06) -> list[dict]:
+    """Polyphonic note transcription using Basic Pitch nmp.onnx + pure numpy overlap-add."""
+    bp_sr = 22050
+    win_len = 43844
+    n_frames_win = 172
+    hop_samples = 256  # 22050 / 256 = 86.133 fps (~11.61ms/frame)
+    n_overlap_frames = 30
+    overlap_samples = n_overlap_frames * hop_samples
+    step_samples = win_len - overlap_samples
+    pad_half = n_overlap_frames // 2
+
+    if sr != bp_sr:
+        y = librosa.resample(y_mono.astype('float32'), orig_sr=sr, target_sr=bp_sr)
+    else:
+        y = y_mono.astype('float32')
+
+    # Pad start with half overlap and tail to fit full window
+    orig_len = len(y)
+    pad_left = overlap_samples // 2
+    y_pad = np.pad(y, (pad_left, win_len), mode='constant')
+
+    sess = get_basic_pitch_session()
+    in_name = sess.get_inputs()[0].name
+    out_names = [o.name for o in sess.get_outputs()]  # [contour, note, onset] or sorted by shape
+
+    # Identify outputs by channel count/index safely
+    o_onset = next(o.name for o in sess.get_outputs() if o.name.endswith(':2'))
+    o_frame = next(o.name for o in sess.get_outputs() if o.name.endswith(':1'))
+
+    windows = []
+    pos = 0
+    while pos + win_len <= len(y_pad):
+        windows.append(y_pad[pos:pos + win_len])
+        pos += step_samples
+        if pos >= orig_len + pad_left + step_samples:
+            break
+
+    batch = np.stack(windows, axis=0)[:, :, None].astype('float32')
+    onsets_all, frames_all = sess.run([o_onset, o_frame], {in_name: batch})
+
+    # Stitch middle region of each window (unwrap overlap)
+    on_chunks = []
+    fr_chunks = []
+    for i in range(len(windows)):
+        on_chunks.append(onsets_all[i, pad_half:n_frames_win - pad_half, :])
+        fr_chunks.append(frames_all[i, pad_half:n_frames_win - pad_half, :])
+    onset_mat = np.concatenate(on_chunks, axis=0)
+    frame_mat = np.concatenate(fr_chunks, axis=0)
+
+    fps = bp_sr / hop_samples
+    max_frames = int(math.ceil((orig_len / bp_sr) * fps))
+    onset_mat = onset_mat[:max_frames]
+    frame_mat = frame_mat[:max_frames]
+
+    # Peak-pick onsets per pitch (MIDI 21..108, guitar range 40..88)
+    notes = []
+    min_frames = max(2, int(round(min_note_sec * fps)))
+    for midi in range(40, 89):
+        p = midi - 21
+        on_col = onset_mat[:, p]
+        fr_col = frame_mat[:, p]
+        # Local maxima above onset_thresh
+        peaks = []
+        for t in range(1, len(on_col) - 1):
+            if on_col[t] >= onset_thresh and on_col[t] >= on_col[t - 1] and on_col[t] >= on_col[t + 1]:
+                if not peaks or t - peaks[-1] >= min_frames:
+                    peaks.append(t)
+        for idx_p, st in enumerate(peaks):
+            next_st = peaks[idx_p + 1] if idx_p + 1 < len(peaks) else len(fr_col)
+            en = st + 1
+            while en < next_st and fr_col[en] >= frame_thresh:
+                en += 1
+            dur_f = en - st
+            if dur_f < min_frames:
+                continue
+            conf = float(np.clip(0.55 * on_col[st] + 0.45 * np.mean(fr_col[st:en]), 0.1, 0.99))
+            notes.append({
+                'onsetSec': float(st / fps),
+                'durSec': float(dur_f / fps),
+                'midi': int(midi),
+                'hz': round(float(librosa.midi_to_hz(midi)), 2),
                 'confidence': round(conf, 3),
             })
+
+    notes.sort(key=lambda n: (n['onsetSec'], -n['midi']))
+    return notes
+
+
+def transcribe_lick(guitar_seg: np.ndarray, sr: int, bpm: float, root_pc: int, lick_idx: int, engine: str = 'basic-pitch') -> dict:
+    """Transcribe isolated guitar lick (polyphonic via basic-pitch ONNX, or mono via pyin) into TAB + rhythm grid."""
+    y = to_mono(guitar_seg).astype('float32')
+    beat_dur = 60.0 / bpm
+    dur_total = len(y) / sr
+
+    raw_notes = []
+    if engine == 'basic-pitch':
+        try:
+            raw_notes = run_basic_pitch_onnx(y, sr)
+        except Exception as exc:
+            print(f'  [WARN] basic-pitch failed ({exc}), falling back to pyin')
+            engine = 'pyin'
+
+    if engine == 'pyin':
+        # Fallback: monophonic onset + pYIN
+        onset_frames = librosa.onset.onset_detect(y=y, sr=sr, backtrack=True, units='frames')
+        onset_times = librosa.frames_to_time(onset_frames, sr=sr)
+        f0, voiced_flag, voiced_prob = librosa.pyin(
+            y, fmin=librosa.note_to_hz('E2'), fmax=librosa.note_to_hz('E6'),
+            sr=sr, frame_length=2048, hop_length=512,
+        )
+        f0_times = librosa.times_like(f0, sr=sr, hop_length=512)
+        for i, ot in enumerate(onset_times):
+            end_t = float(onset_times[i + 1]) if i + 1 < len(onset_times) else dur_total
+            if end_t - ot < 0.06:
+                continue
+            mask = (f0_times >= ot) & (f0_times < min(end_t, ot + 0.35)) & voiced_flag & np.isfinite(f0)
+            if not np.any(mask):
+                continue
+            med_hz = float(np.median(f0[mask]))
+            conf = float(np.clip(np.median(voiced_prob[mask]), 0.15, 0.99))
+            midi = int(round(librosa.hz_to_midi(med_hz)))
+            if 40 <= midi <= 88:
+                raw_notes.append({
+                    'onsetSec': float(ot), 'durSec': float(end_t - ot),
+                    'midi': midi, 'hz': round(med_hz, 2), 'confidence': round(conf, 3),
+                })
 
     # Solve playable string/fret assignment
     sf_path = solve_fretboard_viterbi([n['midi'] for n in raw_notes])
@@ -436,6 +528,7 @@ def main():
     ap.add_argument('--title', default='Auto-Transcribed Song')
     ap.add_argument('--slug', default='auto-song')
     ap.add_argument('--bpm', type=float, default=None, help='Optional BPM override')
+    ap.add_argument('--engine', choices=['basic-pitch', 'pyin'], default='basic-pitch', help='Transcription engine')
     ap.add_argument('--bars-per-lick', type=int, default=8)
     ap.add_argument('--max-licks', type=int, default=0, help='Optional cap for fast testing (0 = all)')
     args = ap.parse_args()
@@ -487,7 +580,7 @@ def main():
         expected_durs.append((b - a) / sr)
 
         # Stage 4: Transcribe isolated guitar stem -> MIDI -> TAB
-        t_data = transcribe_lick(guit_y[a:b], sr, bpm, root_pc, i)
+        t_data = transcribe_lick(guit_y[a:b], sr, bpm, root_pc, i, engine=args.engine)
         licks.append({
             'id': i,
             'title': f'Lick {i + 1} · 自动切句',
