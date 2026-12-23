@@ -134,7 +134,15 @@
       <div class="speak-grid">
         <div class="sub-box">
           <h3>A. 吉他录音对比</h3>
-          <p class="sub-desc">录下你弹的这一句，录完可同键暂停/停止，直接和原曲对照。</p>
+          <p class="sub-desc">点开始录音会先响 <strong>4 拍倒计时</strong>（按当前变速），再自动开启你选的伴奏并开始直录。</p>
+          <div class="audio-bar" style="margin-bottom:8px;">
+            <label for="rec-backing-select" style="font-size:12.5px;font-weight:700;">录音伴奏：</label>
+            <select id="rec-backing-select" style="padding:4px 8px;font-size:12.5px;">
+              <option value="backing">🥁 原声去吉他伴奏（鼓+贝斯+键盘）</option>
+              <option value="metro">⏱ 纯节拍器</option>
+              <option value="none">🔇 无伴奏（静音直录）</option>
+            </select>
+          </div>
           <div class="audio-bar">
             <button id="rec-btn" class="btn primary" type="button">🎙 开始录音</button>
             <button id="play-mine-btn" class="btn" type="button" disabled>▶ 听我的录音</button>

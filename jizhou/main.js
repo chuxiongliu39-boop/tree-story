@@ -9,6 +9,8 @@
   let mediaRecorder = null;
   let recChunks = [];
   let isRecording = false;
+  let recCountTimer = null;
+  let recBackingAudio = null;
   let isComparing = false;
 
   // Metronome & Rhythm synth
@@ -70,6 +72,7 @@
   const tapFeedback = el('tap-feedback');
   const inputSelect = el('input-select');
   const refreshDevBtn = el('refresh-dev-btn');
+  const recBackingSelect = el('rec-backing-select');
   const recBtn = el('rec-btn');
   const playMineBtn = el('play-mine-btn');
   const playCompareBtn = el('play-compare-btn');
@@ -192,9 +195,15 @@
     stopAllBtn.disabled = !(origPlaying || minePlaying || isComparing);
   }
 
+  function stopRecAccomp() {
+    if (recCountTimer) { clearInterval(recCountTimer); recCountTimer = null; }
+    if (recBackingAudio) { recBackingAudio.pause(); recBackingAudio.currentTime = 0; recBackingAudio = null; }
+  }
+
   function stopAllAudio() {
     isComparing = false;
     stopSyncMetro();
+    stopRecAccomp();
     if (origAudio) { origAudio.pause(); origAudio.currentTime = 0; }
     if (myAudio) { myAudio.pause(); myAudio.currentTime = 0; }
     if (rhythmTimer) { clearInterval(rhythmTimer); rhythmTimer = null; playRhythmBtn.textContent = '🥁 连播全部行'; }
@@ -626,13 +635,42 @@
   }
 
   recBtn.addEventListener('click', async () => {
-    if (isRecording && mediaRecorder) { mediaRecorder.stop(); return; }
+    if (recCountTimer) {
+      stopRecAccomp();
+      recBtn.textContent = '🎙 开始录音';
+      recBtn.classList.remove('recording');
+      recStatus.textContent = '已取消倒计时。';
+      return;
+    }
+    if (isRecording && mediaRecorder) {
+      stopRecAccomp();
+      stopMetronome();
+      mediaRecorder.stop();
+      return;
+    }
+    stopAllAudio();
+    stopMetronome();
+    let stream;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia(audioConstraints());
+      stream = await navigator.mediaDevices.getUserMedia(audioConstraints());
+    } catch {
+      recStatus.textContent = '无法打开选定的音频输入设备，请检查权限或刷新设备列表。';
+      return;
+    }
+
+    const mode = recBackingSelect.value;
+    const beatMs = 60000 / effectiveBpm();
+    let count = 0;
+    recBtn.textContent = '⏹ 取消倒计时';
+    recBtn.classList.add('recording');
+
+    const beginRecording = () => {
       recChunks = [];
       mediaRecorder = new MediaRecorder(stream);
       mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recChunks.push(e.data); };
       mediaRecorder.onstop = () => {
+        stopRecAccomp();
+        stopMetronome();
         stream.getTracks().forEach((t) => t.stop());
         isRecording = false;
         recBtn.textContent = '🎙 重新录音';
@@ -644,14 +682,34 @@
         recStatus.textContent = '吉他录音已保存！点“听我的录音”或“原曲 → 我的”对比。';
         updateAudioButtons();
       };
+      if (mode === 'metro') {
+        startMetronome();
+      } else if (mode === 'backing') {
+        recBackingAudio = new Audio(`audio/backing-${idx}.mp3?v=1`);
+        recBackingAudio.playbackRate = rate;
+        recBackingAudio.loop = looping;
+        recBackingAudio.play().catch(() => {});
+      }
       mediaRecorder.start();
       isRecording = true;
       recBtn.textContent = '⏹ 停止录音';
-      recBtn.classList.add('recording');
-      recStatus.textContent = '正在直录吉他（已关闭浏览器降噪/自动增益，保持原汁原味）...';
-    } catch {
-      recStatus.textContent = '无法打开选定的音频输入设备，请检查权限或刷新设备列表。';
-    }
+      const label = mode === 'backing' ? '原声去吉他伴奏' : mode === 'metro' ? `纯节拍器 ${effectiveBpm()} BPM` : '无伴奏';
+      recStatus.textContent = `● 正在直录（${label}，已关闭降噪/自动增益）...`;
+    };
+
+    const tickCount = () => {
+      count++;
+      if (count <= 4) {
+        flashBeat(count - 1);
+        recStatus.textContent = `预备倒计时：${count} / 4（${effectiveBpm()} BPM，准备起弹！）`;
+      } else {
+        clearInterval(recCountTimer);
+        recCountTimer = null;
+        beginRecording();
+      }
+    };
+    tickCount();
+    recCountTimer = setInterval(tickCount, beatMs);
   });
 
   playMineBtn.addEventListener('click', () => {
