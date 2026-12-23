@@ -28,6 +28,7 @@
   let syncMetroRaf = 0;
   let lastSyncBeat = -1;
   let rhythmTimer = null;
+  let lastRhythmRows = null;
   const LICK_BEAT_OFFSET = 0.141; // Measured directly on sliced lick-0/1/2.mp3 (0.139s/0.141s/0.143s) at 165.0 BPM
   let syncOffsetMs = Number(localStorage.getItem('jizhou_sync_off_ms') || '0');
 
@@ -501,13 +502,27 @@
   syncSpeedButtons();
   document.querySelectorAll('.speed-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
+      const wasOrigPlaying = Boolean(origAudio && !origAudio.paused);
+      const wasRhythmPlaying = Boolean(rhythmTimer && lastRhythmRows);
+      const wasMetroPlaying = Boolean(metroTimer);
+      const wasMixing = isMixing;
+
       rate = Number(btn.dataset.rate);
       localStorage.setItem('jizhou_rate', String(rate));
       syncSpeedButtons();
-      if (origAudio) origAudio.playbackRate = rate;
+      updateMetroLabel();
+
+      if (wasMixing) {
+        stopAllAudio();
+        playMixBtn.click();
+      } else if (wasOrigPlaying) {
+        playOriginal();
+      } else if (wasRhythmPlaying) {
+        playRhythmRows(lastRhythmRows);
+      } else if (wasMetroPlaying) {
+        startMetronome();
+      }
       if (recBackingSrc) recBackingSrc.playbackRate.value = rate;
-      if (metroTimer) startMetronome();
-      else updateMetroLabel();
     });
   });
 
@@ -557,6 +572,7 @@
 
   function playRhythmRows(rowIndices) {
     stopRhythmPlay();
+    lastRhythmRows = rowIndices;
     const bars = LICKS[idx].rhythm.bars;
     const allGridEls = [...rhythmGrids.querySelectorAll('.r-cells')];
     const sequence = [];
