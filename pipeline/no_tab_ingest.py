@@ -224,8 +224,16 @@ def get_basic_pitch_session():
     return ort.InferenceSession(model_path, providers=['CPUExecutionProvider'])
 
 
-def run_basic_pitch_onnx(y_mono: np.ndarray, sr: int, onset_thresh: float = 0.5, frame_thresh: float = 0.3, min_note_sec: float = 0.06) -> list[dict]:
-    """Polyphonic note transcription using Basic Pitch nmp.onnx + pure numpy overlap-add."""
+def run_basic_pitch_onnx(
+    y_mono: np.ndarray,
+    sr: int,
+    onset_thresh: float = 0.65,
+    frame_thresh: float = 0.40,
+    min_note_sec: float = 0.08,
+    same_pitch_refract_sec: float = 0.22,
+    silence_db: float = -32.0,
+) -> list[dict]:
+    """Polyphonic note transcription using Basic Pitch nmp.onnx with anti-retrigger and energy gating."""
     bp_sr = 22050
     win_len = 43844
     n_frames_win = 172
@@ -247,9 +255,6 @@ def run_basic_pitch_onnx(y_mono: np.ndarray, sr: int, onset_thresh: float = 0.5,
 
     sess = get_basic_pitch_session()
     in_name = sess.get_inputs()[0].name
-    out_names = [o.name for o in sess.get_outputs()]  # [contour, note, onset] or sorted by shape
-
-    # Identify outputs by channel count/index safely
     o_onset = next(o.name for o in sess.get_outputs() if o.name.endswith(':2'))
     o_frame = next(o.name for o in sess.get_outputs() if o.name.endswith(':1'))
 
@@ -264,7 +269,6 @@ def run_basic_pitch_onnx(y_mono: np.ndarray, sr: int, onset_thresh: float = 0.5,
     batch = np.stack(windows, axis=0)[:, :, None].astype('float32')
     onsets_all, frames_all = sess.run([o_onset, o_frame], {in_name: batch})
 
-    # Stitch middle region of each window (unwrap overlap)
     on_chunks = []
     fr_chunks = []
     for i in range(len(windows)):
@@ -278,18 +282,21 @@ def run_basic_pitch_onnx(y_mono: np.ndarray, sr: int, onset_thresh: float = 0.5,
     onset_mat = onset_mat[:max_frames]
     frame_mat = frame_mat[:max_frames]
 
-    # Peak-pick onsets per pitch (MIDI 21..108, guitar range 40..88)
-    notes = []
+    # Precompute short-time energy gate to kill hallucinated notes in rest bars
+    silence_rms = 10.0 ** (silence_db / 20.0)
     min_frames = max(2, int(round(min_note_sec * fps)))
+    refract_frames = max(min_frames, int(round(same_pitch_refract_sec * fps)))
+
+    notes = []
     for midi in range(40, 89):
         p = midi - 21
         on_col = onset_mat[:, p]
         fr_col = frame_mat[:, p]
-        # Local maxima above onset_thresh
         peaks = []
         for t in range(1, len(on_col) - 1):
             if on_col[t] >= onset_thresh and on_col[t] >= on_col[t - 1] and on_col[t] >= on_col[t + 1]:
-                if not peaks or t - peaks[-1] >= min_frames:
+                # Refractory period stops sustained distorted notes from re-triggering as fake 1,1,1,1 spam
+                if not peaks or t - peaks[-1] >= refract_frames:
                     peaks.append(t)
         for idx_p, st in enumerate(peaks):
             next_st = peaks[idx_p + 1] if idx_p + 1 < len(peaks) else len(fr_col)
@@ -298,6 +305,11 @@ def run_basic_pitch_onnx(y_mono: np.ndarray, sr: int, onset_thresh: float = 0.5,
                 en += 1
             dur_f = en - st
             if dur_f < min_frames:
+                continue
+            sa = int((st / fps) * bp_sr)
+            sb = min(len(y), max(sa + 1, int((en / fps) * bp_sr)))
+            seg_rms = float(np.sqrt(np.mean(y[sa:sb] ** 2)))
+            if seg_rms < silence_rms:
                 continue
             conf = float(np.clip(0.55 * on_col[st] + 0.45 * np.mean(fr_col[st:en]), 0.1, 0.99))
             notes.append({
@@ -308,8 +320,20 @@ def run_basic_pitch_onnx(y_mono: np.ndarray, sr: int, onset_thresh: float = 0.5,
                 'confidence': round(conf, 3),
             })
 
-    notes.sort(key=lambda n: (n['onsetSec'], -n['midi']))
-    return notes
+    # Suppress obvious octave/harmonic ghosts within 45ms when a stronger fundamental or higher lead exists
+    notes.sort(key=lambda n: (n['onsetSec'], -n['confidence']))
+    cleaned = []
+    for n in notes:
+        is_ghost = False
+        for prev in cleaned[-6:]:
+            if abs(n['onsetSec'] - prev['onsetSec']) <= 0.045:
+                if abs(n['midi'] - prev['midi']) in (12, 19, 24) and n['confidence'] < prev['confidence'] * 0.95:
+                    is_ghost = True
+                    break
+        if not is_ghost:
+            cleaned.append(n)
+    cleaned.sort(key=lambda n: (n['onsetSec'], -n['midi']))
+    return cleaned
 
 
 def transcribe_lick(guitar_seg: np.ndarray, sr: int, bpm: float, root_pc: int, lick_idx: int, engine: str = 'basic-pitch') -> dict:
