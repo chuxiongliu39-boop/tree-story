@@ -2,13 +2,13 @@ window.GUITAR_LICKS = [
   {
     id: 0,
     title: 'Lick 1 · A1 主旋律引子',
-    bars: 'Bar 1–5',
+    bars: 'Bar 1–5前半',
     bpm: 165,
     position: '12–15 品高把位（C 大调 / A 小调）',
     audio: 'audio/lick-0.mp3',
     tabImg: 'tabs/tab-0.jpg',
     rhythm: {
-      summary: '对照原谱：Bar 1–2 一共只拨响 5 下（Bar 1 的 4& 拨 1，延音 2 拍半穿过 Bar 2 的 1–2 拍；然后 Bar 2 第 3、4 拍弹 3 6 7 1）。Bar 3–4 同样逻辑，一共拨响 8 下！',
+      summary: '按真实呼吸口切分：Bar 1(4&) 弱起 → Bar 2–4 → 停在 Bar 5 第 3 拍空拍休止（不硬切 5|6 的跨小节延音）。',
       bars: [
         {
           label: 'Bar 1-2 起句切分（共 5 下）',
@@ -19,6 +19,11 @@ window.GUITAR_LICKS = [
           label: 'Bar 3-4 延音推进（共 8 下）',
           slots: ['tie','tie','tie','tie','down','sync','down','sync','tie','tie','down','sync','rest','sync','rest','sync'],
           notes: ['延','延','延','延','4','6','7','1','延','延','7','5','休','1','休','2']
+        },
+        {
+          label: 'Bar 5 前半收口（共 3 下，停在休止拍）',
+          slots: ['tie','tie','down','sync','rest','rest','rest','rest'],
+          notes: ['延','延','2','3/2','休','','','']
         }
       ],
       tapPattern: [0, 3.5, 6, 6.5, 7, 7.5]
@@ -48,13 +53,13 @@ window.GUITAR_LICKS = [
   {
     id: 1,
     title: 'Lick 2 · A2 旋律推进 + 半音推弦',
-    bars: 'Bar 6–10',
+    bars: 'Bar 5后半–9',
     bpm: 165,
     position: '12–15 品高把位',
     audio: 'audio/lick-1.mp3',
     tabImg: 'tabs/tab-1.jpg',
     rhythm: {
-      summary: '对照原谱 Bar 6–9：Bar 6–7 前两拍都是跨小节延音（共 7 下，Bar 7 的 3 推半音延音 1 拍）；Bar 8–9 都有“八分 + 四分 + 八分”的切分推进（共 11 下，第 8 小节 4 和第 9 小节 #5 都是切分四分音符）。',
+      summary: '按真实呼吸口切分：从 Bar 5 第 3 拍休止后的 6 7 1 抢拍进入，一路完整收在 Bar 9 结尾（Bar 9 和 Bar 10 之间无连音，干脆利落！）。',
       bars: [
         {
           label: 'Bar 6-7 延音与半音推弦（共 7 下）',
@@ -94,13 +99,13 @@ window.GUITAR_LICKS = [
   {
     id: 2,
     title: 'Lick 3 · A3 八分音符跑动收束',
-    bars: 'Bar 11–18',
+    bars: 'Bar 10–18',
     bpm: 165,
     position: '12–15 品高把位 → 滑出换把',
     audio: 'audio/lick-2.mp3',
     tabImg: 'tabs/tab-2.jpg',
     rhythm: {
-      summary: '全段最密集的连续八分音符跑动（Bar 11–13），节奏非常规整（每拍两个音），重点在 Bar 10→11、13→14 的跨小节延音不要抢拍。',
+      summary: '从 Bar 10 第 1 拍干净起句，经过 Bar 11–13 连续八分音符跑动，一直完整落到 Bar 17 滑出 + Bar 18 整小节空拍休止（不硬切跨小节延音）。',
       bars: [
         { label: 'Bar 11-12 连续八分', slots: ['tie','down','sync','down','sync','down','sync','tie','down','sync','down','sync','down','sync','down','sync'] },
         { label: 'Bar 16-17 收尾滑出', slots: ['tie','down','sync','down','sync','down','sync','tie','down','tie','down','sync','down','sync','rest','rest'] }
