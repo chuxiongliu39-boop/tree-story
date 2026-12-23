@@ -110,12 +110,12 @@
       {
         "lick": 1,
         "status": "PASS",
-        "audioSec": 10.577,
-        "audioBeats": 16.18,
+        "audioSec": 10.584,
+        "audioBeats": 16.19,
         "gridBeats": 16.0,
         "hits": 15,
         "density": 0.94,
-        "rms": 0.1643,
+        "rms": 0.1737,
         "issues": []
       },
       {

@@ -281,7 +281,7 @@
     if (backingBufferCache.has(lickIdx)) return backingBufferCache.get(lickIdx);
     const ctx = getCtx();
     const rel = LICKS[lickIdx]?.backingAudio || `audio/backing-${lickIdx}.mp3`;
-    const res = await fetch(`${assetUrl(rel)}?v=5`);
+    const res = await fetch(`${assetUrl(rel)}?v=6`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const arr = await res.arrayBuffer();
     const buf = await ctx.decodeAudioData(arr);
@@ -474,7 +474,7 @@
   function playOriginal(onEnded) {
     stopAllAudio();
     if (onEnded) isComparing = true;
-    origAudio = new Audio(`${assetUrl(LICKS[idx].audio)}?v=4`);
+    origAudio = new Audio(`${assetUrl(LICKS[idx].audio)}?v=5`);
     origAudio.playbackRate = rate;
     origAudio.volume = origVol;
     origAudio.loop = looping && !onEnded;
