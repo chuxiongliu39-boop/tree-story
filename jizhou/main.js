@@ -1,0 +1,581 @@
+(() => {
+  const LICKS = window.GUITAR_LICKS || [];
+  let idx = 0;
+  let rate = 0.9;
+  let looping = false;
+  let origAudio = null;
+  let myAudioUrl = null;
+  let myAudio = null;
+  let mediaRecorder = null;
+  let recChunks = [];
+  let isRecording = false;
+  let isComparing = false;
+
+  // Metronome & Rhythm synth
+  let audioCtx = null;
+  let metroTimer = null;
+  let metroBeat = 0;
+  let rhythmTimer = null;
+
+  // Tap test state
+  let tapRunning = false;
+  let tapStartMs = 0;
+  let tapHits = [];
+
+  // Pitch detector state
+  let tunerRunning = false;
+  let tunerStream = null;
+  let tunerAnalyser = null;
+  let tunerRaf = 0;
+
+  const doneSet = new Set(JSON.parse(localStorage.getItem('jizhou_done') || '[]'));
+  const notesMap = JSON.parse(localStorage.getItem('jizhou_notes') || '{}');
+
+  const el = (id) => document.getElementById(id);
+  const lickSelect = el('lick-select');
+  const prevBtn = el('prev-btn');
+  const nextBtn = el('next-btn');
+  const lickTitle = el('lick-title');
+  const playOrigBtn = el('play-orig-btn');
+  const loopBtn = el('loop-btn');
+  const metroBtn = el('metro-btn');
+  const metroLights = [...el('metro-lights').querySelectorAll('i')];
+  const tabImg = el('tab-img');
+  const rhythmSummary = el('rhythm-summary');
+  const rhythmGrids = el('rhythm-grids');
+  const playRhythmBtn = el('play-rhythm-btn');
+  const theoryPos = el('theory-pos');
+  const theoryText = el('theory-text');
+  const fretboardWrap = el('fretboard-wrap');
+  const techList = el('tech-list');
+  const tapStartBtn = el('tap-start-btn');
+  const tapHitBtn = el('tap-hit-btn');
+  const tapFeedback = el('tap-feedback');
+  const inputSelect = el('input-select');
+  const refreshDevBtn = el('refresh-dev-btn');
+  const recBtn = el('rec-btn');
+  const playMineBtn = el('play-mine-btn');
+  const playCompareBtn = el('play-compare-btn');
+  const stopAllBtn = el('stop-all-btn');
+  const recStatus = el('rec-status');
+  const bendTargetText = el('bend-target-text');
+  const tunerBtn = el('tuner-btn');
+  const tunerBox = el('tuner-box');
+  const tunerNote = el('tuner-note');
+  const tunerHz = el('tuner-hz');
+  const tunerCents = el('tuner-cents');
+  const tunerNeedle = el('tuner-needle');
+  const varPrompt = el('var-prompt');
+  const noteInput = el('note-input');
+  const saveNoteBtn = el('save-note-btn');
+  const markDoneBtn = el('mark-done-btn');
+  const noteSavedMsg = el('note-saved-msg');
+  const notesBtn = el('notes-btn');
+  const notesModal = el('notes-modal');
+  const notesList = el('notes-list');
+  const copyNotesBtn = el('copy-notes-btn');
+  const closeNotesBtn = el('close-notes-btn');
+  const zoomModal = el('zoom-modal');
+  const zoomImg = el('zoom-img');
+
+  function getCtx() {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function woodblock(freq = 900, vol = 0.18, dur = 0.05) {
+    const ctx = getCtx();
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    g.gain.setValueAtTime(vol, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + dur + 0.01);
+  }
+
+  function effectiveBpm() {
+    return Math.round((LICKS[idx]?.bpm || 165) * rate);
+  }
+
+  function updateMetroLabel() {
+    const bpm = effectiveBpm();
+    metroBtn.textContent = metroTimer ? `⏹ 停止节拍器 (${bpm} BPM)` : `⏱ 联动节拍器：关 (${bpm} BPM)`;
+  }
+
+  function stopMetronome() {
+    if (metroTimer) { clearInterval(metroTimer); metroTimer = null; }
+    metroLights.forEach((d) => d.classList.remove('on', 'beat1'));
+    updateMetroLabel();
+  }
+
+  function startMetronome() {
+    stopMetronome();
+    const ms = 60000 / effectiveBpm();
+    metroBeat = 0;
+    const tick = () => {
+      const b = metroBeat % 4;
+      metroLights.forEach((d, i) => {
+        d.classList.toggle('on', i === b);
+        d.classList.toggle('beat1', i === 0);
+      });
+      woodblock(b === 0 ? 1200 : 800, b === 0 ? 0.2 : 0.12);
+      metroBeat++;
+    };
+    tick();
+    metroTimer = setInterval(tick, ms);
+    updateMetroLabel();
+  }
+
+  function updateAudioButtons() {
+    const origPlaying = Boolean(origAudio && !origAudio.paused);
+    const minePlaying = Boolean(myAudio && !myAudio.paused);
+    playOrigBtn.textContent = origPlaying ? '⏸ 暂停原曲' : '▶ 播放原曲乐句';
+    playMineBtn.textContent = minePlaying ? '⏸ 暂停我的录音' : '▶ 听我的录音';
+    playCompareBtn.textContent = isComparing ? '⏹ 停止对比' : '⇄ 原曲 → 我的';
+    stopAllBtn.disabled = !(origPlaying || minePlaying || isComparing);
+  }
+
+  function stopAllAudio() {
+    isComparing = false;
+    if (origAudio) { origAudio.pause(); origAudio.currentTime = 0; }
+    if (myAudio) { myAudio.pause(); myAudio.currentTime = 0; }
+    if (rhythmTimer) { clearInterval(rhythmTimer); rhythmTimer = null; playRhythmBtn.textContent = '🥁 只听纯节奏木鱼'; }
+    updateAudioButtons();
+  }
+
+  function drawFretboard(fb) {
+    const f1 = fb.startFret;
+    const f2 = fb.endFret;
+    const cols = f2 - f1 + 1;
+    const cellW = 54;
+    const padL = 36;
+    const padT = 26;
+    const strGap = 24;
+    const W = padL + cols * cellW + 20;
+    const H = padT + 5 * strGap + 28;
+    const parts = [`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`];
+    // Fret lines & numbers
+    for (let c = 0; c <= cols; c++) {
+      const x = padL + c * cellW;
+      const fretNum = f1 + c;
+      const sw = fretNum === 0 ? 4 : 1.5;
+      parts.push(`<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + 5 * strGap}" stroke="#4a4e5a" stroke-width="${sw}"/>`);
+      if (c < cols) {
+        parts.push(`<text x="${x + cellW / 2}" y="16" text-anchor="middle" font-size="11" fill="#5b576b" font-weight="700">${f1 + c}品</text>`);
+      }
+    }
+    // Strings 1..6
+    const names = ['e', 'B', 'G', 'D', 'A', 'E'];
+    for (let s = 1; s <= 6; s++) {
+      const y = padT + (s - 1) * strGap;
+      parts.push(`<text x="14" y="${y + 4}" text-anchor="middle" font-size="11" fill="#2f2a3e" font-weight="700">${names[s - 1]}</text>`);
+      parts.push(`<line x1="${padL}" y1="${y}" x2="${padL + cols * cellW}" y2="${y}" stroke="#2f2a3e" stroke-width="${0.9 + s * 0.25}"/>`);
+    }
+    // Notes
+    fb.notes.forEach((n) => {
+      const x = padL + (n.f - f1) * cellW + cellW / 2;
+      const y = padT + (n.s - 1) * strGap;
+      const fill = n.root ? '#fb7185' : '#86efac';
+      parts.push(`<circle cx="${x}" cy="${y}" r="10.5" fill="${fill}" stroke="#2f2a3e" stroke-width="1.8"/>`);
+      parts.push(`<text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#2f2a3e">${n.deg}</text>`);
+    });
+    parts.push('</svg>');
+    fretboardWrap.innerHTML = parts.join('');
+  }
+
+  function populateSelect() {
+    lickSelect.innerHTML = '';
+    LICKS.forEach((lk, i) => {
+      const opt = document.createElement('option');
+      opt.value = String(i);
+      const mark = doneSet.has(i) ? '✓ ' : (notesMap[i] ? '★ ' : '');
+      opt.textContent = `${mark}${i + 1}/${LICKS.length} · ${lk.bars}`;
+      lickSelect.appendChild(opt);
+    });
+    lickSelect.value = String(idx);
+    notesBtn.textContent = `📖 练琴笔记 (${Object.keys(notesMap).length})`;
+  }
+
+  function render() {
+    const lk = LICKS[idx];
+    if (!lk) return;
+    stopAllAudio();
+    stopMetronome();
+    populateSelect();
+
+    lickTitle.textContent = `1. ${lk.title}（${lk.bars}）`;
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === LICKS.length - 1;
+    updateMetroLabel();
+
+    // Collapse steps 2-4 by default
+    document.querySelectorAll('.panel.collapsible').forEach((p) => {
+      p.classList.add('collapsed');
+      const b = p.querySelector('.toggle-btn');
+      if (b) b.textContent = '展开';
+    });
+
+    // Step 2
+    tabImg.src = lk.tabImg;
+    rhythmSummary.textContent = lk.rhythm.summary;
+    rhythmGrids.innerHTML = '';
+    const labels = ['1','&','2','&','3','&','4','&','1','&','2','&','3','&','4','&'];
+    lk.rhythm.bars.forEach((row) => {
+      const wrap = document.createElement('div');
+      wrap.innerHTML = `<div class="r-row-label">${row.label}</div><div class="r-cells">${
+        row.slots.map((cls, ci) => `<div class="r-cell ${cls}">${labels[ci]}</div>`).join('')
+      }</div>`;
+      rhythmGrids.appendChild(wrap);
+    });
+
+    theoryPos.textContent = `把位：${lk.position}`;
+    theoryText.textContent = lk.theory;
+    drawFretboard(lk.fretboard);
+
+    techList.innerHTML = lk.techniques.map((t) => `<li>${t}</li>`).join('');
+
+    // Step 3
+    tapRunning = false;
+    tapHitBtn.disabled = true;
+    tapStartBtn.textContent = '🥁 开始跟拍测试';
+    tapFeedback.hidden = true;
+
+    // Step 4
+    if (myAudioUrl) { URL.revokeObjectURL(myAudioUrl); myAudioUrl = null; }
+    playMineBtn.disabled = true;
+    playCompareBtn.disabled = true;
+    recStatus.textContent = '';
+    updateAudioButtons();
+
+    bendTargetText.textContent = lk.bendTarget
+      ? `本句推弦校准目标：${lk.bendTarget.label}（标准音高 ${lk.bendTarget.hz} Hz）`
+      : '本句以节奏/滑音/揉弦为主，也可开启音准表检查单音音准。';
+
+    varPrompt.textContent = lk.variation;
+    noteInput.value = notesMap[idx]?.text || '';
+    noteSavedMsg.textContent = notesMap[idx] ? `上次保存：${notesMap[idx].savedAt}` : '';
+    markDoneBtn.textContent = doneSet.has(idx) ? '✓ 已拿下（点此取消）' : '✓ 标记本句已拿下';
+  }
+
+  function playOriginal(onEnded) {
+    stopAllAudio();
+    if (onEnded) isComparing = true;
+    origAudio = new Audio(`${LICKS[idx].audio}?v=1`);
+    origAudio.playbackRate = rate;
+    origAudio.loop = looping && !onEnded;
+    origAudio.addEventListener('ended', () => {
+      if (onEnded && isComparing) onEnded();
+      else { isComparing = false; updateAudioButtons(); }
+    });
+    origAudio.play().then(() => updateAudioButtons()).catch(() => {
+      isComparing = false; updateAudioButtons();
+    });
+  }
+
+  playOrigBtn.addEventListener('click', () => {
+    if (origAudio && !origAudio.paused) { origAudio.pause(); isComparing = false; updateAudioButtons(); }
+    else if (origAudio && origAudio.paused && origAudio.currentTime > 0 && !origAudio.ended) { origAudio.play(); updateAudioButtons(); }
+    else playOriginal();
+  });
+
+  loopBtn.addEventListener('click', () => {
+    looping = !looping;
+    loopBtn.textContent = looping ? '🔁 单句循环：开' : '🔁 单句循环：关';
+    if (origAudio) origAudio.loop = looping && !isComparing;
+  });
+
+  metroBtn.addEventListener('click', () => {
+    if (metroTimer) stopMetronome();
+    else startMetronome();
+  });
+
+  document.querySelectorAll('.speed-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      rate = Number(btn.dataset.rate);
+      document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (origAudio) origAudio.playbackRate = rate;
+      if (metroTimer) startMetronome();
+      else updateMetroLabel();
+    });
+  });
+
+  document.querySelectorAll('.panel.collapsible .toggle-head').forEach((head) => {
+    head.addEventListener('click', () => {
+      const p = head.closest('.panel.collapsible');
+      const c = p.classList.toggle('collapsed');
+      const b = p.querySelector('.toggle-btn');
+      if (b) b.textContent = c ? '展开' : '收起';
+    });
+  });
+
+  tabImg.addEventListener('click', () => { zoomImg.src = tabImg.src; zoomModal.hidden = false; });
+  zoomModal.addEventListener('click', () => { zoomModal.hidden = true; });
+
+  // Pure rhythm woodblock playback for row 0
+  playRhythmBtn.addEventListener('click', () => {
+    if (rhythmTimer) {
+      clearInterval(rhythmTimer);
+      rhythmTimer = null;
+      playRhythmBtn.textContent = '🥁 只听纯节奏木鱼';
+      rhythmGrids.querySelectorAll('.r-cell').forEach((c) => c.classList.remove('active'));
+      return;
+    }
+    const slots = LICKS[idx].rhythm.bars[0].slots;
+    const cells = [...rhythmGrids.querySelectorAll('.r-cells')[0].querySelectorAll('.r-cell')];
+    const stepMs = (60000 / effectiveBpm()) / 2;
+    let step = 0;
+    playRhythmBtn.textContent = '⏹ 停止节奏示范';
+    const run = () => {
+      const i = step % slots.length;
+      cells.forEach((c, ci) => c.classList.toggle('active', ci === i));
+      const kind = slots[i];
+      if (kind === 'down') woodblock(1100, 0.22);
+      else if (kind === 'sync') woodblock(1450, 0.22);
+      else if (i % 2 === 0) woodblock(500, 0.06);
+      step++;
+    };
+    run();
+    rhythmTimer = setInterval(run, stepMs);
+  });
+
+  // Step 3: Tap rhythm calibration
+  function registerTap() {
+    if (!tapRunning) return;
+    const beatMs = 60000 / effectiveBpm();
+    const elapsed = performance.now() - tapStartMs;
+    const nearest = Math.round(elapsed / beatMs) * beatMs;
+    const diff = Math.round(elapsed - nearest);
+    tapHits.push(diff);
+    woodblock(1300, 0.16, 0.04);
+    const label = Math.abs(diff) <= 30 ? '✅ 很稳' : (diff < 0 ? `⚡ 抢拍 ${Math.abs(diff)}ms` : `🐢 拖拍 +${diff}ms`);
+    const avg = Math.round(tapHits.reduce((a, b) => a + Math.abs(b), 0) / tapHits.length);
+    tapFeedback.hidden = false;
+    tapFeedback.innerHTML = `第 ${tapHits.length} 下：<strong>${label}</strong> · 平均误差：<strong>${avg} ms</strong>（≤35ms 算很稳）`;
+  }
+
+  tapStartBtn.addEventListener('click', () => {
+    if (tapRunning) {
+      tapRunning = false;
+      stopMetronome();
+      tapHitBtn.disabled = true;
+      tapStartBtn.textContent = '🥁 开始跟拍测试';
+      return;
+    }
+    tapHits = [];
+    tapRunning = true;
+    tapStartMs = performance.now();
+    startMetronome();
+    tapHitBtn.disabled = false;
+    tapStartBtn.textContent = '⏹ 结束跟拍测试';
+    tapFeedback.hidden = false;
+    tapFeedback.textContent = '节拍器已响，跟着重拍按空格键或点“点此打拍”...';
+  });
+
+  tapHitBtn.addEventListener('click', registerTap);
+  addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && tapRunning && document.activeElement.tagName !== 'TEXTAREA') {
+      e.preventDefault();
+      registerTap();
+    }
+  });
+
+  // Step 4: Audio device selector (for Quad Cortex USB)
+  async function refreshDevices() {
+    if (!navigator.mediaDevices?.enumerateDevices) return;
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+      s.getTracks().forEach((t) => t.stop());
+      const devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput');
+      const prev = inputSelect.value;
+      inputSelect.innerHTML = '<option value="">系统默认输入设备</option>';
+      devs.forEach((d) => {
+        const o = document.createElement('option');
+        o.value = d.deviceId;
+        o.textContent = d.label || `音频输入 ${d.deviceId.slice(0, 6)}`;
+        inputSelect.appendChild(o);
+      });
+      if (prev) inputSelect.value = prev;
+    } catch {
+      recStatus.textContent = '请先允许浏览器访问麦克风/声卡权限以列出 Quad Cortex。';
+    }
+  }
+  refreshDevBtn.addEventListener('click', refreshDevices);
+
+  function audioConstraints() {
+    const id = inputSelect.value;
+    return {
+      audio: {
+        ...(id ? { deviceId: { exact: id } } : {}),
+        echoCancellation: false,
+        noiseSuppression: false,
+        autoGainControl: false
+      }
+    };
+  }
+
+  recBtn.addEventListener('click', async () => {
+    if (isRecording && mediaRecorder) { mediaRecorder.stop(); return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia(audioConstraints());
+      recChunks = [];
+      mediaRecorder = new MediaRecorder(stream);
+      mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recChunks.push(e.data); };
+      mediaRecorder.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        isRecording = false;
+        recBtn.textContent = '🎙 重新录音';
+        recBtn.classList.remove('recording');
+        if (myAudioUrl) URL.revokeObjectURL(myAudioUrl);
+        myAudioUrl = URL.createObjectURL(new Blob(recChunks, { type: mediaRecorder.mimeType || 'audio/webm' }));
+        playMineBtn.disabled = false;
+        playCompareBtn.disabled = false;
+        recStatus.textContent = '吉他录音已保存！点“听我的录音”或“原曲 → 我的”对比。';
+        updateAudioButtons();
+      };
+      mediaRecorder.start();
+      isRecording = true;
+      recBtn.textContent = '⏹ 停止录音';
+      recBtn.classList.add('recording');
+      recStatus.textContent = '正在直录吉他（已关闭浏览器降噪/自动增益，保持原汁原味）...';
+    } catch {
+      recStatus.textContent = '无法打开选定的音频输入设备，请检查权限或刷新设备列表。';
+    }
+  });
+
+  playMineBtn.addEventListener('click', () => {
+    if (!myAudioUrl) return;
+    if (myAudio && !myAudio.paused) { myAudio.pause(); isComparing = false; updateAudioButtons(); return; }
+    if (myAudio && myAudio.paused && myAudio.currentTime > 0 && !myAudio.ended) { myAudio.play(); updateAudioButtons(); return; }
+    stopAllAudio();
+    myAudio = new Audio(myAudioUrl);
+    myAudio.addEventListener('ended', () => updateAudioButtons());
+    myAudio.play().then(() => updateAudioButtons());
+  });
+
+  playCompareBtn.addEventListener('click', () => {
+    if (!myAudioUrl) return;
+    if (isComparing) { stopAllAudio(); return; }
+    playOriginal(() => {
+      if (!isComparing) return;
+      myAudio = new Audio(myAudioUrl);
+      myAudio.addEventListener('ended', () => { isComparing = false; updateAudioButtons(); });
+      myAudio.play().then(() => updateAudioButtons());
+    });
+  });
+
+  stopAllBtn.addEventListener('click', stopAllAudio);
+
+  // Real-time Pitch Meter (Autocorrelation)
+  const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+  function detectPitch(buf, sr) {
+    let rms = 0;
+    for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
+    if (Math.sqrt(rms / buf.length) < 0.012) return -1;
+    let bestOffset = -1, bestCorr = 0;
+    const minOff = Math.floor(sr / 1600);
+    const maxOff = Math.floor(sr / 75);
+    for (let off = minOff; off <= maxOff; off++) {
+      let corr = 0;
+      for (let i = 0; i < buf.length - off; i++) corr += buf[i] * buf[i + off];
+      if (corr > bestCorr) { bestCorr = corr; bestOffset = off; }
+    }
+    return bestOffset > 0 ? sr / bestOffset : -1;
+  }
+
+  function stopTuner() {
+    tunerRunning = false;
+    cancelAnimationFrame(tunerRaf);
+    if (tunerStream) { tunerStream.getTracks().forEach((t) => t.stop()); tunerStream = null; }
+    tunerBtn.textContent = '🎸 开启实时音准表';
+    tunerBox.hidden = true;
+  }
+
+  tunerBtn.addEventListener('click', async () => {
+    if (tunerRunning) { stopTuner(); return; }
+    try {
+      tunerStream = await navigator.mediaDevices.getUserMedia(audioConstraints());
+      const ctx = getCtx();
+      const srcNode = ctx.createMediaStreamSource(tunerStream);
+      tunerAnalyser = ctx.createAnalyser();
+      tunerAnalyser.fftSize = 2048;
+      srcNode.connect(tunerAnalyser);
+      const buf = new Float32Array(tunerAnalyser.fftSize);
+      tunerRunning = true;
+      tunerBtn.textContent = '⏹ 关闭音准表';
+      tunerBox.hidden = false;
+      const loop = () => {
+        if (!tunerRunning) return;
+        tunerAnalyser.getFloatTimeDomainData(buf);
+        const hz = detectPitch(buf, ctx.sampleRate);
+        if (hz > 75 && hz < 1600) {
+          const midi = 69 + 12 * Math.log2(hz / 440);
+          const nearest = Math.round(midi);
+          const cents = Math.round((midi - nearest) * 100);
+          const name = NOTE_NAMES[((nearest % 12) + 12) % 12] + (Math.floor(nearest / 12) - 1);
+          tunerNote.textContent = name;
+          tunerHz.textContent = `${hz.toFixed(1)} Hz`;
+          tunerCents.textContent = `${cents >= 0 ? '+' : ''}${cents} cents`;
+          const pct = Math.max(4, Math.min(96, 50 + cents));
+          tunerNeedle.style.left = `${pct}%`;
+        }
+        tunerRaf = requestAnimationFrame(loop);
+      };
+      loop();
+    } catch {
+      recStatus.textContent = '无法启动音准表，请检查 Quad Cortex / 麦克风权限。';
+    }
+  });
+
+  // Notes & mastery
+  saveNoteBtn.addEventListener('click', () => {
+    const text = noteInput.value.trim();
+    if (!text) return;
+    const lk = LICKS[idx];
+    notesMap[idx] = { id: idx, title: lk.title, bars: lk.bars, text, savedAt: new Date().toLocaleString() };
+    localStorage.setItem('jizhou_notes', JSON.stringify(notesMap));
+    populateSelect();
+    noteSavedMsg.textContent = `✓ 已保存！（共 ${Object.keys(notesMap).length} 条练琴笔记）`;
+  });
+
+  markDoneBtn.addEventListener('click', () => {
+    if (doneSet.has(idx)) doneSet.delete(idx);
+    else doneSet.add(idx);
+    localStorage.setItem('jizhou_done', JSON.stringify([...doneSet]));
+    populateSelect();
+    markDoneBtn.textContent = doneSet.has(idx) ? '✓ 已拿下（点此取消）' : '✓ 标记本句已拿下';
+  });
+
+  notesBtn.addEventListener('click', () => {
+    const list = Object.values(notesMap).sort((a, b) => a.id - b.id);
+    notesList.innerHTML = list.length ? '' : '<p class="sub-desc">还没有保存练琴笔记。</p>';
+    list.forEach((n) => {
+      const d = document.createElement('div');
+      d.className = 'nb-item';
+      d.innerHTML = `<div class="nb-meta"><span>${n.title} (${n.bars})</span><span>${n.savedAt}</span></div><div>${n.text}</div>`;
+      notesList.appendChild(d);
+    });
+    notesModal.hidden = false;
+  });
+
+  closeNotesBtn.addEventListener('click', () => { notesModal.hidden = true; });
+  notesModal.addEventListener('click', (e) => { if (e.target === notesModal) notesModal.hidden = true; });
+
+  copyNotesBtn.addEventListener('click', async () => {
+    const list = Object.values(notesMap).sort((a, b) => a.id - b.id);
+    if (!list.length) return;
+    const md = list.map((n) => `### ${n.title} (${n.bars})\n${n.text}`).join('\n\n');
+    try { await navigator.clipboard.writeText(md); copyNotesBtn.textContent = '✓ 已复制'; setTimeout(() => { copyNotesBtn.textContent = '📋 复制全部笔记'; }, 2000); } catch {}
+  });
+
+  prevBtn.addEventListener('click', () => { if (idx > 0) { idx -= 1; render(); } });
+  nextBtn.addEventListener('click', () => { if (idx < LICKS.length - 1) { idx += 1; render(); } });
+  lickSelect.addEventListener('change', () => { idx = Number(lickSelect.value); render(); });
+
+  render();
+})();

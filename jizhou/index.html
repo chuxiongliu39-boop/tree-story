@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DNF《极昼》电吉他精练本 · 165 BPM</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <a href="../" class="btn tiny">← 英语精听本</a>
+    <h1>极昼 · 电吉他精练本</h1>
+    <span id="meta-tag" class="tag">1=C · 165 BPM</span>
+  </div>
+  <div class="nav-controls">
+    <button id="notes-btn" class="btn small primary" type="button">📖 练琴笔记 (0)</button>
+    <button id="prev-btn" class="btn small" type="button">← 上一句</button>
+    <select id="lick-select" aria-label="选择乐句"></select>
+    <button id="next-btn" class="btn small" type="button">下一句 →</button>
+  </div>
+</header>
+
+<main class="container">
+  <!-- Step 1: 盲听原曲 + 变速循环 + 联动节拍器 -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2 id="lick-title">1. 盲听乐句（先听律动与语气，再看谱）</h2>
+      <div class="speed-group">
+        <button class="btn tiny speed-btn" data-rate="0.5" type="button">0.5x</button>
+        <button class="btn tiny speed-btn" data-rate="0.75" type="button">0.75x</button>
+        <button class="btn tiny speed-btn active" data-rate="0.9" type="button">0.9x</button>
+        <button class="btn tiny speed-btn" data-rate="1" type="button">1.0x</button>
+      </div>
+    </div>
+    <div class="audio-bar">
+      <button id="play-orig-btn" class="btn primary" type="button">▶ 播放原曲乐句</button>
+      <button id="loop-btn" class="btn" type="button">🔁 单句循环：关</button>
+      <button id="metro-btn" class="btn" type="button">⏱ 联动节拍器：关 (149 BPM)</button>
+      <span id="metro-lights" class="metro-lights" aria-hidden="true">
+        <i></i><i></i><i></i><i></i>
+      </span>
+    </div>
+  </section>
+
+  <!-- Step 2: 4 维拆解（默认折叠） -->
+  <section class="panel collapsible collapsed" data-step="2">
+    <div class="panel-head toggle-head">
+      <h2>2. 乐句 4 维拆解（原谱 · 节奏网格 · 乐理指板 · 技巧）</h2>
+      <button class="btn tiny toggle-btn" type="button">展开</button>
+    </div>
+    <div class="panel-body">
+      <div class="block">
+        <h3>① 高清原视频谱面（点击放大）</h3>
+        <img id="tab-img" class="tab-img" alt="高清原谱" />
+      </div>
+
+      <div class="block">
+        <div class="panel-head" style="margin-bottom:6px;">
+          <h3>② 节奏拆解（专门练切分与反拍）</h3>
+          <button id="play-rhythm-btn" class="btn tiny primary" type="button">🥁 只听纯节奏木鱼</button>
+        </div>
+        <p id="rhythm-summary" class="sub-desc"></p>
+        <div id="rhythm-grids" class="rhythm-grids"></div>
+        <div class="legend">
+          <span class="leg down">■ 正拍重音</span>
+          <span class="leg sync">■ 反拍/切分进音</span>
+          <span class="leg tie">■ 延音保持 (Tie)</span>
+          <span class="leg rest">■ 空拍休止</span>
+        </div>
+      </div>
+
+      <div class="block">
+        <h3>③ 乐理骨架 &amp; 指板地图</h3>
+        <p id="theory-pos" class="hint-pill" style="display:inline-block;margin-bottom:6px;"></p>
+        <p id="theory-text" class="sub-desc"></p>
+        <div id="fretboard-wrap" class="fretboard-wrap"></div>
+      </div>
+
+      <div class="block">
+        <h3>④ 技巧与护弦要点</h3>
+        <ul id="tech-list" class="fb-list"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 3: 节奏打拍校准 & 脱谱还原（默认折叠） -->
+  <section class="panel collapsible collapsed" data-step="3">
+    <div class="panel-head toggle-head">
+      <h2>3. 脱谱节奏校准（先敲稳拍子，再拿琴弹）</h2>
+      <button class="btn tiny toggle-btn" type="button">展开</button>
+    </div>
+    <div class="panel-body">
+      <p class="sub-desc">先开节拍器，跟着 4 拍的脉冲按键盘 <strong>空格键</strong> 或点下面按钮打拍，实时看你每一拍是抢了（早）还是拖了（晚）。</p>
+      <div class="audio-bar">
+        <button id="tap-start-btn" class="btn primary" type="button">🥁 开始跟拍测试</button>
+        <button id="tap-hit-btn" class="btn" type="button" disabled>👇 点此打拍（或按空格）</button>
+      </div>
+      <div id="tap-feedback" class="feedback-box" hidden></div>
+    </div>
+  </section>
+
+  <!-- Step 4: Quad Cortex 直录对比 + 实时推弦音准表 + 变奏笔记（默认折叠） -->
+  <section class="panel collapsible collapsed" data-step="4">
+    <div class="panel-head toggle-head">
+      <h2>4. Quad Cortex 录音对比 &amp; 推弦音准表 &amp; 变奏笔记</h2>
+      <button class="btn tiny toggle-btn" type="button">展开</button>
+    </div>
+    <div class="panel-body">
+      <div class="device-bar">
+        <label for="input-select">🎛 音频输入设备（选你的 Quad Cortex / 声卡）：</label>
+        <select id="input-select"><option value="">默认输入设备（点右侧刷新权限）</option></select>
+        <button id="refresh-dev-btn" class="btn tiny" type="button">刷新设备列表</button>
+      </div>
+
+      <div class="speak-grid">
+        <div class="sub-box">
+          <h3>A. 吉他录音对比</h3>
+          <p class="sub-desc">录下你弹的这一句，录完可同键暂停/停止，直接和原曲对照。</p>
+          <div class="audio-bar">
+            <button id="rec-btn" class="btn primary" type="button">🎙 开始录音</button>
+            <button id="play-mine-btn" class="btn" type="button" disabled>▶ 听我的录音</button>
+            <button id="play-compare-btn" class="btn" type="button" disabled>⇄ 原曲 → 我的</button>
+            <button id="stop-all-btn" class="btn" type="button" disabled>⏹ 停止播放</button>
+          </div>
+          <p id="rec-status" class="status-line"></p>
+
+          <hr class="sep" />
+          <h3>B. 实时推弦 / 单音音准表（Pitch Meter）</h3>
+          <p id="bend-target-text" class="sub-desc"></p>
+          <div class="audio-bar">
+            <button id="tuner-btn" class="btn primary" type="button">🎸 开启实时音准表</button>
+          </div>
+          <div id="tuner-box" class="tuner-box" hidden>
+            <div class="tuner-readout">
+              <span id="tuner-note" class="tuner-note">--</span>
+              <span id="tuner-hz" class="tuner-hz">0 Hz</span>
+              <span id="tuner-cents" class="tuner-cents">0 cents</span>
+            </div>
+            <div class="tuner-meter">
+              <div class="tuner-center"></div>
+              <div id="tuner-needle" class="tuner-needle"></div>
+            </div>
+            <div class="tuner-scale"><span>-50 偏低</span><span>0 准</span><span>+50 偏高</span></div>
+          </div>
+        </div>
+
+        <div class="sub-box">
+          <h3>C. 乐句迁移变奏 &amp; 练琴笔记</h3>
+          <p id="var-prompt" class="sub-desc"></p>
+          <textarea id="note-input" rows="4" placeholder="记下你这句的卡点（例如：0.75x 已稳，19品半音推弦容易推过头...）"></textarea>
+          <div class="audio-bar" style="margin-top:8px;">
+            <button id="save-note-btn" class="btn primary" type="button">💾 保存练琴笔记</button>
+            <button id="mark-done-btn" class="btn" type="button">✓ 标记本句已拿下</button>
+          </div>
+          <p id="note-saved-msg" class="status-line"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Notes Review Modal -->
+<div id="notes-modal" class="modal-backdrop" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <div class="panel-head">
+      <h2>📖《极昼》练琴笔记回顾</h2>
+      <div class="audio-bar">
+        <button id="copy-notes-btn" class="btn small primary" type="button">📋 复制全部笔记</button>
+        <button id="close-notes-btn" class="btn small" type="button">关闭</button>
+      </div>
+    </div>
+    <div id="notes-list" class="notebook-list"></div>
+  </div>
+</div>
+
+<!-- Image Zoom Modal -->
+<div id="zoom-modal" class="modal-backdrop" hidden>
+  <img id="zoom-img" class="zoom-img" alt="放大谱面" />
+</div>
+
+<script src="data.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

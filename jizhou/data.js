@@ -1,0 +1,307 @@
+window.GUITAR_LICKS = [
+  {
+    id: 0,
+    title: 'Lick 1 · A1 主旋律引子',
+    bars: 'Bar 1–5',
+    bpm: 165,
+    position: '12–15 品高把位（C 大调 / A 小调）',
+    audio: 'audio/lick-0.mp3',
+    tabImg: 'tabs/tab-0.jpg',
+    rhythm: {
+      summary: '第 1 小节第 4 拍后半拍（4&）反拍抢进，直接延音跨过第 2 小节第 1 拍！后面连续 3 处都是“反拍抢进 + 跨小节延音”。',
+      bars: [
+        { label: 'Bar 1-2 起句切分', slots: ['rest','rest','rest','rest','rest','rest','rest','sync','tie','tie','down','sync','down','sync','down','sync'] },
+        { label: 'Bar 3-4 延音推进', slots: ['tie','tie','down','sync','down','sync','down','sync','tie','down','sync','down','rest','down','rest','down'] }
+      ],
+      tapPattern: [0, 3.5, 5, 5.5, 6, 6.5, 7, 7.5]
+    },
+    theory: '1 = C（C 大调 / A 小调）。旋律围绕 C(1) - E(3) - A(6) - B(7) - C(1) 和 F(4) - A(6) - B(7) - C(1) 展开，典型日式热血旋律线。',
+    fretboard: {
+      startFret: 10, endFret: 16,
+      notes: [
+        { s: 2, f: 13, deg: '1', root: true },
+        { s: 3, f: 14, deg: '6' },
+        { s: 2, f: 12, deg: '7' },
+        { s: 4, f: 14, deg: '3' },
+        { s: 4, f: 15, deg: '4' },
+        { s: 3, f: 12, deg: '5' },
+        { s: 4, f: 10, deg: '1', root: true },
+        { s: 4, f: 12, deg: '2' }
+      ]
+    },
+    techniques: [
+      '反拍进音（Bar 1 的 4&）：2弦13品提前半拍进来并立刻加揉弦（Vibrato），跨到第 2 小节。',
+      'Bar 5 有一个 4弦 12→14 滑音（Slide）再回 12，注意左手贴弦连贯，不要断音。',
+      '高把位多用无名指/中指揉弦，其余闲置手指轻触低音弦做好护弦消噪。'
+    ],
+    bendTarget: null,
+    variation: '脱谱挑战：只看简谱级数 1 - 3 6 7 1 / 1 - 4 6 7 1，试着把这一句移到 5–8 品中把位弹一遍。'
+  },
+  {
+    id: 1,
+    title: 'Lick 2 · A2 旋律推进 + 半音推弦',
+    bars: 'Bar 6–10',
+    bpm: 165,
+    position: '12–15 品高把位',
+    audio: 'audio/lick-1.mp3',
+    tabImg: 'tabs/tab-1.jpg',
+    rhythm: {
+      summary: '第 6 小节延续反拍跨小节切分；第 7 小节 1弦12品推半音落在第 3 拍反拍并延音到第 4 拍，紧接着第 8 小节 15-13-12 切分下行。',
+      bars: [
+        { label: 'Bar 6-7 推弦切分', slots: ['tie','tie','down','sync','down','sync','tie','tie','down','sync','sync','tie','down','tie','tie','sync'] },
+        { label: 'Bar 8-9 下行收束', slots: ['tie','down','sync','down','sync','down','sync','tie','sync','down','sync','down','sync','down','sync','down'] }
+      ],
+      tapPattern: [0, 1, 1.5, 2, 2.5, 4, 4.5, 5, 6]
+    },
+    theory: '在第 9 小节出现离调色彩音 #5（3弦13品，G#），形成 E7 → Am 的和声小调倾向，制造强烈推进感。',
+    fretboard: {
+      startFret: 11, endFret: 16,
+      notes: [
+        { s: 1, f: 12, deg: '3' },
+        { s: 1, f: 13, deg: '4' },
+        { s: 1, f: 15, deg: '5' },
+        { s: 2, f: 13, deg: '1', root: true },
+        { s: 2, f: 15, deg: '2' },
+        { s: 2, f: 12, deg: '7' },
+        { s: 3, f: 14, deg: '6' },
+        { s: 3, f: 13, deg: '#5' }
+      ]
+    },
+    techniques: [
+      '重点推弦：Bar 7 的 1弦12品 推半音（1/2 Bend，E5 → F5），幅度很小，千万别推成全音！',
+      '15-13-12 下行时保持交替拨弦（下-上-下），手腕放松不要僵硬。',
+      'Bar 9 的 3弦 14-13-14（6-#5-6）注意清晰度，这是全段最抓耳的半音色彩。'
+    ],
+    bendTarget: { label: '1弦12品 半音推弦 (E5 → F5)', note: 'F5', hz: 698.46 },
+    variation: '用第 4 步音准表专门练 Bar 7 的 1弦12品 1/2 推弦，连续 5 次推到 F5 误差在 ±10 cents 内。'
+  },
+  {
+    id: 2,
+    title: 'Lick 3 · A3 八分音符跑动收束',
+    bars: 'Bar 11–18',
+    bpm: 165,
+    position: '12–15 品高把位 → 滑出换把',
+    audio: 'audio/lick-2.mp3',
+    tabImg: 'tabs/tab-2.jpg',
+    rhythm: {
+      summary: '全段最密集的连续八分音符跑动（Bar 11–13），节奏非常规整（每拍两个音），重点在 Bar 10→11、13→14 的跨小节延音不要抢拍。',
+      bars: [
+        { label: 'Bar 11-12 连续八分', slots: ['tie','down','sync','down','sync','down','sync','tie','down','sync','down','sync','down','sync','down','sync'] },
+        { label: 'Bar 16-17 收尾滑出', slots: ['tie','down','sync','down','sync','down','sync','tie','down','tie','down','sync','down','sync','rest','rest'] }
+      ],
+      tapPattern: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5]
+    },
+    theory: '围绕高音 5-1-5-4-3-1（G-C-G-F-E-C）与 2-3-2-1-7-3-7-1 模进下行，最后在 Bar 17 落回 7（B，属和弦导音）并滑出，留白一整个第 18 小节给 B 段开放和弦。',
+    fretboard: {
+      startFret: 11, endFret: 16,
+      notes: [
+        { s: 1, f: 12, deg: '3' },
+        { s: 1, f: 13, deg: '4' },
+        { s: 1, f: 15, deg: '5' },
+        { s: 2, f: 12, deg: '7' },
+        { s: 2, f: 13, deg: '1', root: true },
+        { s: 2, f: 15, deg: '2' },
+        { s: 3, f: 12, deg: '5' },
+        { s: 3, f: 14, deg: '6' }
+      ]
+    },
+    techniques: [
+      '连续八分音符（165 BPM）建议先降到 0.75x 练右手严格交替拨弦（下上下上），再提速。',
+      'Bar 17 结尾 2弦12品下行滑出（Slide down），顺势把左手带回 1–3 品开放把位准备接 B 段。'
+    ],
+    bendTarget: null,
+    variation: '先开 0.75x 联动节拍器把 Bar 11–13 的连续八分音符弹得颗粒均匀，再提到 0.9x 和原速。'
+  },
+  {
+    id: 3,
+    title: 'Lick 4 · B1 开放和弦琶音前段',
+    bars: 'Bar 19–26',
+    bpm: 165,
+    position: '0–3 品开放把位',
+    audio: 'audio/lick-3.mp3',
+    tabImg: 'tabs/tab-3.jpg',
+    rhythm: {
+      summary: '和弦全部落在正拍或反拍后做长延音（跨 1.5 小节），中间穿插 1-0-1（2弦1品-空弦-1品）的八分音符过门衔接，千万不要把延音数短了！',
+      bars: [
+        { label: 'Bar 19-20 Am7 延音', slots: ['down','tie','tie','tie','tie','tie','tie','tie','tie','tie','down','sync','down','sync','down','sync'] },
+        { label: 'Bar 25-26 G → Em', slots: ['down','tie','tie','tie','tie','tie','tie','tie','down','tie','tie','tie','down','sync','down','tie'] }
+      ],
+      tapPattern: [0, 4, 5, 5.5, 6, 6.5, 7, 7.5]
+    },
+    theory: '经典 C 大调抒情进行：Am7 → Fmaj7 → Dm7 → G → Em7，右手用轻微琶音扫弦（带向上箭头）弹出通透感，同时用单音 1-0-1 串起顶部旋律。',
+    fretboard: {
+      startFret: 0, endFret: 4,
+      notes: [
+        { s: 1, f: 3, deg: '5' },
+        { s: 2, f: 1, deg: '1', root: true },
+        { s: 2, f: 0, deg: '7' },
+        { s: 3, f: 0, deg: '5' },
+        { s: 3, f: 2, deg: '6' },
+        { s: 4, f: 2, deg: '3' },
+        { s: 4, f: 3, deg: '4' },
+        { s: 5, f: 0, deg: '6' },
+        { s: 5, f: 3, deg: '1', root: true }
+      ]
+    },
+    techniques: [
+      '和弦琶音（Arpeggiated chord）：右手拨片顺着高音方向略微拉开速度扫过，不要一坨砸下去。',
+      '这里可以切换琴桥/琴颈拾音器或稍微关小吉他音量钮，让音色变清亮（跟视频里一样）。'
+    ],
+    bendTarget: null,
+    variation: '遮住谱子，只按 Am7 → Fmaj7 → Dm7 → G → Em 的顺序，自己加入 2弦 1-0-1 过门弹一遍。'
+  },
+  {
+    id: 4,
+    title: 'Lick 5 · B2 开放和弦推进回高潮',
+    bars: 'Bar 27–34',
+    bpm: 165,
+    position: '0–3 品开放把位 → 准备冲 13 品',
+    audio: 'audio/lick-4.mp3',
+    tabImg: 'tabs/tab-4.jpg',
+    rhythm: {
+      summary: '与 B1 对称的和弦长延音呼吸感，在第 34 小节后半拍留出休止，4& 拍直接切回 2弦13品冲进副歌！',
+      bars: [
+        { label: 'Bar 27-28 和弦呼吸', slots: ['down','tie','tie','tie','tie','tie','tie','tie','tie','tie','down','sync','down','sync','down','sync'] },
+        { label: 'Bar 33-34 切回副歌', slots: ['down','tie','tie','tie','tie','tie','tie','tie','down','tie','tie','tie','rest','rest','rest','sync'] }
+      ],
+      tapPattern: [0, 4, 6, 7.5]
+    },
+    theory: '延续 C 大调开放和弦铺垫，Bar 33–34 停在 Em/E 属准备上，积累张力后在最后一拍半直接切回高把位主音 C(1)。',
+    fretboard: {
+      startFret: 0, endFret: 4,
+      notes: [
+        { s: 1, f: 3, deg: '5' },
+        { s: 2, f: 1, deg: '1', root: true },
+        { s: 2, f: 0, deg: '7' },
+        { s: 3, f: 0, deg: '5' },
+        { s: 4, f: 2, deg: '3' },
+        { s: 5, f: 2, deg: '7' },
+        { s: 5, f: 3, deg: '1', root: true }
+      ]
+    },
+    techniques: [
+      '第 34 小节第 3 拍休止后，立刻把左手快速平滑移动到 2弦13品，眼睛提前看 12 品双点标记定位！',
+      '如果之前调小了音量/切了清音，在 Bar 34 休止拍切回主音失真通道。'
+    ],
+    bendTarget: null,
+    variation: '重点练 Bar 34 休止半拍内从 1 品空弦和弦瞬间精准落到 2弦13品（眼睛先看 12 品标记再动手）。'
+  },
+  {
+    id: 5,
+    title: 'Lick 6 · C1 副歌第一句 + 全音推弦',
+    bars: 'Bar 35–42',
+    bpm: 165,
+    position: '12–15 品 → 7–11 品',
+    audio: 'audio/lick-5.mp3',
+    tabImg: 'tabs/tab-5.jpg',
+    rhythm: {
+      summary: 'Bar 38 的 2弦15品连续两次 full 全音推弦都落在切分延音上；Bar 39–40 出现附点四分音符 + 切分（#6 - 5 5），非常容易抢拍！',
+      bars: [
+        { label: 'Bar 37-38 全音推弦', slots: ['down','tie','down','sync','down','sync','down','sync','down','tie','sync','tie','down','tie','tie','tie'] },
+        { label: 'Bar 39-40 附点切分', slots: ['down','tie','tie','sync','down','tie','tie','tie','down','sync','down','sync','down','tie','tie','tie'] }
+      ],
+      tapPattern: [0, 1.5, 2, 4, 5.5, 6, 7]
+    },
+    theory: 'Bar 39–40 出现降七级色彩音 #6 / b7（2弦11品 Bb），营造短暂转入 F/Bb 大调的史诗情绪，随后 Bar 41–42 回到 7–10 品休整。',
+    fretboard: {
+      startFret: 7, endFret: 15,
+      notes: [
+        { s: 2, f: 15, deg: '2' },
+        { s: 2, f: 13, deg: '1', root: true },
+        { s: 2, f: 12, deg: '7' },
+        { s: 2, f: 11, deg: '#6' },
+        { s: 2, f: 8, deg: '5' },
+        { s: 3, f: 10, deg: '4' },
+        { s: 1, f: 10, deg: '2' },
+        { s: 1, f: 8, deg: '1', root: true },
+        { s: 1, f: 7, deg: '7' }
+      ]
+    },
+    techniques: [
+      '核心推弦：Bar 38 的 2弦15品 连续两次 full 全音推弦（D5 → E5），三指合力推弦，第二次推完加揉弦！',
+      'Bar 36 有 2弦 13→15 滑音；Bar 42 有 1弦 7 品倚音/轻推。',
+      '从 15 品跨回 8–11 品时提前松手换把，不要拖泥带水。'
+    ],
+    bendTarget: { label: '2弦15品 全音推弦 (D5 → E5)', note: 'E5', hz: 659.25 },
+    variation: '打开第 4 步音准表，专门练 Bar 38 的 2弦15品 full 推弦：先弹 1弦12品听一下 E5 的标准音高，再推 2弦15品对齐到 E5！'
+  },
+  {
+    id: 6,
+    title: 'Lick 7 · C2 副歌高潮推弦爬升',
+    bars: 'Bar 43–50',
+    bpm: 165,
+    position: '12–22 品高把位大爬升',
+    audio: 'audio/lick-6.mp3',
+    tabImg: 'tabs/tab-6.jpg',
+    rhythm: {
+      summary: 'Bar 46 1弦19品连续两次半音推弦都在切分拍；Bar 49–50 一路八分音符爬到 22 品全音推弦，切分感极强！',
+      bars: [
+        { label: 'Bar 45-46 19品半音推', slots: ['down','sync','down','tie','down','sync','down','sync','down','tie','sync','tie','down','tie','tie','tie'] },
+        { label: 'Bar 49-50 冲22品推弦', slots: ['down','sync','down','sync','down','sync','down','sync','tie','down','down','sync','down','sync','down','sync'] }
+      ],
+      tapPattern: [0, 1.5, 2, 4, 4.5, 5, 5.5, 6, 6.5]
+    },
+    theory: '旋律从 13 品（C5）一路向上爬升整整一个八度多到 22 品推全音（E6），情绪逐级推到全曲最高点，Bar 47–48 再次呼应 #6（1弦18品 Bb）色彩。',
+    fretboard: {
+      startFret: 12, endFret: 22,
+      notes: [
+        { s: 2, f: 13, deg: '1', root: true },
+        { s: 2, f: 15, deg: '2' },
+        { s: 1, f: 12, deg: '3' },
+        { s: 1, f: 13, deg: '4' },
+        { s: 1, f: 15, deg: '5' },
+        { s: 1, f: 17, deg: '6' },
+        { s: 1, f: 18, deg: '#6' },
+        { s: 1, f: 19, deg: '7' },
+        { s: 1, f: 20, deg: '1', root: true },
+        { s: 1, f: 22, deg: '2' }
+      ]
+    },
+    techniques: [
+      '重点推弦 1：Bar 46 的 1弦19品 连续两次 1/2 半音推弦（B5 → C6），高把位弦张力大，用三指并拢稳稳推上去。',
+      '重点推弦 2：Bar 50 的 1弦22品 full 全音推弦（D6 → E6），推完立刻释放接 22-20-22。',
+      'Bar 43 的 2弦 13→15 和 Bar 45 的 1弦 12→13 滑音要干净利落。'
+    ],
+    bendTarget: { label: '1弦19品 半音推弦 (B5 → C6)', note: 'C6', hz: 1046.50 },
+    variation: '先 0.75x 练稳 Bar 46（19品 1/2 推）和 Bar 50（22品 full 推），两个推弦幅度不同（半音 vs 全音），一定用音准表校准肌肉记忆！'
+  },
+  {
+    id: 7,
+    title: 'Lick 8 · C3 超高把位尾声冲顶',
+    bars: 'Bar 51–58',
+    bpm: 165,
+    position: '17–22 品超高把位',
+    audio: 'audio/lick-7.mp3',
+    tabImg: 'tabs/tab-7.jpg',
+    rhythm: {
+      summary: 'Bar 51 先空半拍再进 17 品揉弦；Bar 53–56 连续跨小节切分延音（18-20 / 20-22），最后 Bar 57–58 在 22 品长延音后做一个全音推弦收尾。',
+      bars: [
+        { label: 'Bar 51-52 空半拍进音', slots: ['rest','sync','tie','tie','tie','down','sync','down','sync','down','tie','tie','down','sync','down','sync'] },
+        { label: 'Bar 55-58 结尾冲顶', slots: ['tie','down','sync','down','sync','down','sync','tie','down','tie','tie','tie','tie','tie','tie','down'] }
+      ],
+      tapPattern: [0.5, 2.5, 3, 4, 5.5, 6, 7]
+    },
+    theory: '全部在 17–22 品超高把位收尾（C 大调高八度音区），Bar 51–52 穿插 2弦17-19 击弦（Hammer-on），Bar 53 用 19→21 滑音接回 18-20，最后在 22 品推全音（D6→E6）辉煌结束。',
+    fretboard: {
+      startFret: 17, endFret: 22,
+      notes: [
+        { s: 1, f: 17, deg: '6' },
+        { s: 1, f: 18, deg: '#6' },
+        { s: 1, f: 20, deg: '1', root: true },
+        { s: 1, f: 22, deg: '2' },
+        { s: 2, f: 17, deg: '3' },
+        { s: 2, f: 19, deg: '#4' },
+        { s: 2, f: 20, deg: '5' },
+        { s: 3, f: 19, deg: '2' },
+        { s: 3, f: 21, deg: '3' }
+      ]
+    },
+    techniques: [
+      'Bar 51 的 1弦17品是“空半拍”后反拍进入，心里先数稳“1”再拨弦！',
+      'Bar 52 有 2弦 17-19 击弦（H），Bar 53 有 3弦 19→21 滑音（sl.）。',
+      '结尾 Bar 58 在 1弦22品 做一个干脆的 full 全音推弦（D6 → E6）后立刻切音收尾。'
+    ],
+    bendTarget: { label: '1弦22品 结尾全音推弦 (D6 → E6)', note: 'E6', hz: 1318.51 },
+    variation: '把整首 8 个乐句在 0.75x 串起来弹一遍，哪里卡壳就退回对应乐句单练节奏网格和推弦音准！'
+  }
+];
