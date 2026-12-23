@@ -59,7 +59,7 @@ window.GUITAR_LICKS = [
     audio: 'audio/lick-1.mp3',
     tabImg: 'tabs/tab-1.jpg',
     rhythm: {
-      summary: '严格区分带括号延音（不拨）与实音：Bar 5 后半只拨 3 下（6 7 1）；Bar 6–7 只拨 7 下（(13) 和推弦回落都算延音）；Bar 8–9 只拨 11 下（(13)/(15) 不拨）。',
+      summary: '严格区分带括号延音（不拨）与实音：Bar 5 后半只拨 3 下（6 7 1）；Bar 6–7 只拨 5 下（所有 (13) 和推弦回落 (12) 全部延音不拨）；Bar 8–9 只拨 11 下（(13)/(15) 不拨）。',
       bars: [
         {
           label: 'Bar 5 后半抢拍（共 3 下：6 7 1）',
@@ -67,9 +67,9 @@ window.GUITAR_LICKS = [
           notes: ['','','','','休','6','7','1']
         },
         {
-          label: 'Bar 6-7 延音与半音推弦（共 7 下）',
-          slots: ['tie','tie','tie','tie','down','sync','down','sync','tie','tie','tie','tie','down','sync','tie','sync'],
-          notes: ['(1)延','延','延','延','1','3','2','1','(1)延','延','延','延','1','3↑','延','1']
+          label: 'Bar 6-7 延音与半音推弦（共 5 下）',
+          slots: ['tie','tie','tie','tie','tie','sync','down','sync','tie','tie','tie','tie','tie','sync','tie','sync'],
+          notes: ['(1)延','延','延','延','(1)延','3','2','1','(1)延','延','延','延','(1)延','3↑','(3)延','1']
         },
         {
           label: 'Bar 8-9 切分下行（共 11 下）',
