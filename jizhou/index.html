@@ -100,18 +100,20 @@
     </div>
   </section>
 
-  <!-- Step 3: 节奏打拍校准 & 脱谱还原（默认折叠） -->
+  <!-- Step 3: 本句真实切分跟敲 -->
   <section class="panel collapsible collapsed" data-step="3">
     <div class="panel-head toggle-head">
-      <h2>3. 脱谱节奏校准（先敲稳拍子，再拿琴弹）</h2>
+      <h2>3. 本句真实节奏跟敲（专练什么时候拨弦、什么时候忍住）</h2>
       <button class="btn tiny toggle-btn" type="button">展开</button>
     </div>
     <div class="panel-body">
-      <p class="sub-desc">先开节拍器，跟着 4 拍的脉冲按键盘 <strong>空格键</strong> 或点下面按钮打拍，实时看你每一拍是抢了（早）还是拖了（晚）。</p>
-      <div class="audio-bar">
-        <button id="tap-start-btn" class="btn primary" type="button">🥁 开始跟拍测试</button>
-        <button id="tap-hit-btn" class="btn" type="button" disabled>👇 点此打拍（或按空格）</button>
+      <p class="sub-desc">先听 <strong>4 拍预备拍</strong>，游标扫过下方轨道时，<strong>只在绿/橙色（真正拨弦）的位置按空格键</strong>或点按钮，空拍与延音不要按！</p>
+      <div class="audio-bar" style="margin-bottom:8px;">
+        <div id="tap-row-tabs" class="speed-group"></div>
+        <button id="tap-start-btn" class="btn primary" type="button">🥁 4拍预备后开始跟敲</button>
+        <button id="tap-hit-btn" class="btn" type="button" disabled>👇 拨弦（空格键）</button>
       </div>
+      <div id="tap-track" class="r-cells" style="margin-bottom:8px;"></div>
       <div id="tap-feedback" class="feedback-box" hidden></div>
     </div>
   </section>

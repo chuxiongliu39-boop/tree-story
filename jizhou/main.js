@@ -21,10 +21,15 @@
   const LICK_BEAT_OFFSET = 0.141; // Measured directly on sliced lick-0/1/2.mp3 (0.139s/0.141s/0.143s) at 165.0 BPM
   let syncOffsetMs = Number(localStorage.getItem('jizhou_sync_off_ms') || '0');
 
-  // Tap test state
+  // Tap test state (lick-specific hit trainer)
   let tapRunning = false;
+  let tapRowIdx = 0;
+  let tapTimer = null;
+  let tapEndTimer = null;
   let tapStartMs = 0;
-  let tapHits = [];
+  let tapTargets = [];
+  let tapResults = [];
+  let tapExtras = 0;
 
   // Pitch detector state
   let tunerRunning = false;
@@ -58,6 +63,8 @@
   const theoryText = el('theory-text');
   const fretboardWrap = el('fretboard-wrap');
   const techList = el('tech-list');
+  const tapRowTabs = el('tap-row-tabs');
+  const tapTrack = el('tap-track');
   const tapStartBtn = el('tap-start-btn');
   const tapHitBtn = el('tap-hit-btn');
   const tapFeedback = el('tap-feedback');
@@ -292,10 +299,11 @@
 
     techList.innerHTML = lk.techniques.map((t) => `<li>${t}</li>`).join('');
 
-    // Step 3
-    tapRunning = false;
-    tapHitBtn.disabled = true;
-    tapStartBtn.textContent = '🥁 开始跟拍测试';
+    // Step 3 (lick-specific rhythm hit trainer)
+    stopTapTrainer();
+    tapRowIdx = 0;
+    renderTapRowTabs();
+    renderTapTrack();
     tapFeedback.hidden = true;
 
     // Step 4
@@ -447,37 +455,132 @@
     playRhythmRows(allIndices);
   });
 
-  // Step 3: Tap rhythm calibration
+  // Step 3: Lick-specific rhythm hit trainer
+  const SLOT_LABELS = ['1','&','2','&','3','&','4','&','1','&','2','&','3','&','4','&'];
+
+  function renderTapRowTabs() {
+    tapRowTabs.innerHTML = '';
+    const bars = LICKS[idx].rhythm.bars;
+    bars.forEach((b, ri) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `btn tiny ${ri === tapRowIdx ? 'primary' : ''}`;
+      btn.textContent = b.label.split('（')[0];
+      btn.addEventListener('click', () => {
+        stopTapTrainer();
+        tapRowIdx = ri;
+        renderTapRowTabs();
+        renderTapTrack();
+        tapFeedback.hidden = true;
+      });
+      tapRowTabs.appendChild(btn);
+    });
+  }
+
+  function renderTapTrack() {
+    const row = LICKS[idx].rhythm.bars[tapRowIdx] || LICKS[idx].rhythm.bars[0];
+    tapTrack.innerHTML = row.slots.map((cls, ci) => {
+      const sub = row.notes && row.notes[ci] ? `<br><small>${row.notes[ci]}</small>` : '';
+      return `<div class="r-cell ${cls}">${SLOT_LABELS[ci]}${sub}</div>`;
+    }).join('');
+  }
+
+  function stopTapTrainer() {
+    tapRunning = false;
+    if (tapTimer) { clearInterval(tapTimer); tapTimer = null; }
+    if (tapEndTimer) { clearTimeout(tapEndTimer); tapEndTimer = null; }
+    tapHitBtn.disabled = true;
+    tapStartBtn.textContent = '🥁 4拍预备后开始跟敲';
+    tapTrack.querySelectorAll('.r-cell').forEach((c) => c.classList.remove('active'));
+  }
+
+  function finishTapTrainer() {
+    const row = LICKS[idx].rhythm.bars[tapRowIdx];
+    stopTapTrainer();
+    const lines = tapTargets.map((t, i) => {
+      const name = `${SLOT_LABELS[t.ci]}${row.notes?.[t.ci] ? `（音 ${row.notes[t.ci]}）` : ''}`;
+      const diff = tapResults[i];
+      if (diff === null) return `<li>${name}：<strong>❌ 漏敲</strong></li>`;
+      const tag = Math.abs(diff) <= 45 ? '✅ 很稳' : (diff < 0 ? `⚡ 早了 ${Math.abs(diff)}ms` : `🐢 晚了 +${diff}ms`);
+      return `<li>${name}：<strong>${tag}</strong></li>`;
+    });
+    const extraLine = tapExtras > 0 ? `<p style="margin:6px 0 0;"><strong>提醒：</strong>在空拍/延音上多敲了 ${tapExtras} 下，记得忍住！</p>` : '';
+    const hitCount = tapResults.filter((x) => x !== null).length;
+    tapFeedback.hidden = false;
+    tapFeedback.innerHTML = `<strong>本轮命中 ${hitCount}/${tapTargets.length} 下：</strong><ul style="margin:6px 0 0;padding-left:18px;">${lines.join('')}</ul>${extraLine}`;
+  }
+
   function registerTap() {
     if (!tapRunning) return;
-    const beatMs = 60000 / effectiveBpm();
-    const elapsed = performance.now() - tapStartMs;
-    const nearest = Math.round(elapsed / beatMs) * beatMs;
-    const diff = Math.round(elapsed - nearest);
-    tapHits.push(diff);
-    woodblock(1300, 0.16, 0.04);
-    const label = Math.abs(diff) <= 30 ? '✅ 很稳' : (diff < 0 ? `⚡ 抢拍 ${Math.abs(diff)}ms` : `🐢 拖拍 +${diff}ms`);
-    const avg = Math.round(tapHits.reduce((a, b) => a + Math.abs(b), 0) / tapHits.length);
-    tapFeedback.hidden = false;
-    tapFeedback.innerHTML = `第 ${tapHits.length} 下：<strong>${label}</strong> · 平均误差：<strong>${avg} ms</strong>（≤35ms 算很稳）`;
+    const now = performance.now() - tapStartMs;
+    woodblock(1350, 0.2, 0.04);
+    let bestI = -1, bestAbs = 180;
+    tapTargets.forEach((t, i) => {
+      if (tapResults[i] !== null) return;
+      const d = Math.abs(now - t.ms);
+      if (d < bestAbs) { bestAbs = d; bestI = i; }
+    });
+    if (bestI >= 0) {
+      const diff = Math.round(now - tapTargets[bestI].ms);
+      tapResults[bestI] = diff;
+      tapFeedback.hidden = false;
+      tapFeedback.textContent = Math.abs(diff) <= 45 ? `✅ 命中！误差 ${diff >= 0 ? '+' : ''}${diff}ms` : `命中（${diff < 0 ? '早了' : '晚了'} ${Math.abs(diff)}ms）`;
+    } else {
+      tapExtras++;
+      tapFeedback.hidden = false;
+      tapFeedback.textContent = '⚠ 这里是空拍/延音，不用拨弦！';
+    }
   }
 
   tapStartBtn.addEventListener('click', () => {
-    if (tapRunning) {
-      tapRunning = false;
-      stopMetronome();
-      tapHitBtn.disabled = true;
-      tapStartBtn.textContent = '🥁 开始跟拍测试';
-      return;
-    }
-    tapHits = [];
-    tapRunning = true;
-    tapStartMs = performance.now();
-    startMetronome();
+    if (tapRunning || tapTimer) { stopTapTrainer(); return; }
+    stopAllAudio();
+    stopMetronome();
+    const row = LICKS[idx].rhythm.bars[tapRowIdx];
+    const beatMs = 60000 / effectiveBpm();
+    const stepMs = beatMs / 2;
+    const cells = [...tapTrack.querySelectorAll('.r-cell')];
+
+    tapTargets = [];
+    row.slots.forEach((kind, ci) => {
+      if (kind === 'down' || kind === 'sync') {
+        tapTargets.push({ ci, ms: ci * stepMs });
+      }
+    });
+    tapResults = tapTargets.map(() => null);
+    tapExtras = 0;
+
+    tapStartBtn.textContent = '⏹ 停止跟敲';
     tapHitBtn.disabled = false;
-    tapStartBtn.textContent = '⏹ 结束跟拍测试';
+    tapRunning = false;
     tapFeedback.hidden = false;
-    tapFeedback.textContent = '节拍器已响，跟着重拍按空格键或点“点此打拍”...';
+
+    let step = -8; // 4-beat count-in = 8 eighth-note steps
+    const run = () => {
+      if (step < 0) {
+        if (step % 2 === 0) {
+          const countNum = Math.floor((step + 8) / 2) + 1;
+          woodblock(countNum === 1 ? 1200 : 850, 0.2);
+          tapFeedback.textContent = `预备拍：${countNum} / 4（准备只在绿/橙格按空格）`;
+        }
+      } else if (step < row.slots.length) {
+        if (step === 0) {
+          tapStartMs = performance.now();
+          tapRunning = true;
+          tapFeedback.textContent = '开始！只在绿/橙格按空格键！';
+        }
+        if (step % 2 === 0) woodblock(500, 0.08);
+        cells.forEach((c, ci) => c.classList.toggle('active', ci === step));
+      } else {
+        clearInterval(tapTimer);
+        tapTimer = null;
+        tapEndTimer = setTimeout(finishTapTrainer, 220);
+        return;
+      }
+      step++;
+    };
+    run();
+    tapTimer = setInterval(run, stepMs);
   });
 
   tapHitBtn.addEventListener('click', registerTap);
