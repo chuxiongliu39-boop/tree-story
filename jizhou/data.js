@@ -59,7 +59,7 @@ window.GUITAR_LICKS = [
     audio: 'audio/lick-1.mp3',
     tabImg: 'tabs/tab-1.jpg',
     rhythm: {
-      summary: '按真实呼吸口切分：从 Bar 5 第 3 拍休止后的 6 7 1 抢拍进入，一路完整收在 Bar 9 结尾（Bar 9 和 Bar 10 之间无连音，干脆利落！）。',
+      summary: '已精准切除 Bar 5 前半的尾音：开头先空半拍（第 3 拍休止），随后干净进 3 个抢拍音（6 7 1）跨入 Bar 6，完整收在 Bar 9 结尾（无连音）。',
       bars: [
         {
           label: 'Bar 6-7 延音与半音推弦（共 7 下）',
