@@ -8,12 +8,20 @@ window.GUITAR_LICKS = [
     audio: 'audio/lick-0.mp3',
     tabImg: 'tabs/tab-0.jpg',
     rhythm: {
-      summary: '第 1 小节第 4 拍后半拍（4&）反拍抢进，直接延音跨过第 2 小节第 1 拍！后面连续 3 处都是“反拍抢进 + 跨小节延音”。',
+      summary: '对照原谱：Bar 1–2 一共只拨响 5 下（Bar 1 的 4& 拨 1，延音 2 拍半穿过 Bar 2 的 1–2 拍；然后 Bar 2 第 3、4 拍弹 3 6 7 1）。Bar 3–4 同样逻辑，一共拨响 8 下！',
       bars: [
-        { label: 'Bar 1-2 起句切分', slots: ['rest','rest','rest','rest','rest','rest','rest','sync','tie','tie','down','sync','down','sync','down','sync'] },
-        { label: 'Bar 3-4 延音推进', slots: ['tie','tie','down','sync','down','sync','down','sync','tie','down','sync','down','rest','down','rest','down'] }
+        {
+          label: 'Bar 1-2 起句切分（共 5 下）',
+          slots: ['rest','rest','rest','rest','rest','rest','rest','sync','tie','tie','tie','tie','down','sync','down','sync'],
+          notes: ['','','','','','','','1','延','延','延','延','3','6','7','1']
+        },
+        {
+          label: 'Bar 3-4 延音推进（共 8 下）',
+          slots: ['tie','tie','tie','tie','down','sync','down','sync','tie','tie','down','sync','rest','sync','rest','sync'],
+          notes: ['延','延','延','延','4','6','7','1','延','延','7','5','休','1','休','2']
+        }
       ],
-      tapPattern: [0, 3.5, 5, 5.5, 6, 6.5, 7, 7.5]
+      tapPattern: [0, 3.5, 6, 6.5, 7, 7.5]
     },
     theory: '1 = C（C 大调 / A 小调）。旋律围绕 C(1) - E(3) - A(6) - B(7) - C(1) 和 F(4) - A(6) - B(7) - C(1) 展开，典型日式热血旋律线。',
     fretboard: {

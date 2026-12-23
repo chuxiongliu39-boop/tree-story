@@ -68,7 +68,13 @@
       <div class="block">
         <div class="panel-head" style="margin-bottom:6px;">
           <h3>② 节奏拆解（专门练切分与反拍）</h3>
-          <button id="play-rhythm-btn" class="btn tiny primary" type="button">🥁 只听纯节奏木鱼</button>
+          <div class="audio-bar">
+            <label class="sync-metro-label" style="padding:3px 8px;font-size:12px;">
+              <input id="rhythm-pulse-chk" type="checkbox" />
+              <span>叠加底拍节拍器</span>
+            </label>
+            <button id="play-rhythm-btn" class="btn tiny primary" type="button">🥁 连播全部行</button>
+          </div>
         </div>
         <p id="rhythm-summary" class="sub-desc"></p>
         <div id="rhythm-grids" class="rhythm-grids"></div>

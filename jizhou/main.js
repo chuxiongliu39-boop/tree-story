@@ -53,6 +53,7 @@
   const rhythmSummary = el('rhythm-summary');
   const rhythmGrids = el('rhythm-grids');
   const playRhythmBtn = el('play-rhythm-btn');
+  const rhythmPulseChk = el('rhythm-pulse-chk');
   const theoryPos = el('theory-pos');
   const theoryText = el('theory-text');
   const fretboardWrap = el('fretboard-wrap');
@@ -189,7 +190,7 @@
     stopSyncMetro();
     if (origAudio) { origAudio.pause(); origAudio.currentTime = 0; }
     if (myAudio) { myAudio.pause(); myAudio.currentTime = 0; }
-    if (rhythmTimer) { clearInterval(rhythmTimer); rhythmTimer = null; playRhythmBtn.textContent = '🥁 只听纯节奏木鱼'; }
+    if (rhythmTimer) { clearInterval(rhythmTimer); rhythmTimer = null; playRhythmBtn.textContent = '🥁 连播全部行'; }
     updateAudioButtons();
   }
 
@@ -270,11 +271,18 @@
     rhythmSummary.textContent = lk.rhythm.summary;
     rhythmGrids.innerHTML = '';
     const labels = ['1','&','2','&','3','&','4','&','1','&','2','&','3','&','4','&'];
-    lk.rhythm.bars.forEach((row) => {
+    lk.rhythm.bars.forEach((row, rIdx) => {
       const wrap = document.createElement('div');
-      wrap.innerHTML = `<div class="r-row-label">${row.label}</div><div class="r-cells">${
-        row.slots.map((cls, ci) => `<div class="r-cell ${cls}">${labels[ci]}</div>`).join('')
-      }</div>`;
+      const headHtml = `<div class="r-row-label" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span>${row.label}</span>
+        <button class="btn tiny row-play-btn" data-row="${rIdx}" type="button">▶ 只听这行</button>
+      </div>`;
+      const cellsHtml = row.slots.map((cls, ci) => {
+        const sub = row.notes && row.notes[ci] ? `<br><small>${row.notes[ci]}</small>` : '';
+        return `<div class="r-cell ${cls}">${labels[ci]}${sub}</div>`;
+      }).join('');
+      wrap.innerHTML = `${headHtml}<div class="r-cells">${cellsHtml}</div>`;
+      wrap.querySelector('.row-play-btn').addEventListener('click', () => playRhythmRows([rIdx]));
       rhythmGrids.appendChild(wrap);
     });
 
@@ -395,31 +403,48 @@
   tabImg.addEventListener('click', () => { zoomImg.src = tabImg.src; zoomModal.hidden = false; });
   zoomModal.addEventListener('click', () => { zoomModal.hidden = true; });
 
-  // Pure rhythm woodblock playback for row 0
-  playRhythmBtn.addEventListener('click', () => {
+  // Pure rhythm woodblock playback (supports single row or all rows)
+  function stopRhythmPlay() {
     if (rhythmTimer) {
       clearInterval(rhythmTimer);
       rhythmTimer = null;
-      playRhythmBtn.textContent = '🥁 只听纯节奏木鱼';
-      rhythmGrids.querySelectorAll('.r-cell').forEach((c) => c.classList.remove('active'));
-      return;
     }
-    const slots = LICKS[idx].rhythm.bars[0].slots;
-    const cells = [...rhythmGrids.querySelectorAll('.r-cells')[0].querySelectorAll('.r-cell')];
+    playRhythmBtn.textContent = '🥁 连播全部行';
+    rhythmGrids.querySelectorAll('.r-cell').forEach((c) => c.classList.remove('active'));
+  }
+
+  function playRhythmRows(rowIndices) {
+    stopRhythmPlay();
+    const bars = LICKS[idx].rhythm.bars;
+    const allGridEls = [...rhythmGrids.querySelectorAll('.r-cells')];
+    const sequence = [];
+    rowIndices.forEach((ri) => {
+      const cells = [...allGridEls[ri].querySelectorAll('.r-cell')];
+      bars[ri].slots.forEach((kind, ci) => sequence.push({ kind, cell: cells[ci], ci }));
+    });
     const stepMs = (60000 / effectiveBpm()) / 2;
     let step = 0;
     playRhythmBtn.textContent = '⏹ 停止节奏示范';
     const run = () => {
-      const i = step % slots.length;
-      cells.forEach((c, ci) => c.classList.toggle('active', ci === i));
-      const kind = slots[i];
-      if (kind === 'down') woodblock(1100, 0.22);
-      else if (kind === 'sync') woodblock(1450, 0.22);
-      else if (i % 2 === 0) woodblock(500, 0.06);
+      const item = sequence[step % sequence.length];
+      rhythmGrids.querySelectorAll('.r-cell').forEach((c) => c.classList.remove('active'));
+      item.cell.classList.add('active');
+      if (item.kind === 'down') woodblock(1100, 0.24);
+      else if (item.kind === 'sync') woodblock(1450, 0.24);
+      else if (rhythmPulseChk.checked && item.ci % 2 === 0) woodblock(480, 0.08);
       step++;
     };
     run();
     rhythmTimer = setInterval(run, stepMs);
+  }
+
+  playRhythmBtn.addEventListener('click', () => {
+    if (rhythmTimer) {
+      stopRhythmPlay();
+      return;
+    }
+    const allIndices = LICKS[idx].rhythm.bars.map((_, i) => i);
+    playRhythmRows(allIndices);
   });
 
   // Step 3: Tap rhythm calibration
