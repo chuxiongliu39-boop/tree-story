@@ -5,6 +5,10 @@
   let looping = false;
   let origAudio = null;
   let myAudioUrl = null;
+  let myAudioBlob = null;
+  let myAudioBuffer = null;
+  let myBufSrc = null;
+  let myAudioPlaying = false;
   let myAudio = null;
   let mediaRecorder = null;
   let recChunks = [];
@@ -210,11 +214,25 @@
 
   function updateAudioButtons() {
     const origPlaying = Boolean(origAudio && !origAudio.paused);
-    const minePlaying = Boolean(myAudio && !myAudio.paused);
+    const minePlaying = Boolean(myAudioPlaying || (myAudio && !myAudio.paused));
     playOrigBtn.textContent = origPlaying ? '⏸ 暂停原曲' : '▶ 播放原曲乐句';
     playMineBtn.textContent = minePlaying ? '⏸ 暂停我的录音' : '▶ 听我的录音';
     playCompareBtn.textContent = isComparing ? '⏹ 停止对比' : '⇄ 原曲 → 我的';
     stopAllBtn.disabled = !(origPlaying || minePlaying || isComparing);
+  }
+
+  function stopMyAudio() {
+    myAudioPlaying = false;
+    if (myBufSrc) {
+      try { myBufSrc.onended = null; myBufSrc.stop(); } catch {}
+      try { myBufSrc.disconnect(); } catch {}
+      myBufSrc = null;
+    }
+    if (myGainNode) {
+      try { myGainNode.disconnect(); } catch {}
+      myGainNode = null;
+    }
+    if (myAudio) { myAudio.pause(); myAudio.currentTime = 0; }
   }
 
   function stopRecAccomp() {
@@ -247,7 +265,7 @@
     stopSyncMetro();
     stopRecAccomp();
     if (origAudio) { origAudio.pause(); origAudio.currentTime = 0; }
-    if (myAudio) { myAudio.pause(); myAudio.currentTime = 0; }
+    stopMyAudio();
     if (rhythmTimer) { clearInterval(rhythmTimer); rhythmTimer = null; playRhythmBtn.textContent = '🥁 连播全部行'; }
     updateAudioButtons();
   }
@@ -359,6 +377,8 @@
 
     // Step 4
     if (myAudioUrl) { URL.revokeObjectURL(myAudioUrl); myAudioUrl = null; }
+    myAudioBlob = null;
+    myAudioBuffer = null;
     playMineBtn.disabled = true;
     playCompareBtn.disabled = true;
     recStatus.textContent = '';
@@ -785,7 +805,13 @@
         recBtn.textContent = '🎙 重新录音';
         recBtn.classList.remove('recording');
         if (myAudioUrl) URL.revokeObjectURL(myAudioUrl);
-        myAudioUrl = URL.createObjectURL(new Blob(recChunks, { type: mediaRecorder.mimeType || 'audio/webm' }));
+        myAudioBlob = new Blob(recChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+        myAudioBuffer = null;
+        myAudioUrl = URL.createObjectURL(myAudioBlob);
+        // Pre-decode recorded blob so A/B compare plays cleanly via Web Audio without autoplay block
+        myAudioBlob.arrayBuffer().then((arr) => getCtx().decodeAudioData(arr)).then((buf) => {
+          myAudioBuffer = buf;
+        }).catch(() => {});
         playMineBtn.disabled = false;
         playCompareBtn.disabled = false;
         recStatus.textContent = '吉他录音已保存！点“听我的录音”或“原曲 → 我的”对比。';
@@ -818,20 +844,55 @@
     recCountTimer = setInterval(tickCount, beatMs);
   });
 
-  function playMineWithGain(onEnded) {
-    if (!myAudioUrl) return;
+  async function playMineWithGain(onEnded) {
+    if (!myAudioUrl && !myAudioBuffer) return;
+    stopMyAudio();
     const ctx = getCtx();
+    if (ctx.state === 'suspended') await ctx.resume();
+    try {
+      let buf = myAudioBuffer;
+      if (!buf && myAudioBlob) {
+        const arr = await myAudioBlob.arrayBuffer();
+        buf = await ctx.decodeAudioData(arr);
+        myAudioBuffer = buf;
+      }
+      if (buf) {
+        const src = ctx.createBufferSource();
+        const g = ctx.createGain();
+        src.buffer = buf;
+        g.gain.value = mineGain;
+        src.connect(g);
+        g.connect(ctx.destination);
+        myBufSrc = src;
+        myGainNode = g;
+        myAudioPlaying = true;
+        updateAudioButtons();
+        src.onended = () => {
+          if (myBufSrc === src) {
+            myBufSrc = null;
+            myAudioPlaying = false;
+            if (onEnded) onEnded();
+            updateAudioButtons();
+          }
+        };
+        src.start(0);
+        return;
+      }
+    } catch {}
+    // Fallback to HTMLAudioElement
     myAudio = new Audio(myAudioUrl);
-    myAudioSrc = ctx.createMediaElementSource(myAudio);
-    myGainNode = ctx.createGain();
-    myGainNode.gain.value = mineGain;
-    myAudioSrc.connect(myGainNode);
-    myGainNode.connect(ctx.destination);
+    myAudio.volume = Math.min(1, mineGain);
     myAudio.addEventListener('ended', () => {
+      myAudioPlaying = false;
       if (onEnded) onEnded();
       updateAudioButtons();
     });
-    myAudio.play().then(() => updateAudioButtons());
+    myAudio.play().then(() => { myAudioPlaying = true; updateAudioButtons(); }).catch((err) => {
+      myAudioPlaying = false;
+      recStatus.textContent = `⚠ 播放录音失败：${err.message || err}`;
+      if (onEnded) onEnded();
+      updateAudioButtons();
+    });
   }
 
   origVolSlider.value = String(Math.round(origVol * 100));
@@ -856,8 +917,7 @@
 
   playMineBtn.addEventListener('click', () => {
     if (!myAudioUrl) return;
-    if (myAudio && !myAudio.paused) { myAudio.pause(); isComparing = false; updateAudioButtons(); return; }
-    if (myAudio && myAudio.paused && myAudio.currentTime > 0 && !myAudio.ended) { myAudio.play(); updateAudioButtons(); return; }
+    if (myAudioPlaying) { stopMyAudio(); isComparing = false; updateAudioButtons(); return; }
     stopAllAudio();
     playMineWithGain();
   });
@@ -865,9 +925,11 @@
   playCompareBtn.addEventListener('click', () => {
     if (!myAudioUrl) return;
     if (isComparing) { stopAllAudio(); return; }
+    // Unlock AudioContext synchronously inside user gesture
+    getCtx();
     playOriginal(() => {
       if (!isComparing) return;
-      playMineWithGain(() => { isComparing = false; });
+      playMineWithGain(() => { isComparing = false; updateAudioButtons(); });
     });
   });
 
