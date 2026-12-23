@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>DNF《极昼》电吉他精练本 · 165 BPM</title>
-<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="style.css?v=2" />
 </head>
 <body>
 <header class="topbar">
@@ -12,6 +12,7 @@
     <a href="../" class="btn tiny">← 英语精听本</a>
     <h1>极昼 · 电吉他精练本</h1>
     <span id="meta-tag" class="tag">1=C · 165 BPM</span>
+    <span id="progress-tag" class="tag progress-tag">已拿下 0/8</span>
   </div>
   <div class="nav-controls">
     <button id="notes-btn" class="btn small primary" type="button">📖 练琴笔记 (0)</button>
@@ -56,6 +57,11 @@
         <span id="off-val" class="off-val">0ms</span>
         <button id="off-plus" class="btn tiny" type="button">+20ms</button>
       </span>
+    </div>
+    <div class="seek-row">
+      <input id="orig-seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="原曲播放进度" />
+      <span id="orig-time" class="seek-time">0.0s / 0.0s</span>
+      <span class="kbd-hint">快捷键：<code>P</code> 播/停 · <code>R</code> 重播 · <code>←/→</code> 换句</span>
     </div>
   </section>
 
@@ -162,7 +168,15 @@
             <label>我的录音增益（QC 干声建议 200%+）：<strong id="mine-gain-val">200%</strong>
               <input id="mine-gain-slider" type="range" min="50" max="400" value="200" />
             </label>
-            <label style="grid-column:1 / -1;">录音对齐微调（觉得自己进晚了就往左拉负数）：<strong id="mix-off-val">0ms</strong>
+            <label style="grid-column:1 / -1;">
+              <span style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span>录音对齐微调（觉得自己进晚了就往左拉负数）：<strong id="mix-off-val">0ms</strong></span>
+                <span class="offset-ctrl">
+                  <button id="mix-off-minus" class="btn tiny" type="button">-10ms</button>
+                  <button id="mix-off-reset" class="btn tiny" type="button">归零</button>
+                  <button id="mix-off-plus" class="btn tiny" type="button">+10ms</button>
+                </span>
+              </span>
               <input id="mix-off-slider" type="range" min="-300" max="300" step="10" value="0" />
             </label>
           </div>
@@ -223,6 +237,6 @@
 </div>
 
 <script src="data.js?v=7"></script>
-<script src="main.js?v=8"></script>
+<script src="main.js?v=9"></script>
 </body>
 </html>

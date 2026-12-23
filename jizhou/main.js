@@ -1,7 +1,7 @@
 (() => {
   const LICKS = window.GUITAR_LICKS || [];
   let idx = 0;
-  let rate = 0.9;
+  let rate = Number(localStorage.getItem('jizhou_rate') || '0.9');
   let looping = false;
   let origAudio = null;
   let myAudioUrl = null;
@@ -63,6 +63,9 @@
   const offMinusBtn = el('off-minus');
   const offPlusBtn = el('off-plus');
   const offVal = el('off-val');
+  const origSeek = el('orig-seek');
+  const origTime = el('orig-time');
+  const progressTag = el('progress-tag');
   const metroLights = [...el('metro-lights').querySelectorAll('i')];
   const tabImg = el('tab-img');
   const rhythmSummary = el('rhythm-summary');
@@ -98,6 +101,9 @@
   const mineGainVal = el('mine-gain-val');
   const mixOffSlider = el('mix-off-slider');
   const mixOffVal = el('mix-off-val');
+  const mixOffMinus = el('mix-off-minus');
+  const mixOffReset = el('mix-off-reset');
+  const mixOffPlus = el('mix-off-plus');
   const recStatus = el('rec-status');
   const bendTargetText = el('bend-target-text');
   const tunerBtn = el('tuner-btn');
@@ -328,6 +334,7 @@
     });
     lickSelect.value = String(idx);
     notesBtn.textContent = `📖 练琴笔记 (${Object.keys(notesMap).length})`;
+    if (progressTag) progressTag.textContent = `已拿下 ${doneSet.size}/${LICKS.length}`;
   }
 
   function render() {
@@ -364,7 +371,8 @@
         const sub = row.notes && row.notes[ci] ? `<br><small>${row.notes[ci]}</small>` : '';
         return `<div class="r-cell ${cls}">${labels[ci]}${sub}</div>`;
       }).join('');
-      wrap.innerHTML = `${headHtml}<div class="r-cells">${cellsHtml}</div>`;
+      const colCls = row.slots.length === 8 ? 'r-cells cols-8' : 'r-cells';
+      wrap.innerHTML = `${headHtml}<div class="${colCls}">${cellsHtml}</div>`;
       wrap.querySelector('.row-play-btn').addEventListener('click', () => playRhythmRows([rIdx]));
       rhythmGrids.appendChild(wrap);
     });
@@ -409,6 +417,18 @@
     origAudio.playbackRate = rate;
     origAudio.volume = origVol;
     origAudio.loop = looping && !onEnded;
+    origAudio.addEventListener('loadedmetadata', () => {
+      if (origSeek && isFinite(origAudio.duration)) {
+        origSeek.max = origAudio.duration.toFixed(2);
+        origTime.textContent = `${origAudio.currentTime.toFixed(1)}s / ${origAudio.duration.toFixed(1)}s`;
+      }
+    });
+    origAudio.addEventListener('timeupdate', () => {
+      if (origSeek && isFinite(origAudio.duration)) {
+        origSeek.value = origAudio.currentTime.toFixed(2);
+        origTime.textContent = `${origAudio.currentTime.toFixed(1)}s / ${origAudio.duration.toFixed(1)}s`;
+      }
+    });
     origAudio.addEventListener('ended', () => {
       stopSyncMetro();
       if (onEnded && isComparing) onEnded();
@@ -469,8 +489,10 @@
   offPlusBtn.addEventListener('click', () => { syncOffsetMs = Math.min(200, syncOffsetMs + 20); updateOffsetUi(); });
 
   document.querySelectorAll('.speed-btn').forEach((btn) => {
+    btn.classList.toggle('active', Math.abs(Number(btn.dataset.rate) - rate) < 0.001);
     btn.addEventListener('click', () => {
       rate = Number(btn.dataset.rate);
+      localStorage.setItem('jizhou_rate', String(rate));
       document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       if (origAudio) origAudio.playbackRate = rate;
@@ -479,6 +501,15 @@
       else updateMetroLabel();
     });
   });
+
+  if (origSeek) {
+    origSeek.addEventListener('input', () => {
+      if (origAudio && isFinite(origAudio.duration)) {
+        origAudio.currentTime = Number(origSeek.value);
+        origTime.textContent = `${origAudio.currentTime.toFixed(1)}s / ${origAudio.duration.toFixed(1)}s`;
+      }
+    });
+  }
 
   document.querySelectorAll('.panel.collapsible .toggle-head').forEach((head) => {
     head.addEventListener('click', () => {
@@ -589,7 +620,8 @@
         return `<div class="r-cell ${cls}">${SLOT_LABELS[ci]}${sub}</div>`;
       }).join('');
       const head = rows.length > 1 ? `<div class="r-row-label" style="margin-bottom:2px;">${row.label.split('（')[0]}</div>` : '';
-      return `<div>${head}<div class="r-cells">${cells}</div></div>`;
+      const colCls = row.slots.length === 8 ? 'r-cells cols-8' : 'r-cells';
+      return `<div>${head}<div class="${colCls}">${cells}</div></div>`;
     }).join('');
   }
 
@@ -705,14 +737,18 @@
     }
   });
 
-  // Step 4: Audio device selector (for Quad Cortex USB)
-  async function refreshDevices() {
+  // Step 4: Audio device selector (for Quad Cortex USB) with localStorage persistence
+  async function refreshDevices(requestPerm = true) {
     if (!navigator.mediaDevices?.enumerateDevices) return;
     try {
-      const s = await navigator.mediaDevices.getUserMedia({ audio: true });
-      s.getTracks().forEach((t) => t.stop());
+      if (requestPerm) {
+        const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+        s.getTracks().forEach((t) => t.stop());
+      }
       const devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput');
-      const prev = inputSelect.value;
+      if (!devs.length) return;
+      const savedId = localStorage.getItem('jizhou_input_dev') || '';
+      const prev = inputSelect.value || savedId;
       inputSelect.innerHTML = '<option value="">系统默认输入设备</option>';
       devs.forEach((d) => {
         const o = document.createElement('option');
@@ -720,12 +756,16 @@
         o.textContent = d.label || `音频输入 ${d.deviceId.slice(0, 6)}`;
         inputSelect.appendChild(o);
       });
-      if (prev) inputSelect.value = prev;
+      if (prev && devs.some((d) => d.deviceId === prev)) inputSelect.value = prev;
     } catch {
-      recStatus.textContent = '请先允许浏览器访问麦克风/声卡权限以列出 Quad Cortex。';
+      if (requestPerm) recStatus.textContent = '请先允许浏览器访问麦克风/声卡权限以列出 Quad Cortex。';
     }
   }
-  refreshDevBtn.addEventListener('click', refreshDevices);
+  inputSelect.addEventListener('change', () => {
+    localStorage.setItem('jizhou_input_dev', inputSelect.value);
+  });
+  refreshDevBtn.addEventListener('click', () => refreshDevices(true));
+  refreshDevices(false);
 
   function audioConstraints() {
     const id = inputSelect.value;
@@ -926,11 +966,16 @@
     if (myGainNode) myGainNode.gain.value = mineGain;
   });
 
-  mixOffSlider.addEventListener('input', () => {
-    mixOffsetMs = Number(mixOffSlider.value);
+  function setMixOffset(val) {
+    mixOffsetMs = Math.max(-300, Math.min(300, val));
+    mixOffSlider.value = String(mixOffsetMs);
     mixOffVal.textContent = `${mixOffsetMs > 0 ? '+' : ''}${mixOffsetMs}ms`;
     localStorage.setItem('jizhou_mix_off_ms', String(mixOffsetMs));
-  });
+  }
+  mixOffSlider.addEventListener('input', () => setMixOffset(Number(mixOffSlider.value)));
+  if (mixOffMinus) mixOffMinus.addEventListener('click', () => setMixOffset(mixOffsetMs - 10));
+  if (mixOffPlus) mixOffPlus.addEventListener('click', () => setMixOffset(mixOffsetMs + 10));
+  if (mixOffReset) mixOffReset.addEventListener('click', () => setMixOffset(0));
 
   playMineBtn.addEventListener('click', () => {
     if (!myAudioUrl) return;
@@ -1121,6 +1166,18 @@
   prevBtn.addEventListener('click', () => { if (idx > 0) { idx -= 1; render(); } });
   nextBtn.addEventListener('click', () => { if (idx < LICKS.length - 1) { idx += 1; render(); } });
   lickSelect.addEventListener('change', () => { idx = Number(lickSelect.value); render(); });
+
+  // Keyboard shortcuts for hands-on-guitar practice
+  addEventListener('keydown', (e) => {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT') return;
+    if (tapRunning && e.code === 'Space') return;
+    const k = e.key.toLowerCase();
+    if (k === 'p') { e.preventDefault(); playOrigBtn.click(); }
+    else if (k === 'r') { e.preventDefault(); restartOrigBtn.click(); }
+    else if (e.key === 'ArrowLeft' && idx > 0) { idx -= 1; render(); }
+    else if (e.key === 'ArrowRight' && idx < LICKS.length - 1) { idx += 1; render(); }
+  });
 
   render();
 })();

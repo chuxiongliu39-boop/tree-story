@@ -50,6 +50,26 @@ html, body {
   background: rgba(196, 181, 253, 0.4);
   border: 1.5px solid var(--ink);
 }
+.progress-tag { background: rgba(134, 239, 172, 0.42); }
+.seek-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+.seek-row input[type="range"] { flex: 1 1 200px; cursor: pointer; }
+.seek-time { font-size: 12px; font-weight: 700; color: var(--muted); min-width: 82px; text-align: right; }
+.kbd-hint { font-size: 11.5px; color: var(--muted); }
+.kbd-hint code {
+  background: rgba(47, 42, 62, 0.08);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-weight: 700;
+  color: var(--ink);
+}
 
 .nav-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
@@ -162,6 +182,9 @@ select {
   display: grid;
   grid-template-columns: repeat(16, 1fr);
   gap: 3px;
+}
+.r-cells.cols-8 {
+  grid-template-columns: repeat(8, 1fr);
 }
 .r-cell {
   text-align: center;
