@@ -18,7 +18,7 @@
   let syncMetroRaf = 0;
   let lastSyncBeat = -1;
   let rhythmTimer = null;
-  const LICK_BEAT_OFFSET = 0.166; // Measured via librosa: t0=0.463s (165.0 BPM, 8ms std) - 0.44 + 0.12 + 0.023 MP3 delay
+  const LICK_BEAT_OFFSET = 0.141; // Measured directly on sliced lick-0/1/2.mp3 (0.139s/0.141s/0.143s) at 165.0 BPM
   let syncOffsetMs = Number(localStorage.getItem('jizhou_sync_off_ms') || '0');
 
   // Tap test state
@@ -126,7 +126,7 @@
   }
 
   function stopSyncMetro() {
-    if (syncMetroRaf) { cancelAnimationFrame(syncMetroRaf); syncMetroRaf = 0; }
+    if (syncMetroRaf) { clearInterval(syncMetroRaf); syncMetroRaf = 0; }
     lastSyncBeat = -1;
     if (!metroTimer) metroLights.forEach((d) => d.classList.remove('on', 'beat1'));
   }
@@ -151,9 +151,9 @@
       } else if (lastSyncBeat !== -1) {
         lastSyncBeat = -1;
       }
-      syncMetroRaf = requestAnimationFrame(tick);
     };
-    syncMetroRaf = requestAnimationFrame(tick);
+    tick();
+    syncMetroRaf = setInterval(tick, 10);
   }
 
   function stopMetronome() {
