@@ -464,8 +464,14 @@
     playRhythmRows(allIndices);
   });
 
-  // Step 3: Lick-specific rhythm hit trainer
+  // Step 3: Lick-specific rhythm hit trainer (supports single row or all rows combined: tapRowIdx === -1)
   const SLOT_LABELS = ['1','&','2','&','3','&','4','&','1','&','2','&','3','&','4','&'];
+
+  function getTapRows() {
+    const bars = LICKS[idx].rhythm.bars;
+    if (tapRowIdx === -1) return bars;
+    return [bars[tapRowIdx] || bars[0]];
+  }
 
   function renderTapRowTabs() {
     tapRowTabs.innerHTML = '';
@@ -484,13 +490,34 @@
       });
       tapRowTabs.appendChild(btn);
     });
+    if (bars.length > 1) {
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = `btn tiny ${tapRowIdx === -1 ? 'primary' : ''}`;
+      allBtn.textContent = '全部连敲';
+      allBtn.addEventListener('click', () => {
+        stopTapTrainer();
+        tapRowIdx = -1;
+        renderTapRowTabs();
+        renderTapTrack();
+        tapFeedback.hidden = true;
+      });
+      tapRowTabs.appendChild(allBtn);
+    }
   }
 
   function renderTapTrack() {
-    const row = LICKS[idx].rhythm.bars[tapRowIdx] || LICKS[idx].rhythm.bars[0];
-    tapTrack.innerHTML = row.slots.map((cls, ci) => {
-      const sub = row.notes && row.notes[ci] ? `<br><small>${row.notes[ci]}</small>` : '';
-      return `<div class="r-cell ${cls}">${SLOT_LABELS[ci]}${sub}</div>`;
+    const rows = getTapRows();
+    tapTrack.style.display = 'flex';
+    tapTrack.style.flexDirection = 'column';
+    tapTrack.style.gap = '6px';
+    tapTrack.innerHTML = rows.map((row) => {
+      const cells = row.slots.map((cls, ci) => {
+        const sub = row.notes && row.notes[ci] ? `<br><small>${row.notes[ci]}</small>` : '';
+        return `<div class="r-cell ${cls}">${SLOT_LABELS[ci]}${sub}</div>`;
+      }).join('');
+      const head = rows.length > 1 ? `<div class="r-row-label" style="margin-bottom:2px;">${row.label.split('（')[0]}</div>` : '';
+      return `<div>${head}<div class="r-cells">${cells}</div></div>`;
     }).join('');
   }
 
@@ -504,10 +531,10 @@
   }
 
   function finishTapTrainer() {
-    const row = LICKS[idx].rhythm.bars[tapRowIdx];
     stopTapTrainer();
     const lines = tapTargets.map((t, i) => {
-      const name = `${SLOT_LABELS[t.ci]}${row.notes?.[t.ci] ? `（音 ${row.notes[t.ci]}）` : ''}`;
+      const prefix = t.rowLabel ? `${t.rowLabel} · ` : '';
+      const name = `${prefix}${SLOT_LABELS[t.ci]}${t.note ? `（音 ${t.note}）` : ''}`;
       const diff = tapResults[i];
       if (diff === null) return `<li>${name}：<strong>❌ 漏敲</strong></li>`;
       const tag = Math.abs(diff) <= 45 ? '✅ 很稳' : (diff < 0 ? `⚡ 早了 ${Math.abs(diff)}ms` : `🐢 晚了 +${diff}ms`);
@@ -545,17 +572,23 @@
     if (tapRunning || tapTimer) { stopTapTrainer(); return; }
     stopAllAudio();
     stopMetronome();
-    const row = LICKS[idx].rhythm.bars[tapRowIdx];
+    const rows = getTapRows();
     const beatMs = 60000 / effectiveBpm();
     const stepMs = beatMs / 2;
     const cells = [...tapTrack.querySelectorAll('.r-cell')];
 
     tapTargets = [];
-    row.slots.forEach((kind, ci) => {
-      if (kind === 'down' || kind === 'sync') {
-        tapTargets.push({ ci, ms: ci * stepMs });
-      }
+    let globalStep = 0;
+    rows.forEach((row) => {
+      const shortLabel = rows.length > 1 ? row.label.split('（')[0].trim() : '';
+      row.slots.forEach((kind, ci) => {
+        if (kind === 'down' || kind === 'sync') {
+          tapTargets.push({ ci, ms: globalStep * stepMs, note: row.notes?.[ci] || '', rowLabel: shortLabel });
+        }
+        globalStep++;
+      });
     });
+    const totalSteps = globalStep;
     tapResults = tapTargets.map(() => null);
     tapExtras = 0;
 
@@ -572,11 +605,11 @@
           woodblock(countNum === 1 ? 1200 : 850, 0.2);
           tapFeedback.textContent = `预备拍：${countNum} / 4（准备只在绿/橙格按空格）`;
         }
-      } else if (step < row.slots.length) {
+      } else if (step < totalSteps) {
         if (step === 0) {
           tapStartMs = performance.now();
           tapRunning = true;
-          tapFeedback.textContent = '开始！只在绿/橙格按空格键！';
+          tapFeedback.textContent = rows.length > 1 ? '开始连敲！跨行无缝衔接，只在绿/橙格按空格！' : '开始！只在绿/橙格按空格键！';
         }
         if (step % 2 === 0) woodblock(500, 0.08);
         cells.forEach((c, ci) => c.classList.toggle('active', ci === step));
