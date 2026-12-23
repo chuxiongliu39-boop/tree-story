@@ -2,9 +2,9 @@
   "slug": "crackglow",
   "title": "keeno - crack / glow (Solo)",
   "key": "1=B",
-  "bpm": 92.3,
+  "bpm": 93,
   "beatOffsetSec": 0.141,
-  "sourceType": "audio-only",
+  "sourceType": "video-tab",
   "licks": [
     {
       "id": 0,
@@ -14,8 +14,8 @@
       "position": "0–13 品（自动推断）",
       "audio": "audio/lick-0.mp3",
       "backingAudio": "audio/backing-0.mp3",
-      "sourceType": "audio-only",
-      "tabMode": "auto-svg",
+      "sourceType": "video-tab",
+      "tabMode": "image",
       "tabData": {
         "confidence": 0.604,
         "columns": [
@@ -974,7 +974,8 @@
         "无原谱自动扒谱：建议先 0.75x 盲听确认推弦/滑音/揉弦细节。"
       ],
       "bendTarget": null,
-      "variation": "对比原曲听感，核对黄色/红色低置信度音位是否与你的耳扒一致。"
+      "variation": "对比原曲听感，核对黄色/红色低置信度音位是否与你的耳扒一致。",
+      "tabImg": "tabs/tab-0.jpg"
     },
     {
       "id": 1,
@@ -984,8 +985,8 @@
       "position": "0–20 品（自动推断）",
       "audio": "audio/lick-1.mp3",
       "backingAudio": "audio/backing-1.mp3",
-      "sourceType": "audio-only",
-      "tabMode": "auto-svg",
+      "sourceType": "video-tab",
+      "tabMode": "image",
       "tabData": {
         "confidence": 0.63,
         "columns": [
@@ -1960,7 +1961,8 @@
         "无原谱自动扒谱：建议先 0.75x 盲听确认推弦/滑音/揉弦细节。"
       ],
       "bendTarget": null,
-      "variation": "对比原曲听感，核对黄色/红色低置信度音位是否与你的耳扒一致。"
+      "variation": "对比原曲听感，核对黄色/红色低置信度音位是否与你的耳扒一致。",
+      "tabImg": "tabs/tab-1.jpg"
     },
     {
       "id": 2,
@@ -1970,8 +1972,8 @@
       "position": "0–14 品（自动推断）",
       "audio": "audio/lick-2.mp3",
       "backingAudio": "audio/backing-2.mp3",
-      "sourceType": "audio-only",
-      "tabMode": "auto-svg",
+      "sourceType": "video-tab",
+      "tabMode": "image",
       "tabData": {
         "confidence": 0.601,
         "columns": [
@@ -3093,7 +3095,8 @@
         "无原谱自动扒谱：建议先 0.75x 盲听确认推弦/滑音/揉弦细节。"
       ],
       "bendTarget": null,
-      "variation": "对比原曲听感，核对黄色/红色低置信度音位是否与你的耳扒一致。"
+      "variation": "对比原曲听感，核对黄色/红色低置信度音位是否与你的耳扒一致。",
+      "tabImg": "tabs/tab-2.jpg"
     },
     {
       "id": 3,
@@ -3103,8 +3106,8 @@
       "position": "3–14 品（自动推断）",
       "audio": "audio/lick-3.mp3",
       "backingAudio": "audio/backing-3.mp3",
-      "sourceType": "audio-only",
-      "tabMode": "auto-svg",
+      "sourceType": "video-tab",
+      "tabMode": "image",
       "tabData": {
         "confidence": 0.617,
         "columns": [
@@ -4808,7 +4811,8 @@
         "无原谱自动扒谱：建议先 0.75x 盲听确认推弦/滑音/揉弦细节。"
       ],
       "bendTarget": null,
-      "variation": "对比原曲听感，核对黄色/红色低置信度音位是否与你的耳扒一致。"
+      "variation": "对比原曲听感，核对黄色/红色低置信度音位是否与你的耳扒一致。",
+      "tabImg": "tabs/tab-3.jpg"
     },
     {
       "id": 4,
@@ -4818,8 +4822,8 @@
       "position": "0–19 品（自动推断）",
       "audio": "audio/lick-4.mp3",
       "backingAudio": "audio/backing-4.mp3",
-      "sourceType": "audio-only",
-      "tabMode": "auto-svg",
+      "sourceType": "video-tab",
+      "tabMode": "image",
       "tabData": {
         "confidence": 0.633,
         "columns": [
@@ -6191,7 +6195,8 @@
         "无原谱自动扒谱：建议先 0.75x 盲听确认推弦/滑音/揉弦细节。"
       ],
       "bendTarget": null,
-      "variation": "对比原曲听感，核对黄色/红色低置信度音位是否与你的耳扒一致。"
+      "variation": "对比原曲听感，核对黄色/红色低置信度音位是否与你的耳扒一致。",
+      "tabImg": "tabs/tab-4.jpg"
     },
     {
       "id": 5,
@@ -6201,8 +6206,8 @@
       "position": "7–16 品（自动推断）",
       "audio": "audio/lick-5.mp3",
       "backingAudio": "audio/backing-5.mp3",
-      "sourceType": "audio-only",
-      "tabMode": "auto-svg",
+      "sourceType": "video-tab",
+      "tabMode": "image",
       "tabData": {
         "confidence": 0.634,
         "columns": [
@@ -7175,7 +7180,8 @@
         "无原谱自动扒谱：建议先 0.75x 盲听确认推弦/滑音/揉弦细节。"
       ],
       "bendTarget": null,
-      "variation": "对比原曲听感，核对黄色/红色低置信度音位是否与你的耳扒一致。"
+      "variation": "对比原曲听感，核对黄色/红色低置信度音位是否与你的耳扒一致。",
+      "tabImg": "tabs/tab-5.jpg"
     }
   ]
 }
