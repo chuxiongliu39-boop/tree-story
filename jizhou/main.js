@@ -72,6 +72,8 @@
   const speedDockBpm = el('speed-dock-bpm');
   const metroLights = [...el('metro-lights').querySelectorAll('i')];
   const tabImg = el('tab-img');
+  const tabHeading = el('tab-heading');
+  const tabSvgWrap = el('tab-svg-wrap');
   const rhythmSummary = el('rhythm-summary');
   const rhythmGrids = el('rhythm-grids');
   const playRhythmBtn = el('play-rhythm-btn');
@@ -342,6 +344,37 @@
     if (progressTag) progressTag.textContent = `已拿下 ${doneSet.size}/${LICKS.length}`;
   }
 
+  function renderAutoTabSvg(tabData) {
+    const cols = tabData?.columns || [];
+    const colW = 42;
+    const padL = 32;
+    const padT = 22;
+    const strGap = 20;
+    const W = Math.max(560, padL + cols.length * colW + 24);
+    const H = padT + 5 * strGap + 24;
+    const names = ['e', 'B', 'G', 'D', 'A', 'E'];
+    const parts = [`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`];
+    for (let s = 1; s <= 6; s++) {
+      const y = padT + (s - 1) * strGap;
+      parts.push(`<text x="12" y="${y + 4}" font-size="11" font-weight="700" fill="#2f2a3e">${names[s - 1]}</text>`);
+      parts.push(`<line x1="${padL}" y1="${y}" x2="${W - 10}" y2="${y}" stroke="#64748b" stroke-width="${0.9 + s * 0.15}"/>`);
+    }
+    cols.forEach((c, ci) => {
+      const x = padL + ci * colW + colW / 2;
+      const y = padT + (c.string - 1) * strGap;
+      const conf = Number(c.confidence ?? 0.8);
+      const fill = c.verified ? '#86efac' : (conf >= 0.8 ? '#fff' : (conf >= 0.55 ? '#fef08a' : '#fecaca'));
+      const dash = (!c.verified && conf < 0.55) ? 'stroke-dasharray="3 2"' : '';
+      parts.push(`<rect x="${x - 11}" y="${y - 9}" width="22" height="18" rx="4" fill="${fill}" stroke="#2f2a3e" stroke-width="1.3" ${dash}/>`);
+      parts.push(`<text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#181326">${c.fret}</text>`);
+      if (ci % 4 === 0) {
+        parts.push(`<text x="${x}" y="${H - 6}" text-anchor="middle" font-size="9.5" fill="#64748b">${c.beat.toFixed(1)}</text>`);
+      }
+    });
+    parts.push('</svg>');
+    tabSvgWrap.innerHTML = parts.join('');
+  }
+
   function render() {
     const lk = LICKS[idx];
     if (!lk) return;
@@ -361,8 +394,20 @@
       if (b) b.textContent = '展开';
     });
 
-    // Step 2
-    tabImg.src = lk.tabImg;
+    // Step 2 (supports both video TAB image and AI-transcribed auto-svg)
+    const mode = lk.tabMode || (lk.tabImg ? 'image' : 'auto-svg');
+    if (mode === 'auto-svg' && lk.tabData) {
+      const pct = Math.round((lk.tabData.confidence || 0) * 100);
+      if (tabHeading) tabHeading.innerHTML = `① AI 自动扒谱 TAB（无原谱模式）<span class="tab-source-badge">置信度 ${pct}% · 绿=已核对 / 黄=待确认 / 红虚线=低置信</span>`;
+      tabImg.hidden = true;
+      tabSvgWrap.hidden = false;
+      renderAutoTabSvg(lk.tabData);
+    } else {
+      if (tabHeading) tabHeading.innerHTML = '① 高清原视频谱面（点击放大）<span class="tab-source-badge verified">原视频谱面</span>';
+      tabImg.hidden = false;
+      tabSvgWrap.hidden = true;
+      tabImg.src = lk.tabImg;
+    }
     rhythmSummary.textContent = lk.rhythm.summary;
     rhythmGrids.innerHTML = '';
     const labels = ['1','&','2','&','3','&','4','&','1','&','2','&','3','&','4','&'];
