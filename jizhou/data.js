@@ -54,12 +54,20 @@ window.GUITAR_LICKS = [
     audio: 'audio/lick-1.mp3',
     tabImg: 'tabs/tab-1.jpg',
     rhythm: {
-      summary: '第 6 小节延续反拍跨小节切分；第 7 小节 1弦12品推半音落在第 3 拍反拍并延音到第 4 拍，紧接着第 8 小节 15-13-12 切分下行。',
+      summary: '对照原谱 Bar 6–9：Bar 6–7 前两拍都是跨小节延音（共 7 下，Bar 7 的 3 推半音延音 1 拍）；Bar 8–9 都有“八分 + 四分 + 八分”的切分推进（共 11 下，第 8 小节 4 和第 9 小节 #5 都是切分四分音符）。',
       bars: [
-        { label: 'Bar 6-7 推弦切分', slots: ['tie','tie','down','sync','down','sync','tie','tie','down','sync','sync','tie','down','tie','tie','sync'] },
-        { label: 'Bar 8-9 下行收束', slots: ['tie','down','sync','down','sync','down','sync','tie','sync','down','sync','down','sync','down','sync','down'] }
+        {
+          label: 'Bar 6-7 延音与半音推弦（共 7 下）',
+          slots: ['tie','tie','tie','tie','down','sync','down','sync','tie','tie','tie','tie','down','sync','tie','sync'],
+          notes: ['延','延','延','延','1','3','2','1','延','延','延','延','1','3↑','延','1']
+        },
+        {
+          label: 'Bar 8-9 切分下行（共 11 下）',
+          slots: ['tie','tie','down','sync','tie','sync','down','sync','tie','sync','down','sync','tie','sync','down','sync'],
+          notes: ['延','延','5','4','延','3','1','2','延','7','6','#5','延','6','7','3']
+        }
       ],
-      tapPattern: [0, 1, 1.5, 2, 2.5, 4, 4.5, 5, 6]
+      tapPattern: [0, 2, 2.5, 3, 3.5, 6, 6.5, 7.5]
     },
     theory: '在第 9 小节出现离调色彩音 #5（3弦13品，G#），形成 E7 → Am 的和声小调倾向，制造强烈推进感。',
     fretboard: {
