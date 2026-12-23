@@ -10,7 +10,10 @@
   let recChunks = [];
   let isRecording = false;
   let recCountTimer = null;
-  let recBackingAudio = null;
+  let recBackingSrc = null;
+  let recBackingGainNode = null;
+  let recSessionId = 0;
+  const backingBufferCache = new Map();
   let isComparing = false;
 
   // Metronome & Rhythm synth
@@ -215,8 +218,28 @@
   }
 
   function stopRecAccomp() {
+    recSessionId++;
     if (recCountTimer) { clearInterval(recCountTimer); recCountTimer = null; }
-    if (recBackingAudio) { recBackingAudio.pause(); recBackingAudio.currentTime = 0; recBackingAudio = null; }
+    if (recBackingSrc) {
+      try { recBackingSrc.stop(); } catch {}
+      try { recBackingSrc.disconnect(); } catch {}
+      recBackingSrc = null;
+    }
+    if (recBackingGainNode) {
+      try { recBackingGainNode.disconnect(); } catch {}
+      recBackingGainNode = null;
+    }
+  }
+
+  async function loadBackingBuffer(lickIdx) {
+    if (backingBufferCache.has(lickIdx)) return backingBufferCache.get(lickIdx);
+    const ctx = getCtx();
+    const res = await fetch(`audio/backing-${lickIdx}.mp3?v=2`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const arr = await res.arrayBuffer();
+    const buf = await ctx.decodeAudioData(arr);
+    backingBufferCache.set(lickIdx, buf);
+    return buf;
   }
 
   function stopAllAudio() {
@@ -423,6 +446,7 @@
       document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       if (origAudio) origAudio.playbackRate = rate;
+      if (recBackingSrc) recBackingSrc.playbackRate.value = rate;
       if (metroTimer) startMetronome();
       else updateMetroLabel();
     });
@@ -703,6 +727,13 @@
     }
     stopAllAudio();
     stopMetronome();
+    // Unlock AudioContext immediately inside user gesture
+    const ctx = getCtx();
+    const mode = recBackingSelect.value;
+    const sessionId = ++recSessionId;
+    const lickIdx = idx;
+    const backingPromise = mode === 'backing' ? loadBackingBuffer(lickIdx).catch((err) => ({ error: err })) : null;
+
     let stream;
     try {
       stream = await navigator.mediaDevices.getUserMedia(audioConstraints());
@@ -710,12 +741,37 @@
       recStatus.textContent = '无法打开选定的音频输入设备，请检查权限或刷新设备列表。';
       return;
     }
+    if (sessionId !== recSessionId) {
+      stream.getTracks().forEach((t) => t.stop());
+      return;
+    }
 
-    const mode = recBackingSelect.value;
     const beatMs = 60000 / effectiveBpm();
     let count = 0;
     recBtn.textContent = '⏹ 取消倒计时';
     recBtn.classList.add('recording');
+
+    const startBackingPlayback = async () => {
+      if (!backingPromise) return;
+      const result = await backingPromise;
+      if (sessionId !== recSessionId) return;
+      if (result && result.error) {
+        recStatus.textContent = `⚠ 去吉他伴奏加载失败：${result.error.message || result.error}`;
+        return;
+      }
+      if (ctx.state === 'suspended') await ctx.resume();
+      const src = ctx.createBufferSource();
+      const g = ctx.createGain();
+      src.buffer = result;
+      src.loop = looping;
+      src.playbackRate.value = rate;
+      g.gain.value = origVol;
+      src.connect(g);
+      g.connect(ctx.destination);
+      recBackingSrc = src;
+      recBackingGainNode = g;
+      src.start(0);
+    };
 
     const beginRecording = () => {
       recChunks = [];
@@ -738,16 +794,12 @@
       if (mode === 'metro') {
         startMetronome();
       } else if (mode === 'backing') {
-        recBackingAudio = new Audio(`audio/backing-${idx}.mp3?v=1`);
-        recBackingAudio.playbackRate = rate;
-        recBackingAudio.volume = origVol;
-        recBackingAudio.loop = looping;
-        recBackingAudio.play().catch(() => {});
+        startBackingPlayback();
       }
       mediaRecorder.start();
       isRecording = true;
       recBtn.textContent = '⏹ 停止录音';
-      const label = mode === 'backing' ? '原声去吉他伴奏' : mode === 'metro' ? `纯节拍器 ${effectiveBpm()} BPM` : '无伴奏';
+      const label = mode === 'backing' ? `原声去吉他伴奏 ${Math.round(origVol * 100)}%` : mode === 'metro' ? `纯节拍器 ${effectiveBpm()} BPM` : '无伴奏';
       recStatus.textContent = `● 正在直录（${label}，已关闭降噪/自动增益）...`;
     };
 
@@ -792,7 +844,7 @@
     origVolVal.textContent = `${origVolSlider.value}%`;
     localStorage.setItem('jizhou_orig_vol', origVolSlider.value);
     if (origAudio) origAudio.volume = origVol;
-    if (recBackingAudio) recBackingAudio.volume = origVol;
+    if (recBackingGainNode) recBackingGainNode.gain.value = origVol;
   });
 
   mineGainSlider.addEventListener('input', () => {
