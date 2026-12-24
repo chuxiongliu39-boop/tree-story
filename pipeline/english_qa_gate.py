@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""
+Automated English Audio-vs-Transcript QA Supervisor ('监督者') for tree-story.
+Transcribes every audio/beat-N.mp3 via faster-whisper (base.en) and compares
+word-by-word against window.SENTENCE_DATA[N].sentence in data.js.
+
+Metrics per clip:
+  - HEAD_MATCH       : first 1-2 words match expected start (catches head cut / prev-sentence spill)
+  - TAIL_MATCH       : last 1-2 words match expected end   (catches tail cut / next-sentence spill)
+  - SIMILARITY       : SequenceMatcher ratio >= 0.85
+  - RMS              : mean_rms > 0.03
+"""
+
+import difflib
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import imageio_ffmpeg
+import numpy as np
+import soundfile as sf
+
+
+def norm_words(text: str) -> list[str]:
+    text = text.lower().replace("’", "'").replace("—", " ").replace("-", " ")
+    text = re.sub(r"[^a-z0-9'\s]", " ", text)
+    return [w for w in text.split() if w]
+
+
+def load_sentences(data_js: Path) -> list[dict]:
+    out = subprocess.check_output(
+        [
+            'node', '-e',
+            f'const w={{}}; new Function("window", require("fs").readFileSync({json.dumps(str(data_js))},"utf8"))(w); console.log(JSON.stringify(w.SENTENCE_DATA));',
+        ],
+        text=True,
+        encoding='utf-8',
+    )
+    return json.loads(out)
+
+
+def main():
+    from faster_whisper import WhisperModel
+
+    root = Path(r'D:\Games\tree-story-web')
+    audio_dir = root / 'audio'
+    sentences = load_sentences(root / 'data.js')
+    ff = imageio_ffmpeg.get_ffmpeg_exe()
+    tmp_wav = root / 'pipeline' / '_en_qa_tmp.wav'
+
+    print(f'Loading faster-whisper base.en to audit {len(sentences)} clips...')
+    model = WhisperModel('base.en', device='cpu', compute_type='int8')
+
+    results = []
+    fails = 0
+    for item in sentences:
+        idx = item['id']
+        expected = item['sentence']
+        mp3 = audio_dir / f'beat-{idx}.mp3'
+        subprocess.run(
+            [ff, '-y', '-i', str(mp3), '-ar', '16000', '-ac', '1', str(tmp_wav)],
+            capture_output=True, check=True,
+        )
+        y, sr = sf.read(str(tmp_wav), dtype='float32')
+        dur = len(y) / sr
+        rms = float(np.sqrt(np.mean(y ** 2)))
+
+        segs, _ = model.transcribe(y, language='en', beam_size=1, vad_filter=False)
+        heard = ' '.join(s.text.strip() for s in segs).strip()
+
+        exp_w = norm_words(expected)
+        hrd_w = norm_words(heard)
+        sim = difflib.SequenceMatcher(None, exp_w, hrd_w).ratio()
+        head_ok = bool(exp_w and hrd_w and (hrd_w[0] == exp_w[0] or difflib.SequenceMatcher(None, hrd_w[0], exp_w[0]).ratio() >= 0.7))
+        tail_ok = bool(exp_w and hrd_w and (hrd_w[-1] == exp_w[-1] or difflib.SequenceMatcher(None, hrd_w[-1], exp_w[-1]).ratio() >= 0.7))
+
+        issues = []
+        if rms <= 0.03:
+            issues.append(f'LOW_RMS({rms:.3f})')
+        if not head_ok:
+            issues.append(f'HEAD(exp={exp_w[0] if exp_w else ""},got={hrd_w[0] if hrd_w else ""})')
+        if not tail_ok:
+            issues.append(f'TAIL(exp={exp_w[-1] if exp_w else ""},got={hrd_w[-1] if hrd_w else ""})')
+        if sim < 0.85:
+            issues.append(f'SIM({sim:.2f})')
+
+        status = 'FAIL' if issues else 'PASS'
+        if issues:
+            fails += 1
+        print(f'[{status}] beat-{idx:02d} ({dur:4.2f}s, sim={sim:.2f}) ' + (', '.join(issues) if issues else 'OK'))
+        if issues:
+            print(f'   EXP: {expected}')
+            print(f'   GOT: {heard}')
+
+        results.append({
+            'id': idx,
+            'status': status,
+            'dur': round(dur, 2),
+            'rms': round(rms, 4),
+            'sim': round(sim, 3),
+            'headOk': head_ok,
+            'tailOk': tail_ok,
+            'expected': expected,
+            'heard': heard,
+            'issues': issues,
+        })
+
+    if tmp_wav.exists():
+        tmp_wav.unlink()
+
+    report = {'total': len(results), 'passed': len(results) - fails, 'failed': fails, 'clips': results}
+    out_path = root / 'pipeline' / 'english_qa_report.json'
+    out_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
+    print(f'\nENGLISH QA: {len(results) - fails}/{len(results)} PASS, {fails} FAIL -> {out_path}')
+    if fails:
+        sys.exit(1)
+
+
+if __name__ == '__main__':
+    main()

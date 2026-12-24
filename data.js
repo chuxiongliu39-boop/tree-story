@@ -325,12 +325,12 @@ window.SENTENCE_DATA = [
   {
     id: 15,
     chapter: 'Ch.6 OMORI',
-    sentence: 'This massive, vibrant, colorful playground in Headspace is actually just a pretty underwhelming, trash-littered playground in the real world.',
+    sentence: 'This massive, vibrant, colorful playground with all these different little critters and fun characters in Headspace is actually just a pretty underwhelming, trash-littered playground.',
     chunks: [
-      { en: 'This massive, vibrant, colorful playground in Headspace', zh: '脑海世界里这个巨大、生机勃勃、五彩斑斓的游乐场', role: '主语' },
+      { en: 'This massive, vibrant, colorful playground', zh: '这个巨大、生机勃勃、五彩斑斓的游乐场', role: '主语' },
+      { en: 'with all these different little critters and fun characters in Headspace', zh: '带有各种不同小生物和有趣角色的脑海世界里', role: '修饰' },
       { en: 'is actually just', zh: '实际上仅仅是', role: '系动词' },
-      { en: 'a pretty underwhelming, trash-littered playground', zh: '一个相当令人失望、遍地垃圾的游乐场', role: '表语' },
-      { en: 'in the real world.', zh: '在现实世界里。', role: '地点' }
+      { en: 'a pretty underwhelming, trash-littered playground.', zh: '一个相当令人失望、遍地垃圾的游乐场。', role: '表语' }
     ],
     recall: {
       before: 'is actually just ',
@@ -347,10 +347,12 @@ window.SENTENCE_DATA = [
   {
     id: 16,
     chapter: 'Ch.6 OMORI',
-    sentence: "And I think that's what magic really is. It's an unstructured view of the world, being able to fill in your own meaning where none has already been filled in for you.",
+    sentence: "And I think that's what magic really is. It's an unstructured view of the world. It's not fully understanding the world yet, and being able to fill in your own meaning where none has already been filled in for you.",
     chunks: [
-      { en: "It's an unstructured view of the world,", zh: '它是对世界的一种非结构化看法，', role: '定义' },
-      { en: 'being able to fill in your own meaning', zh: '能够自己往里填补意义', role: '动名词解释' },
+      { en: "And I think that's what magic really is.", zh: '而且我认为这就是魔法真正的样子。', role: '引出' },
+      { en: "It's an unstructured view of the world.", zh: '它是对世界的一种非结构化看法。', role: '定义' },
+      { en: "It's not fully understanding the world yet,", zh: '是还没有完全理解这个世界，', role: '补充' },
+      { en: 'and being able to fill in your own meaning', zh: '并且能够自己往里填补意义', role: '动名词解释' },
       { en: 'where none has already been filled in for you.', zh: '在还没有人替你填好意义的地方。', role: '地点状语' }
     ],
     recall: {
