@@ -61,7 +61,7 @@ window.SENTENCE_DATA = [
     },
     paraphrase: {
       promptZh: '用自己的话转述：“有人认为小孩多待在大自然里会更有创造力”。',
-      starters: ['Some researchers argue that spending deep time in nature...', 'Kids tend to be more creative when...'],
+      starters: ['Some researchers argue that spending a lot of time in nature...', 'Kids tend to be more creative when...'],
       sample: 'Many people argue that spending real time outdoors helps children develop stronger creativity.'
     }
   },
