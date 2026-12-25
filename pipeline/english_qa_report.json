@@ -1,7 +1,7 @@
 {
   "total": 21,
-  "passed": 21,
-  "failed": 0,
+  "passed": 20,
+  "failed": 1,
   "clips": [
     {
       "id": 0,
@@ -30,8 +30,8 @@
     {
       "id": 2,
       "status": "PASS",
-      "dur": 5.12,
-      "rms": 0.1256,
+      "dur": 5.56,
+      "rms": 0.1624,
       "sim": 1.0,
       "headOk": true,
       "tailOk": true,
@@ -54,8 +54,8 @@
     {
       "id": 4,
       "status": "PASS",
-      "dur": 6.49,
-      "rms": 0.1402,
+      "dur": 6.65,
+      "rms": 0.1546,
       "sim": 1.0,
       "headOk": true,
       "tailOk": true,
@@ -78,8 +78,8 @@
     {
       "id": 6,
       "status": "PASS",
-      "dur": 8.38,
-      "rms": 0.1489,
+      "dur": 8.53,
+      "rms": 0.1476,
       "sim": 1.0,
       "headOk": true,
       "tailOk": true,
@@ -152,18 +152,18 @@
       "status": "PASS",
       "dur": 6.78,
       "rms": 0.1162,
-      "sim": 0.867,
+      "sim": 0.933,
       "headOk": true,
       "tailOk": true,
       "expected": "Unrecognizable ruins of once great buildings. Coveted magical habitations standing on their last fragile legs.",
-      "heard": "recognizable ruins of one's great buildings, coveted magical habitations standing on their last fragile legs.",
+      "heard": "recognizable ruins of once great buildings, coveted magical habitations standing on their last fragile legs.",
       "issues": []
     },
     {
       "id": 13,
       "status": "PASS",
-      "dur": 5.87,
-      "rms": 0.116,
+      "dur": 6.35,
+      "rms": 0.1175,
       "sim": 1.0,
       "headOk": true,
       "tailOk": true,
@@ -185,15 +185,17 @@
     },
     {
       "id": 15,
-      "status": "PASS",
-      "dur": 10.27,
-      "rms": 0.1372,
+      "status": "FAIL",
+      "dur": 10.37,
+      "rms": 0.162,
       "sim": 1.0,
       "headOk": true,
       "tailOk": true,
       "expected": "This massive, vibrant, colorful playground with all these different little critters and fun characters in Headspace is actually just a pretty underwhelming, trash-littered playground.",
       "heard": "This massive, vibrant, colorful playground with all these different little critters and fun characters in Headspace is actually just a pretty underwhelming, trash-littered playground.",
-      "issues": []
+      "issues": [
+        "TAIL_CUT(l100=0.051,l200=0.093,ratio=0.31)"
+      ]
     },
     {
       "id": 16,

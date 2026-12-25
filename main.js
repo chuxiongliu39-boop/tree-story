@@ -165,7 +165,7 @@
   function playOriginal(onEnded) {
     stopAllAudio();
     if (onEnded) isComparing = true;
-    origAudio = new Audio(`audio/beat-${idx}.mp3?v=5`);
+    origAudio = new Audio(`audio/beat-${idx}.mp3?v=6`);
     origAudio.playbackRate = rate;
     origAudio.loop = looping && !onEnded;
     origAudio.addEventListener('ended', () => {

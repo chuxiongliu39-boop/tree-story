@@ -85,6 +85,12 @@ def main():
             issues.append(f'TAIL(exp={exp_w[-1] if exp_w else ""},got={hrd_w[-1] if hrd_w else ""})')
         if sim < 0.85:
             issues.append(f'SIM({sim:.2f})')
+        # Physical tail-decay check: catches clipped final syllables that Whisper LM autocompletes (e.g. "creativ-" -> "creativity")
+        l100 = float(np.sqrt(np.mean(y[-int(0.10 * sr):] ** 2)))
+        l200 = float(np.sqrt(np.mean(y[-int(0.20 * sr):] ** 2)))
+        tail_ratio = l100 / max(rms, 1e-6)
+        if l100 > 0.045 or tail_ratio > 0.35:
+            issues.append(f'TAIL_CUT(l100={l100:.3f},l200={l200:.3f},ratio={tail_ratio:.2f})')
 
         status = 'FAIL' if issues else 'PASS'
         if issues:
