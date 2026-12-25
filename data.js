@@ -62,7 +62,7 @@ window.SENTENCE_DATA = [
     paraphrase: {
       promptZh: '用自己的话转述：“有人认为小孩多待在大自然里会更有创造力”。',
       starters: ['Some researchers argue that spending a lot of time in nature...', 'Kids tend to be more creative when...'],
-      sample: 'Many people argue that spending real time outdoors helps children develop stronger creativity.'
+      sample: 'Many people argue that spending plenty of time outdoors helps children develop stronger creativity.'
     }
   },
   {
@@ -126,7 +126,7 @@ window.SENTENCE_DATA = [
     },
     paraphrase: {
       promptZh: '用自己的话转述：“大自然一方面养育了他们，另一方面根本不在乎他们会怎样”。',
-      starters: ['Even though nature supports and forms them, it...', 'Nature helps them grow, yet it...'],
+      starters: ['Even though nature supports and shapes them, it...', 'Nature helps them grow, yet it...'],
       sample: 'Even though the natural world feeds and shapes the kids, it does not care whether they live or die.'
     }
   },
@@ -213,7 +213,7 @@ window.SENTENCE_DATA = [
     },
     paraphrase: {
       promptZh: '用自己的话转述：“琪琪一飞进城市，观众立刻被冰冷的现实生活撞醒了”。',
-      starters: ['The moment Kiki arrives in the city, the audience hits...', 'Instead of magic, the town immediately confronts her with...'],
+      starters: ['The moment Kiki arrives in the city, the audience runs straight into...', 'Instead of magic, the town immediately confronts her with...'],
       sample: 'As soon as Kiki reaches the town, you are hit hard by how cold and modern the city actually is.'
     }
   },
@@ -406,7 +406,7 @@ window.SENTENCE_DATA = [
     paraphrase: {
       promptZh: '用自己的话转述：“你并没有真的在野外玩到被树枝划伤，也没有真在爬树看脚下”。',
       starters: ['Unlike playing outdoors, you are not actually risking...', 'Sitting indoors means you never actually get...'],
-      sample: 'You are not really outside getting scraped by fallen branches or watching where you step in a real tree.'
+      sample: 'You are not really outside getting scraped by fallen branches or watching your step while climbing a tree.'
     }
   },
   {

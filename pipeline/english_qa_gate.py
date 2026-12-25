@@ -92,6 +92,28 @@ def main():
         if l100 > 0.045 or tail_ratio > 0.35:
             issues.append(f'TAIL_CUT(l100={l100:.3f},l200={l200:.3f},ratio={tail_ratio:.2f})')
 
+        # Paraphrase prompt/starter/sample quality check (collocations, completeness, hygiene)
+        para = item.get('paraphrase') or {}
+        starters = para.get('starters') or []
+        sample = (para.get('sample') or '').strip()
+        banned_phrases = [
+            'deep time',
+            'real time outdoors',
+            'supports and forms them',
+            'audience hits',
+            'in a real tree',
+        ]
+        para_blob = ' || '.join(starters + [sample]).lower()
+        if len(starters) < 2 or len(sample.split()) < 6:
+            issues.append('PARA_INCOMPLETE')
+        for bp in banned_phrases:
+            if bp in para_blob:
+                issues.append(f'PARA_AWKWARD("{bp}")')
+        if '  ' in para_blob:
+            issues.append('PARA_DOUBLE_SPACE')
+        if re.search(r'\b([a-z]+)\s+\1\b', para_blob):
+            issues.append('PARA_DUP_WORD')
+
         status = 'FAIL' if issues else 'PASS'
         if issues:
             fails += 1
