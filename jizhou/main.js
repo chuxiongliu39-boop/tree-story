@@ -3,7 +3,8 @@
   const SONG_SLUG = params.get('song') || '';
   const ASSET_BASE = SONG_SLUG ? `../songs/${SONG_SLUG}/` : '';
   let LICKS = window.GUITAR_LICKS || [];
-  let idx = 0;
+  const IDX_KEY = `jizhou_idx_${SONG_SLUG || 'jizhou'}`;
+  let idx = Number(localStorage.getItem(IDX_KEY) || '0') || 0;
   let rate = Number(localStorage.getItem('jizhou_rate') || '0.9');
   let looping = false;
   let origAudio = null;
@@ -386,8 +387,11 @@
   }
 
   function render() {
+    if (idx < 0) idx = 0;
+    if (LICKS.length && idx >= LICKS.length) idx = LICKS.length - 1;
     const lk = LICKS[idx];
     if (!lk) return;
+    localStorage.setItem(IDX_KEY, String(idx));
     stopAllAudio();
     stopMetronome();
     populateSelect();

@@ -1,6 +1,7 @@
 (() => {
   const DATA = window.SENTENCE_DATA || [];
-  let idx = 0;
+  const savedIdx = Number(localStorage.getItem('tree_story_idx') || '0');
+  let idx = Number.isFinite(savedIdx) ? Math.max(0, Math.min(DATA.length - 1, savedIdx)) : 0;
   let rate = 0.9;
   let looping = false;
   let revealed = false;
@@ -100,6 +101,7 @@
   function render() {
     const item = DATA[idx];
     if (!item) return;
+    localStorage.setItem('tree_story_idx', String(idx));
     revealed = false;
     stopAllAudio();
     populateSelect();
