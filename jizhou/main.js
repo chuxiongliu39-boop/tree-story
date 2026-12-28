@@ -149,28 +149,29 @@
     return audioCtx;
   }
 
-  function woodblock(freq = 900, vol = 0.65, dur = 0.06) {
+  function woodblock(freq = 900, vol = 0.65, dur = 0.06, when = null) {
     const ctx = getCtx();
+    const t0 = when !== null ? when : ctx.currentTime;
     const osc = ctx.createOscillator();
     const osc2 = ctx.createOscillator();
     const g = ctx.createGain();
     const boosted = Math.min(0.95, vol);
     osc.type = 'triangle';
-    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    osc.frequency.setValueAtTime(freq, t0);
     osc2.type = 'square';
-    osc2.frequency.setValueAtTime(freq * 1.0, ctx.currentTime);
+    osc2.frequency.setValueAtTime(freq * 1.0, t0);
     const g2 = ctx.createGain();
     g2.gain.value = 0.35;
-    g.gain.setValueAtTime(boosted, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    g.gain.setValueAtTime(boosted, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
     osc.connect(g);
     osc2.connect(g2);
     g2.connect(g);
     g.connect(ctx.destination);
-    osc.start();
-    osc2.start();
-    osc.stop(ctx.currentTime + dur + 0.01);
-    osc2.stop(ctx.currentTime + dur + 0.01);
+    osc.start(t0);
+    osc2.start(t0);
+    osc.stop(t0 + dur + 0.01);
+    osc2.stop(t0 + dur + 0.01);
   }
 
   function effectiveBpm() {
@@ -634,19 +635,26 @@
   tabImg.addEventListener('click', () => { zoomImg.src = tabImg.src; zoomModal.hidden = false; });
   zoomModal.addEventListener('click', () => { zoomModal.hidden = true; });
 
-  // Pure rhythm woodblock playback (supports single row or all rows)
+  // Pure rhythm woodblock playback with rock-solid Web Audio lookahead scheduler (zero startup burst/jitter)
+  let rhythmUiTimers = [];
+  let rhythmSessionId = 0;
+
   function stopRhythmPlay() {
+    rhythmSessionId++;
     if (rhythmTimer) {
       clearInterval(rhythmTimer);
       rhythmTimer = null;
     }
-    playRhythmBtn.textContent = '🥁 连播全部行';
+    rhythmUiTimers.forEach((id) => clearTimeout(id));
+    rhythmUiTimers = [];
+    playRhythmBtn.textContent = '🥁 连播全部行 (C)';
     rhythmGrids.querySelectorAll('.r-cell').forEach((c) => c.classList.remove('active'));
   }
 
   function playRhythmRows(rowIndices) {
     stopRhythmPlay();
     lastRhythmRows = rowIndices;
+    const mySid = rhythmSessionId;
     const bars = LICKS[idx].rhythm.bars;
     const allGridEls = [...rhythmGrids.querySelectorAll('.r-cells')];
     const sequence = [];
@@ -654,30 +662,64 @@
       const cells = [...allGridEls[ri].querySelectorAll('.r-cell')];
       bars[ri].slots.forEach((kind, ci) => sequence.push({ kind, cell: cells[ci], ci }));
     });
-    const stepMs = (60000 / effectiveBpm()) / 2;
+    if (!sequence.length) return;
+
+    const ctx = getCtx();
+    const stepSec = (60 / effectiveBpm()) / 2;
+    const scheduleAhead = 0.14;
+    let nextTime = ctx.currentTime + 0.08;
     let step = -8; // 4-beat count-in = 8 eighth-note steps
-    playRhythmBtn.textContent = '⏹ 停止节奏示范';
-    const run = () => {
-      if (step < 0) {
-        if (step % 2 === 0) {
-          const countNum = Math.floor((step + 8) / 2) + 1;
-          woodblock(countNum === 1 ? 1250 : 850, countNum === 1 ? 0.92 : 0.68, 0.065);
-          playRhythmBtn.textContent = `⏹ 预备 ${countNum}/4`;
+    playRhythmBtn.textContent = '⏹ 预备 1/4';
+
+    const scheduleStep = (sIdx, when) => {
+      const delayMs = Math.max(0, (when - ctx.currentTime) * 1000);
+      if (sIdx < 0) {
+        if (sIdx % 2 === 0) {
+          const countNum = Math.floor((sIdx + 8) / 2) + 1;
+          woodblock(countNum === 1 ? 1250 : 850, countNum === 1 ? 0.92 : 0.68, 0.065, when);
+          const tid = setTimeout(() => {
+            if (mySid === rhythmSessionId) playRhythmBtn.textContent = `⏹ 预备 ${countNum}/4`;
+          }, delayMs);
+          rhythmUiTimers.push(tid);
         }
-        step++;
         return;
       }
-      if (step === 0) playRhythmBtn.textContent = '⏹ 停止节奏示范';
-      const item = sequence[step % sequence.length];
-      rhythmGrids.querySelectorAll('.r-cell').forEach((c) => c.classList.remove('active'));
-      item.cell.classList.add('active');
-      if (item.kind === 'down') woodblock(1100, 0.88, 0.065);
-      else if (item.kind === 'sync') woodblock(1500, 0.92, 0.065);
-      else if (rhythmPulseChk.checked && item.ci % 2 === 0) woodblock(520, 0.45, 0.05);
-      step++;
+      const item = sequence[sIdx % sequence.length];
+      if (item.kind === 'down') woodblock(1100, 0.88, 0.065, when);
+      else if (item.kind === 'sync') woodblock(1500, 0.92, 0.065, when);
+      else if (rhythmPulseChk.checked && item.ci % 2 === 0) woodblock(520, 0.45, 0.05, when);
+
+      const tid = setTimeout(() => {
+        if (mySid !== rhythmSessionId) return;
+        if (sIdx === 0) playRhythmBtn.textContent = '⏹ 停止节奏示范';
+        rhythmGrids.querySelectorAll('.r-cell').forEach((c) => c.classList.remove('active'));
+        item.cell.classList.add('active');
+      }, delayMs);
+      rhythmUiTimers.push(tid);
     };
-    run();
-    rhythmTimer = setInterval(run, stepMs);
+
+    const tick = () => {
+      if (mySid !== rhythmSessionId) return;
+      while (nextTime < ctx.currentTime + scheduleAhead) {
+        scheduleStep(step, nextTime);
+        nextTime += stepSec;
+        step++;
+      }
+      // Keep UI timer list bounded
+      if (rhythmUiTimers.length > 64) rhythmUiTimers = rhythmUiTimers.slice(-32);
+    };
+
+    const startScheduler = () => {
+      if (mySid !== rhythmSessionId) return;
+      nextTime = ctx.currentTime + 0.06;
+      tick();
+      rhythmTimer = setInterval(tick, 25);
+    };
+    if (ctx.state === 'suspended') {
+      ctx.resume().then(startScheduler);
+    } else {
+      startScheduler();
+    }
   }
 
   playRhythmBtn.addEventListener('click', () => {
