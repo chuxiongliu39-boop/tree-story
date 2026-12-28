@@ -1249,8 +1249,21 @@
     return (na && nb) ? dot / Math.sqrt(na * nb) : 0;
   }
 
+  const BEST_KEY = `jizhou_best_score_${SONG_SLUG || 'jizhou'}`;
+  const bestScores = JSON.parse(localStorage.getItem(BEST_KEY) || '{}');
   function barClass(v) {
-    return v >= 78 ? '' : (v >= 55 ? 'mid' : 'low');
+    return v >= 75 ? '' : (v >= 55 ? 'mid' : 'low');
+  }
+
+  function smoothEnv(env) {
+    const out = new Float32Array(env.length);
+    for (let i = 0; i < env.length; i++) {
+      const a = env[Math.max(0, i - 1)];
+      const b = env[i];
+      const c = env[Math.min(env.length - 1, i + 1)];
+      out[i] = (a + b * 2 + c) / 4;
+    }
+    return out;
   }
 
   if (evalScoreBtn) {
@@ -1282,19 +1295,20 @@
           return;
         }
 
-        // Resample orig envelope timescale to match current playback rate
+        // Resample orig envelope timescale to match current playback rate + gentle smoothing for human feel
         const origHop = 0.025 * rate;
-        const oEnv = frameRmsEnv(origRaw, origBuf.sampleRate, origHop);
+        const oEnv = smoothEnv(frameRmsEnv(origRaw, origBuf.sampleRate, origHop));
+        const mEnvS = smoothEnv(mEnv);
         // Onset-strength envelopes (positive diff)
         const oDiff = new Float32Array(Math.max(0, oEnv.length - 1));
-        const mDiff = new Float32Array(Math.max(0, mEnv.length - 1));
+        const mDiff = new Float32Array(Math.max(0, mEnvS.length - 1));
         for (let i = 0; i < oDiff.length; i++) oDiff[i] = Math.max(0, oEnv[i + 1] - oEnv[i]);
-        for (let i = 0; i < mDiff.length; i++) mDiff[i] = Math.max(0, mEnv[i + 1] - mEnv[i]);
+        for (let i = 0; i < mDiff.length; i++) mDiff[i] = Math.max(0, mEnvS[i + 1] - mEnvS[i]);
 
-        // Cross-correlation over +/- 8 frames (+/- 200ms) for rhythm score + timing bias
+        // Cross-correlation over +/- 10 frames (+/- 250ms) for forgiving rhythm score + timing bias
         const cmpLen = Math.min(oDiff.length, mDiff.length);
         let bestCorr = -1, bestLag = 0;
-        for (let lag = -8; lag <= 8; lag++) {
+        for (let lag = -10; lag <= 10; lag++) {
           let dot = 0, na = 0, nb = 0;
           for (let i = 0; i < cmpLen; i++) {
             const j = i + lag;
@@ -1305,31 +1319,40 @@
           const c = (na && nb) ? dot / Math.sqrt(na * nb) : 0;
           if (c > bestCorr) { bestCorr = c; bestLag = lag; }
         }
-        const rhythmScore = Math.round(Math.max(15, Math.min(98, 25 + bestCorr * 95)));
+        const rhythmScore = Math.round(Math.max(25, Math.min(98, 38 + bestCorr * 88)));
         const lagMs = Math.round(bestLag * 25);
 
-        // Chroma (12-semitone pitch-class distribution) cosine similarity
+        // Chroma (12-semitone pitch-class distribution) cosine similarity (forgiving curve for guitar vs full band)
         const durCmp = Math.min(origBuf.duration / rate, mineAligned.length / mineBuf.sampleRate);
         const oChr = computeChroma12(origRaw, origBuf.sampleRate, 0, durCmp * rate);
         const mChr = computeChroma12(mineAligned, mineBuf.sampleRate, 0, durCmp);
         const chrSim = cosineSim(oChr, mChr);
-        const pitchScore = Math.round(Math.max(15, Math.min(98, (chrSim - 0.35) * 145)));
+        const pitchScore = Math.round(Math.max(25, Math.min(98, 30 + Math.max(0, chrSim - 0.30) * 115)));
 
-        // Articulation / active ratio comparison
+        // Articulation / active ratio comparison (forgiving tolerance)
         const oMax = oEnv.reduce((m, v) => Math.max(m, v), 1e-6);
-        const mMax = mEnv.reduce((m, v) => Math.max(m, v), 1e-6);
+        const mMax = mEnvS.reduce((m, v) => Math.max(m, v), 1e-6);
         const oAct = oEnv.filter((v) => v > oMax * 0.16).length / Math.max(1, oEnv.length);
-        const mAct = mEnv.filter((v) => v > mMax * 0.16).length / Math.max(1, mEnv.length);
-        const artScore = Math.round(Math.max(15, Math.min(98, 100 - Math.abs(oAct - mAct) * 150)));
+        const mAct = mEnvS.filter((v) => v > mMax * 0.16).length / Math.max(1, mEnvS.length);
+        const artScore = Math.round(Math.max(25, Math.min(98, 100 - Math.max(0, Math.abs(oAct - mAct) - 0.06) * 120)));
 
         const total = Math.round(rhythmScore * 0.40 + pitchScore * 0.35 + artScore * 0.25);
-        const verdict = total >= 85 ? '还原度很高，稳！' : total >= 70 ? '已经挺像了，再抠细节！' : total >= 55 ? '骨架出来了，建议降一档速度稳拍子' : '还在磨合期，先 0.75x 对着节奏拆解练';
-        const lagText = Math.abs(lagMs) <= 25 ? '整体拍点基本对齐' : (lagMs > 0 ? `整体偏晚约 ${lagMs}ms` : `整体偏早约 ${Math.abs(lagMs)}ms`);
+        const prevBest = bestScores[idx] || 0;
+        let pbText = '';
+        if (total > prevBest) {
+          bestScores[idx] = total;
+          localStorage.setItem(BEST_KEY, JSON.stringify(bestScores));
+          pbText = prevBest > 0 ? `（新纪录！比上次最高 +${total - prevBest} 分）` : '（已记为本句首次基准分）';
+        } else {
+          pbText = `（本句历史最高 ${prevBest} 分）`;
+        }
+        const verdict = total >= 82 ? '还原度很不错，已经很像了！' : total >= 68 ? '骨架和味道都很对，继续顺手磨细节' : total >= 52 ? '方向对了，可以降一档速度把拍子抠稳' : '先不用看分，0.75x 对着节奏拆解多听几遍';
+        const lagText = Math.abs(lagMs) <= 45 ? '整体律动在自然误差内' : (lagMs > 0 ? `整体偏晚约 ${lagMs}ms` : `整体偏早约 ${Math.abs(lagMs)}ms`);
         const tips = [];
-        if (Math.abs(lagMs) > 35) tips.push(`如果听着没觉得偏，先把“录音对齐微调”调 ${lagMs > 0 ? '负' : '正'} ${Math.abs(lagMs)}ms 左右再测。`);
-        if (pitchScore < 70) tips.push('音高轮廓偏差较大，先用 Step 4B 音准表校准推弦和主音。');
-        if (artScore < 70) tips.push('连断/留白占比和原曲有差，对照 Step 2 网格注意休止和延音切音。');
-        if (!tips.length) tips.push('节奏和音高走向都很贴原曲，可以试着提一档速度（如 +0.03x）冲刺！');
+        if (Math.abs(lagMs) > 50) tips.push(`如果听着其实没偏，把“录音对齐微调”调 ${lagMs > 0 ? '负' : '正'} ${Math.abs(lagMs)}ms 再测。`);
+        if (pitchScore < 65) tips.push('音高分布差得稍多，可以用 Step 4B 音准表顺一下关键推弦/主音。');
+        if (artScore < 65) tips.push('连断/留白感和原曲有点区别，弹完长音注意顺手切音。');
+        if (!tips.length) tips.push('律动和音色走向都挺贴原曲，不用强求满分（原曲混有鼓贝斯，75+ 就已经很像了）！');
 
         scoreBox.hidden = false;
         scoreBox.innerHTML = `
@@ -1343,7 +1366,7 @@
             <div class="score-row"><span>断连动态</span><div class="score-bar"><div class="score-fill ${barClass(artScore)}" style="width:${artScore}%"></div></div><strong>${artScore}</strong></div>
           </div>
           <p class="score-tip"><strong>建议：</strong>${lagText}；${tips[0]}</p>
-          <p class="score-note">本地声学实时计算（不上传录音）：对比原曲与录音的起音律动、12半音色度分布与活跃占比，适合跟踪每次练习进步。</p>
+          <p class="score-note">本地声学参考分 ${pbText} · 原曲含鼓/贝斯，所以本评分带人类律动宽容度，适合和自己比进步。</p>
         `;
       } catch (err) {
         scoreBox.hidden = false;
