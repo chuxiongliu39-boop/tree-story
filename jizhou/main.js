@@ -725,7 +725,7 @@
       const item = sequence[pos - countSteps];
       if (item.kind === 'down') woodblock(1100, 0.88, 0.065, when);
       else if (item.kind === 'sync') woodblock(1500, 0.92, 0.065, when);
-      else if (rhythmPulseChk.checked && item.ci % 2 === 0) woodblock(520, 0.45, 0.05, when);
+      else if (item.ci % 2 === 0) woodblock(520, 0.48, 0.05, when);
 
       const tid = setTimeout(() => {
         if (mySid !== rhythmSessionId) return;
