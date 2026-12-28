@@ -97,10 +97,15 @@
   const recBtn = el('rec-btn');
   const playMineBtn = el('play-mine-btn');
   const playMixBtn = el('play-mix-btn');
+  const playLrBtn = el('play-lr-btn');
   const playCompareBtn = el('play-compare-btn');
-  const evalScoreBtn = el('eval-score-btn');
-  const scoreBox = el('score-box');
+  const waveWrap = el('wave-wrap');
+  const waveCanvas = el('wave-canvas');
   const origBufferCache = new Map();
+  let isLrPlaying = false;
+  let waveRaf = 0;
+  let waveTotalDur = 0;
+  let cachedOrigBufForWave = null;
   let origVol = Number(localStorage.getItem('jizhou_orig_vol') || '50') / 100;
   let mineGain = Number(localStorage.getItem('jizhou_mine_gain') || '200') / 100;
   let mixOffsetMs = Number(localStorage.getItem('jizhou_mix_off_ms') || '0');
@@ -241,10 +246,11 @@
     const origPlaying = Boolean(origAudio && !origAudio.paused);
     const minePlaying = Boolean(myAudioPlaying || (myAudio && !myAudio.paused));
     playOrigBtn.textContent = origPlaying ? '⏸ 暂停原曲' : '▶ 播放原曲乐句';
-    playMineBtn.textContent = (minePlaying && !isMixing && !isComparing) ? '⏸ 暂停我的录音' : '▶ 听我的录音';
+    playMineBtn.textContent = (minePlaying && !isMixing && !isComparing && !isLrPlaying) ? '⏸ 暂停我的录音' : '▶ 听我的录音';
     playMixBtn.textContent = isMixing ? '⏹ 停止合奏' : '🎧 伴奏 + 我的';
+    if (playLrBtn) playLrBtn.textContent = isLrPlaying ? '⏹ 停止双耳对比' : '👂 左原曲 / 右我的';
     playCompareBtn.textContent = isComparing ? '⏹ 停止对比' : '⇄ 原曲 → 我的';
-    stopAllBtn.disabled = !(origPlaying || minePlaying || isMixing || isComparing);
+    stopAllBtn.disabled = !(origPlaying || minePlaying || isMixing || isComparing || isLrPlaying);
   }
 
   function stopMyAudio() {
@@ -296,12 +302,15 @@
   function stopAllAudio() {
     isComparing = false;
     isMixing = false;
+    isLrPlaying = false;
+    if (waveRaf) { cancelAnimationFrame(waveRaf); waveRaf = 0; }
     stopSyncMetro();
     stopRecAccomp();
     if (origAudio) { origAudio.pause(); origAudio.currentTime = 0; }
     stopMyAudio();
     if (rhythmTimer) { clearInterval(rhythmTimer); rhythmTimer = null; playRhythmBtn.textContent = '🥁 连播全部行'; }
     updateAudioButtons();
+    if (cachedOrigBufForWave && myAudioBuffer) drawDualWaveform(-1);
   }
 
   function drawFretboard(fb) {
@@ -464,9 +473,10 @@
     myAudioBuffer = null;
     playMineBtn.disabled = true;
     playMixBtn.disabled = true;
+    if (playLrBtn) playLrBtn.disabled = true;
     playCompareBtn.disabled = true;
-    if (evalScoreBtn) evalScoreBtn.disabled = true;
-    if (scoreBox) scoreBox.hidden = true;
+    if (waveWrap) waveWrap.hidden = true;
+    cachedOrigBufForWave = null;
     recStatus.textContent = '';
     updateAudioButtons();
 
@@ -962,12 +972,13 @@
         // Pre-decode recorded blob so A/B compare plays cleanly via Web Audio without autoplay block
         myAudioBlob.arrayBuffer().then((arr) => getCtx().decodeAudioData(arr)).then((buf) => {
           myAudioBuffer = buf;
+          refreshDualWaveform();
         }).catch(() => {});
         playMineBtn.disabled = false;
         playMixBtn.disabled = false;
+        if (playLrBtn) playLrBtn.disabled = false;
         playCompareBtn.disabled = false;
-        if (evalScoreBtn) evalScoreBtn.disabled = false;
-        recStatus.textContent = '吉他录音已保存！点“🎧 伴奏 + 我的”合奏试听，或点“🎯 评价还原度”打分。';
+        recStatus.textContent = '吉他录音已保存！推荐点“👂 左原曲 / 右我的”双耳对比，或看下方双轨波形对齐。';
         updateAudioButtons();
       };
       if (mode === 'metro') {
@@ -1075,6 +1086,7 @@
     mixOffSlider.value = String(mixOffsetMs);
     mixOffVal.textContent = `${mixOffsetMs > 0 ? '+' : ''}${mixOffsetMs}ms`;
     localStorage.setItem('jizhou_mix_off_ms', String(mixOffsetMs));
+    if (cachedOrigBufForWave && myAudioBuffer) drawDualWaveform(-1);
   }
   mixOffSlider.addEventListener('input', () => setMixOffset(Number(mixOffSlider.value)));
   if (mixOffMinus) mixOffMinus.addEventListener('click', () => setMixOffset(mixOffsetMs - 10));
@@ -1165,7 +1177,7 @@
 
   stopAllBtn.addEventListener('click', stopAllAudio);
 
-  // Offline acoustic similarity evaluator (rhythm envelope + 12-bin Goertzel chroma + articulation)
+  // Dual-Track Aligned Waveform (Scheme A) & Stereo L/R Split Compare (Scheme B)
   async function loadOrigBuffer(lickIdx) {
     if (origBufferCache.has(lickIdx)) return origBufferCache.get(lickIdx);
     const ctx = getCtx();
@@ -1189,273 +1201,179 @@
     return out;
   }
 
-  function frameRmsEnv(sig, sr, hopSec = 0.025) {
-    const hop = Math.max(64, Math.round(sr * hopSec));
-    const n = Math.floor(sig.length / hop);
-    const env = new Float32Array(n);
-    for (let i = 0; i < n; i++) {
-      let s = 0;
-      const off = i * hop;
-      for (let j = 0; j < hop; j++) {
-        const v = sig[off + j];
-        s += v * v;
+  function drawLane(ctx2d, sig, sr, timeScale, offsetSec, totalDur, W, yCenter, halfH, color) {
+    ctx2d.fillStyle = color;
+    for (let x = 0; x < W; x++) {
+      const t0 = (x / W) * totalDur;
+      const t1 = ((x + 1) / W) * totalDur;
+      const s0 = Math.floor(((t0 - offsetSec) * timeScale) * sr);
+      const s1 = Math.floor(((t1 - offsetSec) * timeScale) * sr);
+      if (s1 <= 0 || s0 >= sig.length) continue;
+      const a = Math.max(0, s0);
+      const b = Math.min(sig.length, Math.max(a + 1, s1));
+      const stride = Math.max(1, Math.floor((b - a) / 60));
+      let peak = 0;
+      for (let i = a; i < b; i += stride) {
+        const av = Math.abs(sig[i]);
+        if (av > peak) peak = av;
       }
-      env[i] = Math.sqrt(s / hop);
+      const h = Math.max(1, Math.min(halfH, peak * halfH * 1.15));
+      ctx2d.fillRect(x, yCenter - h, 1, h * 2);
     }
-    return env;
   }
 
-  function computeChroma12(sig, sr, startSec, durSec) {
-    const a = Math.max(0, Math.floor(startSec * sr));
-    const b = Math.min(sig.length, Math.floor((startSec + durSec) * sr));
-    const len = Math.min(b - a, Math.round(sr * 8)); // cap at 8s for speed
-    if (len < 512) return new Float32Array(12);
-    // Downsample stride for fast Goertzel over guitar range (C3..B5)
-    const step = Math.max(1, Math.floor(sr / 11025));
-    const srD = sr / step;
-    const n = Math.floor(len / step);
-    const chroma = new Float32Array(12);
-    for (let oct = 3; oct <= 5; oct++) {
-      for (let pc = 0; pc < 12; pc++) {
-        const midi = (oct + 1) * 12 + pc;
-        const freq = 440 * Math.pow(2, (midi - 69) / 12);
-        const w = (2 * Math.PI * freq) / srD;
-        const coeff = 2 * Math.cos(w);
-        let q1 = 0, q2 = 0;
-        for (let i = 0; i < n; i++) {
-          const x = sig[a + i * step];
-          const q0 = coeff * q1 - q2 + x;
-          q2 = q1;
-          q1 = q0;
-        }
-        const power = q1 * q1 + q2 * q2 - coeff * q1 * q2;
-        chroma[pc] += Math.sqrt(Math.max(0, power));
+  function drawDualWaveform(playheadSec = -1) {
+    if (!waveCanvas || !cachedOrigBufForWave || !myAudioBuffer) return;
+    const W = waveCanvas.width;
+    const H = waveCanvas.height;
+    const c = waveCanvas.getContext('2d');
+    c.clearRect(0, 0, W, H);
+
+    const origDurPlay = cachedOrigBufForWave.duration / rate;
+    const mineDurPlay = myAudioBuffer.duration;
+    waveTotalDur = Math.max(origDurPlay, mineDurPlay, 1);
+
+    const barDurPlay = (4 * 60) / (LICKS[idx]?.bpm || 165) / rate;
+    const leadPlay = LICK_BEAT_OFFSET / rate;
+    c.strokeStyle = 'rgba(47, 42, 62, 0.14)';
+    c.lineWidth = 1;
+    c.fillStyle = 'rgba(47, 42, 62, 0.45)';
+    c.font = 'bold 10px sans-serif';
+    let barNum = 1;
+    for (let t = leadPlay; t < waveTotalDur; t += barDurPlay) {
+      const x = Math.round((t / waveTotalDur) * W) + 0.5;
+      c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke();
+      c.fillText(`B${barNum++}`, x + 3, 11);
+    }
+
+    c.strokeStyle = 'rgba(47, 42, 62, 0.25)';
+    c.beginPath(); c.moveTo(0, H / 2); c.lineTo(W, H / 2); c.stroke();
+
+    const oMono = toMonoArray(cachedOrigBufForWave);
+    const mMono = toMonoArray(myAudioBuffer);
+    let mPeak = 0.01;
+    for (let i = 0; i < mMono.length; i += 8) {
+      const av = Math.abs(mMono[i]);
+      if (av > mPeak) mPeak = av;
+    }
+    const mNorm = mPeak < 0.5 ? (0.85 / mPeak) : 1;
+    const mVis = mNorm === 1 ? mMono : mMono.map((v) => v * mNorm);
+
+    drawLane(c, oMono, cachedOrigBufForWave.sampleRate, rate, 0, waveTotalDur, W, H * 0.27, H * 0.20, 'rgba(99, 102, 241, 0.78)');
+    drawLane(c, mVis, myAudioBuffer.sampleRate, 1.0, mixOffsetMs / 1000, waveTotalDur, W, H * 0.75, H * 0.21, 'rgba(16, 185, 129, 0.85)');
+
+    if (playheadSec >= 0 && playheadSec <= waveTotalDur) {
+      const px = (playheadSec / waveTotalDur) * W;
+      c.strokeStyle = '#e11d48';
+      c.lineWidth = 2;
+      c.beginPath(); c.moveTo(px, 0); c.lineTo(px, H); c.stroke();
+    }
+  }
+
+  async function refreshDualWaveform() {
+    if (!waveWrap || !myAudioBuffer) return;
+    try {
+      cachedOrigBufForWave = await loadOrigBuffer(idx);
+      waveWrap.hidden = false;
+      drawDualWaveform(-1);
+    } catch {}
+  }
+
+  function startWavePlayheadLoop(ctx, startCtxTime, offsetSec) {
+    if (waveRaf) cancelAnimationFrame(waveRaf);
+    const tick = () => {
+      if (!isLrPlaying && !isMixing) { waveRaf = 0; return; }
+      const t = offsetSec + Math.max(0, ctx.currentTime - startCtxTime);
+      drawDualWaveform(t);
+      if (t <= waveTotalDur) waveRaf = requestAnimationFrame(tick);
+    };
+    waveRaf = requestAnimationFrame(tick);
+  }
+
+  async function startLrCompare(offsetSec = 0) {
+    if (!myAudioUrl && !myAudioBuffer) return;
+    stopAllAudio();
+    const ctx = getCtx();
+    if (ctx.state === 'suspended') await ctx.resume();
+    isLrPlaying = true;
+    updateAudioButtons();
+    try {
+      const [origBuf, mineBuf] = await Promise.all([
+        loadOrigBuffer(idx),
+        myAudioBuffer
+          ? Promise.resolve(myAudioBuffer)
+          : myAudioBlob.arrayBuffer().then((arr) => ctx.decodeAudioData(arr)).then((b) => { myAudioBuffer = b; return b; })
+      ]);
+      if (!isLrPlaying) return;
+      cachedOrigBufForWave = origBuf;
+      if (waveWrap) waveWrap.hidden = false;
+
+      const startAt = ctx.currentTime + 0.03;
+      const oStartInBuf = Math.min(origBuf.duration - 0.02, Math.max(0, offsetSec * rate));
+      const bSrc = ctx.createBufferSource();
+      const bGain = ctx.createGain();
+      const bPan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+      bSrc.buffer = origBuf;
+      bSrc.playbackRate.value = rate;
+      bGain.gain.value = origVol;
+      bSrc.connect(bGain);
+      if (bPan) { bPan.pan.value = -1; bGain.connect(bPan); bPan.connect(ctx.destination); }
+      else bGain.connect(ctx.destination);
+      recBackingSrc = bSrc;
+      recBackingGainNode = bGain;
+
+      const mSrc = ctx.createBufferSource();
+      const mGain = ctx.createGain();
+      const mPan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+      mSrc.buffer = mineBuf;
+      mGain.gain.value = mineGain;
+      mSrc.connect(mGain);
+      if (mPan) { mPan.pan.value = 1; mGain.connect(mPan); mPan.connect(ctx.destination); }
+      else mGain.connect(ctx.destination);
+      myBufSrc = mSrc;
+      myGainNode = mGain;
+      myAudioPlaying = true;
+
+      let endedCount = 0;
+      const checkDone = () => {
+        endedCount++;
+        if (endedCount >= 2 && isLrPlaying) stopAllAudio();
+      };
+      bSrc.onended = () => { if (recBackingSrc === bSrc) recBackingSrc = null; checkDone(); };
+      mSrc.onended = () => { if (myBufSrc === mSrc) { myBufSrc = null; myAudioPlaying = false; } checkDone(); };
+
+      bSrc.start(startAt, oStartInBuf);
+      const desiredMineBufTime = offsetSec - (mixOffsetMs / 1000);
+      if (desiredMineBufTime >= 0) {
+        if (desiredMineBufTime < mineBuf.duration - 0.02) mSrc.start(startAt, desiredMineBufTime);
+        else checkDone();
+      } else {
+        mSrc.start(startAt + (-desiredMineBufTime));
       }
+
+      startWavePlayheadLoop(ctx, startAt, offsetSec);
+      recStatus.textContent = `● 双耳分离对比：左耳原曲 ${Math.round(origVol * 100)}% / 右耳我的 ${Math.round(mineGain * 100)}% · 对齐 ${mixOffsetMs > 0 ? '+' : ''}${mixOffsetMs}ms`;
+      updateAudioButtons();
+    } catch (err) {
+      isLrPlaying = false;
+      recStatus.textContent = `⚠ 双耳对比失败：${err.message || err}`;
+      updateAudioButtons();
     }
-    let norm = 0;
-    for (let i = 0; i < 12; i++) norm += chroma[i] * chroma[i];
-    norm = Math.sqrt(norm) || 1;
-    for (let i = 0; i < 12; i++) chroma[i] /= norm;
-    return chroma;
   }
 
-  function cosineSim(a, b) {
-    let dot = 0, na = 0, nb = 0;
-    for (let i = 0; i < a.length; i++) {
-      dot += a[i] * b[i];
-      na += a[i] * a[i];
-      nb += b[i] * b[i];
-    }
-    return (na && nb) ? dot / Math.sqrt(na * nb) : 0;
+  if (playLrBtn) {
+    playLrBtn.addEventListener('click', () => {
+      if (isLrPlaying) { stopAllAudio(); return; }
+      startLrCompare(0);
+    });
   }
 
-  const BEST_KEY = `jizhou_best_score_${SONG_SLUG || 'jizhou'}`;
-  const bestScores = JSON.parse(localStorage.getItem(BEST_KEY) || '{}');
-  function barClass(v) {
-    return v >= 75 ? '' : (v >= 55 ? 'mid' : 'low');
-  }
-
-  function smoothEnv(env) {
-    const out = new Float32Array(env.length);
-    for (let i = 0; i < env.length; i++) {
-      const a = env[Math.max(0, i - 1)];
-      const b = env[i];
-      const c = env[Math.min(env.length - 1, i + 1)];
-      out[i] = (a + b * 2 + c) / 4;
-    }
-    return out;
-  }
-
-  if (evalScoreBtn) {
-    evalScoreBtn.addEventListener('click', async () => {
-      if (!myAudioBlob && !myAudioBuffer) return;
-      evalScoreBtn.disabled = true;
-      evalScoreBtn.textContent = '分析中...';
-      try {
-        const ctx = getCtx();
-        const [origBuf, mineBuf] = await Promise.all([
-          loadOrigBuffer(idx),
-          myAudioBuffer
-            ? Promise.resolve(myAudioBuffer)
-            : myAudioBlob.arrayBuffer().then((a) => ctx.decodeAudioData(a)).then((b) => { myAudioBuffer = b; return b; })
-        ]);
-        const origRaw = toMonoArray(origBuf);
-        const mineRaw = toMonoArray(mineBuf);
-
-        // Apply user latency offset to mine
-        const offsetSamples = Math.round((-mixOffsetMs / 1000) * mineBuf.sampleRate);
-        const mineAligned = offsetSamples > 0 ? mineRaw.subarray(Math.min(offsetSamples, mineRaw.length - 1)) : mineRaw;
-
-        // Check silent recording
-        const mEnv = frameRmsEnv(mineAligned, mineBuf.sampleRate, 0.025);
-        const mMean = mEnv.reduce((s, v) => s + v, 0) / Math.max(1, mEnv.length);
-        if (mMean < 0.003) {
-          scoreBox.hidden = false;
-          scoreBox.innerHTML = '<strong>⚠ 录音音量过低，无法有效打分</strong><p class="score-tip">请检查 Quad Cortex 输入通道与增益（建议先听一下“▶ 听我的录音”确认有声）。</p>';
-          return;
-        }
-
-        // Resample orig envelope timescale to match current playback rate + gentle smoothing for human feel
-        const origHop = 0.025 * rate;
-        const oEnv = smoothEnv(frameRmsEnv(origRaw, origBuf.sampleRate, origHop));
-        const mEnvS = smoothEnv(mEnv);
-        // Onset-strength envelopes (positive diff)
-        const oDiff = new Float32Array(Math.max(0, oEnv.length - 1));
-        const mDiff = new Float32Array(Math.max(0, mEnvS.length - 1));
-        for (let i = 0; i < oDiff.length; i++) oDiff[i] = Math.max(0, oEnv[i + 1] - oEnv[i]);
-        for (let i = 0; i < mDiff.length; i++) mDiff[i] = Math.max(0, mEnvS[i + 1] - mEnvS[i]);
-
-        // Cross-correlation over +/- 10 frames (+/- 250ms) for forgiving rhythm score + timing bias
-        const cmpLen = Math.min(oDiff.length, mDiff.length);
-        let bestCorr = -1, bestLag = 0;
-        for (let lag = -10; lag <= 10; lag++) {
-          let dot = 0, na = 0, nb = 0;
-          for (let i = 0; i < cmpLen; i++) {
-            const j = i + lag;
-            if (j < 0 || j >= mDiff.length) continue;
-            const av = oDiff[i], bv = mDiff[j];
-            dot += av * bv; na += av * av; nb += bv * bv;
-          }
-          const c = (na && nb) ? dot / Math.sqrt(na * nb) : 0;
-          if (c > bestCorr) { bestCorr = c; bestLag = lag; }
-        }
-        const rhythmScore = Math.round(Math.max(25, Math.min(98, 38 + bestCorr * 88)));
-        const lagMs = Math.round(bestLag * 25);
-
-        // Chroma (12-semitone pitch-class distribution) cosine similarity (forgiving curve for guitar vs full band)
-        const durCmp = Math.min(origBuf.duration / rate, mineAligned.length / mineBuf.sampleRate);
-        const oChr = computeChroma12(origRaw, origBuf.sampleRate, 0, durCmp * rate);
-        const mChr = computeChroma12(mineAligned, mineBuf.sampleRate, 0, durCmp);
-        const chrSim = cosineSim(oChr, mChr);
-        const pitchScore = Math.round(Math.max(25, Math.min(98, 30 + Math.max(0, chrSim - 0.30) * 115)));
-
-        // Articulation / active ratio comparison (forgiving tolerance)
-        const oMax = oEnv.reduce((m, v) => Math.max(m, v), 1e-6);
-        const mMax = mEnvS.reduce((m, v) => Math.max(m, v), 1e-6);
-        const oAct = oEnv.filter((v) => v > oMax * 0.16).length / Math.max(1, oEnv.length);
-        const mAct = mEnvS.filter((v) => v > mMax * 0.16).length / Math.max(1, mEnvS.length);
-        const artScore = Math.round(Math.max(25, Math.min(98, 100 - Math.max(0, Math.abs(oAct - mAct) - 0.06) * 120)));
-
-        const total = Math.round(rhythmScore * 0.40 + pitchScore * 0.35 + artScore * 0.25);
-        const prevBest = bestScores[idx] || 0;
-        let pbText = '';
-        if (total > prevBest) {
-          bestScores[idx] = total;
-          localStorage.setItem(BEST_KEY, JSON.stringify(bestScores));
-          pbText = prevBest > 0 ? `（新纪录！比上次最高 +${total - prevBest} 分）` : '（已记为本句首次基准分）';
-        } else {
-          pbText = `（本句历史最高 ${prevBest} 分）`;
-        }
-        const verdict = total >= 82 ? '还原度很不错，已经很像了！' : total >= 68 ? '骨架和味道都很对，继续顺手磨细节' : total >= 52 ? '方向对了，可以降一档速度把拍子抠稳' : '先不用看分，0.75x 对着节奏拆解多听几遍';
-        const lagText = Math.abs(lagMs) <= 45 ? '整体律动在自然误差内' : (lagMs > 0 ? `整体偏晚约 ${lagMs}ms` : `整体偏早约 ${Math.abs(lagMs)}ms`);
-        const tips = [];
-        if (Math.abs(lagMs) > 50) tips.push(`如果听着其实没偏，把“录音对齐微调”调 ${lagMs > 0 ? '负' : '正'} ${Math.abs(lagMs)}ms 再测。`);
-        if (pitchScore < 65) tips.push('音高分布差得稍多，可以用 Step 4B 音准表顺一下关键推弦/主音。');
-        if (artScore < 65) tips.push('连断/留白感和原曲有点区别，弹完长音注意顺手切音。');
-        if (!tips.length) tips.push('律动和音色走向都挺贴原曲，不用强求满分（原曲混有鼓贝斯，75+ 就已经很像了）！');
-
-        // Per-bar diagnostic breakdown (find WHERE to improve, not just a single score!)
-        const barSecPlay = (4 * 60) / (LICKS[idx]?.bpm || 165) / rate;
-        const barSecOrig = (4 * 60) / (LICKS[idx]?.bpm || 165);
-        const leadOrig = LICK_BEAT_OFFSET;
-        const leadPlay = leadOrig / rate;
-        const nBars = Math.max(1, Math.min(8, Math.floor((durCmp - leadPlay) / barSecPlay)));
-        const barDiags = [];
-        for (let bi = 0; bi < nBars; bi++) {
-          const os = leadOrig + bi * barSecOrig;
-          const ms = leadPlay + bi * barSecPlay;
-          const oC = computeChroma12(origRaw, origBuf.sampleRate, os, barSecOrig);
-          const mC = computeChroma12(mineAligned, mineBuf.sampleRate, ms, barSecPlay);
-          const cSim = cosineSim(oC, mC);
-          const bPitch = Math.round(Math.max(20, Math.min(98, 28 + Math.max(0, cSim - 0.25) * 112)));
-
-          const oA = Math.max(0, Math.floor((os / origHop)));
-          const oB = Math.min(oDiff.length, Math.floor(((os + barSecOrig) / origHop)));
-          const mA = Math.max(0, Math.floor((ms / 0.025)));
-          const mB = Math.min(mDiff.length, Math.floor(((ms + barSecPlay) / 0.025)));
-          const bLen = Math.min(oB - oA, mB - mA);
-          let bc = -1, bl = 0;
-          if (bLen > 8) {
-            for (let lag = -6; lag <= 6; lag++) {
-              let dot = 0, na = 0, nb = 0;
-              for (let k = 0; k < bLen; k++) {
-                const j = mA + k + lag;
-                if (j < 0 || j >= mDiff.length) continue;
-                const av = oDiff[oA + k], bv = mDiff[j];
-                dot += av * bv; na += av * av; nb += bv * bv;
-              }
-              const r = (na && nb) ? dot / Math.sqrt(na * nb) : 0;
-              if (r > bc) { bc = r; bl = lag; }
-            }
-          }
-          const bRhy = bLen > 8 ? Math.round(Math.max(20, Math.min(98, 36 + bc * 90))) : rhythmScore;
-          const bLagMs = Math.round(bl * 25);
-
-          // Active ratio inside this bar (catches missed notes / muddy extra notes)
-          const oActSlice = oEnv.subarray(oA, Math.min(oEnv.length, oB));
-          const mActSlice = mEnvS.subarray(mA, Math.min(mEnvS.length, mB));
-          const oR = oActSlice.length ? oActSlice.filter((v) => v > oMax * 0.16).length / oActSlice.length : 0.5;
-          const mR = mActSlice.length ? mActSlice.filter((v) => v > mMax * 0.16).length / mActSlice.length : 0.5;
-          const actDiff = mR - oR; // negative = sparser/missed notes, positive = too busy/not muting
-          const bOverall = Math.round(bRhy * 0.5 + bPitch * 0.5);
-          barDiags.push({ bi, os, bOverall, bRhy, bPitch, bLagMs, actDiff });
-        }
-
-        // Build actionable Top-3 concrete practice issues
-        const issues = [];
-        const sortedByWorst = [...barDiags].sort((a, b) => a.bOverall - b.bOverall);
-        for (const bd of sortedByWorst.slice(0, 3)) {
-          if (bd.bOverall >= 82 && Math.abs(bd.bLagMs) <= 45) continue;
-          const parts = [];
-          if (Math.abs(bd.bLagMs) > 45) parts.push(`拍点偏${bd.bLagMs > 0 ? '晚' : '早'}约 ${Math.abs(bd.bLagMs)}ms`);
-          if (bd.bPitch < 68) parts.push('音高轮廓偏离较大（留意推弦/把位/错音）');
-          if (bd.actDiff < -0.22) parts.push('略空/可能有漏拨或延音断早了');
-          else if (bd.actDiff > 0.22) parts.push('偏满/注意休止拍及时护弦切音');
-          if (!parts.length) parts.push('整体律动还不够贴原曲，降一档速度多磨一遍');
-          issues.push(`<li><strong>第 ${bd.bi + 1} 小节</strong>（${bd.bOverall}）：${parts.join('；')}。</li>`);
-        }
-        if (!issues.length) {
-          issues.push('<li>各小节都比较稳，可以试试直接把速度往上加一档（例如 +0.03x）冲刺！</li>');
-        }
-
-        const chipsHtml = barDiags.map((bd) =>
-          `<button type="button" class="bar-chip ${barClass(bd.bOverall)}" data-seek="${bd.os.toFixed(2)}" title="点击跳到原曲第 ${bd.bi + 1} 小节听">第 ${bd.bi + 1} 小节 · ${bd.bOverall}</button>`
-        ).join('');
-
-        scoreBox.hidden = false;
-        scoreBox.innerHTML = `
-          <div class="score-head">
-            <span><strong>诊断结果：</strong>${verdict}</span>
-            <span class="score-total">${total} 分</span>
-          </div>
-          <div class="score-grid">
-            <div class="score-row"><span>节奏卡点</span><div class="score-bar"><div class="score-fill ${barClass(rhythmScore)}" style="width:${rhythmScore}%"></div></div><strong>${rhythmScore}</strong></div>
-            <div class="score-row"><span>音高吻合</span><div class="score-bar"><div class="score-fill ${barClass(pitchScore)}" style="width:${pitchScore}%"></div></div><strong>${pitchScore}</strong></div>
-            <div class="score-row"><span>断连动态</span><div class="score-bar"><div class="score-fill ${barClass(artScore)}" style="width:${artScore}%"></div></div><strong>${artScore}</strong></div>
-          </div>
-          <div class="score-bars-strip">${chipsHtml}</div>
-          <ul class="diag-list">${issues.join('')}</ul>
-          <p class="score-note">点上方任意小节标签可跳到原曲对应位置重听 · ${pbText} · ${lagText}</p>
-        `;
-        scoreBox.querySelectorAll('.bar-chip').forEach((chip) => {
-          chip.addEventListener('click', () => {
-            const t = Number(chip.dataset.seek || '0');
-            if (!origAudio) playOriginal();
-            setTimeout(() => {
-              if (origAudio && isFinite(origAudio.duration)) {
-                origAudio.currentTime = Math.min(origAudio.duration, t);
-                if (origAudio.paused) origAudio.play().catch(() => {});
-              }
-            }, 80);
-          });
-        });
-      } catch (err) {
-        scoreBox.hidden = false;
-        scoreBox.textContent = `⚠ 评分失败：${err.message || err}`;
-      } finally {
-        evalScoreBtn.disabled = false;
-        evalScoreBtn.textContent = '🎯 评价还原度';
-      }
+  if (waveCanvas) {
+    waveCanvas.addEventListener('click', (e) => {
+      if (!waveTotalDur || !myAudioBuffer) return;
+      const rect = waveCanvas.getBoundingClientRect();
+      const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      startLrCompare(frac * waveTotalDur);
     });
   }
 
