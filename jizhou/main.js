@@ -440,6 +440,11 @@
     const labels = ['1','&','2','&','3','&','4','&','1','&','2','&','3','&','4','&'];
     lk.rhythm.bars.forEach((row, rIdx) => {
       const wrap = document.createElement('div');
+      if (row.restOnly) {
+        wrap.innerHTML = `<div class="r-rest-note">⏸ ${row.label}（连播与跟敲仍会保留这 ${row.slots.length / 2} 拍留白，方便对拍）</div>`;
+        rhythmGrids.appendChild(wrap);
+        return;
+      }
       const headHtml = `<div class="r-row-label" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <span>${row.label}</span>
         <button class="btn tiny row-play-btn" data-row="${rIdx}" type="button">▶ 只听这行</button>
@@ -659,7 +664,10 @@
     const allGridEls = [...rhythmGrids.querySelectorAll('.r-cells')];
     const sequence = [];
     rowIndices.forEach((ri) => {
-      const cells = [...allGridEls[ri].querySelectorAll('.r-cell')];
+      const rowEl = allGridEls[ri];
+      if (!rowEl) return;
+      const cells = [...rowEl.querySelectorAll('.r-cell')];
+      if (!cells.length) return;
       bars[ri].slots.forEach((kind, ci) => sequence.push({ kind, cell: cells[ci], ci }));
     });
     if (!sequence.length) return;

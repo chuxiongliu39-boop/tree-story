@@ -134,6 +134,7 @@ window.GUITAR_LICKS = [
         },
         {
           label: 'Bar 18 整小节空拍休止（共 0 下）',
+          restOnly: true,
           slots: ['rest','rest','rest','rest','rest','rest','rest','rest'],
           notes: ['休','','休','','休','','休','']
         }
@@ -419,6 +420,7 @@ window.GUITAR_LICKS = [
         },
         {
           label: '结尾尾音衰减（共 0 下）',
+          restOnly: true,
           slots: ['rest','rest','rest','rest','rest','rest','rest','rest','rest','rest','rest','rest'],
           notes: ['尾音','','','','','','','','','','','']
         }
