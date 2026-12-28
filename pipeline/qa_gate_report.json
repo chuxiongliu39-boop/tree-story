@@ -1,6 +1,6 @@
 {
   "jizhou": {
-    "status": "FAIL",
+    "status": "PASS",
     "licks": [
       {
         "lick": 1,
@@ -37,68 +37,58 @@
       },
       {
         "lick": 4,
-        "status": "FAIL",
+        "status": "PASS",
         "audioSec": 11.986,
         "audioBeats": 32.57,
-        "gridBeats": 16.0,
-        "hits": 8,
+        "gridBeats": 32.0,
+        "hits": 16,
         "density": 0.5,
         "rms": 0.2136,
-        "issues": [
-          "M3_GRID_LEN(grid=16.0b,audio=32.6b,diff=16.6b)"
-        ]
+        "issues": []
       },
       {
         "lick": 5,
-        "status": "FAIL",
+        "status": "PASS",
         "audioSec": 11.986,
         "audioBeats": 32.57,
-        "gridBeats": 16.0,
-        "hits": 7,
-        "density": 0.44,
+        "gridBeats": 32.0,
+        "hits": 13,
+        "density": 0.41,
         "rms": 0.2219,
-        "issues": [
-          "M3_GRID_LEN(grid=16.0b,audio=32.6b,diff=16.6b)"
-        ]
+        "issues": []
       },
       {
         "lick": 6,
-        "status": "FAIL",
+        "status": "PASS",
         "audioSec": 11.986,
         "audioBeats": 32.57,
-        "gridBeats": 16.0,
-        "hits": 13,
+        "gridBeats": 32.0,
+        "hits": 26,
         "density": 0.81,
         "rms": 0.246,
-        "issues": [
-          "M3_GRID_LEN(grid=16.0b,audio=32.6b,diff=16.6b)"
-        ]
+        "issues": []
       },
       {
         "lick": 7,
-        "status": "FAIL",
+        "status": "PASS",
         "audioSec": 11.986,
         "audioBeats": 32.57,
-        "gridBeats": 16.0,
-        "hits": 15,
-        "density": 0.94,
+        "gridBeats": 32.0,
+        "hits": 31,
+        "density": 0.97,
         "rms": 0.2468,
-        "issues": [
-          "M3_GRID_LEN(grid=16.0b,audio=32.6b,diff=16.6b)"
-        ]
+        "issues": []
       },
       {
         "lick": 8,
-        "status": "FAIL",
+        "status": "PASS",
         "audioSec": 14.153,
         "audioBeats": 38.53,
-        "gridBeats": 16.0,
-        "hits": 8,
-        "density": 0.5,
+        "gridBeats": 38.0,
+        "hits": 24,
+        "density": 0.63,
         "rms": 0.2314,
-        "issues": [
-          "M3_GRID_LEN(grid=16.0b,audio=38.5b,diff=22.5b)"
-        ]
+        "issues": []
       }
     ]
   },
