@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>DNF《极昼》电吉他精练本 · 165 BPM</title>
-<link rel="stylesheet" href="style.css?v=6" />
+<link rel="stylesheet" href="style.css?v=7" />
 </head>
 <body>
 <header class="topbar">
@@ -162,6 +162,7 @@
             <button id="play-mine-btn" class="btn" type="button" disabled>▶ 听我的录音</button>
             <button id="play-mix-btn" class="btn primary" type="button" disabled>🎧 伴奏 + 我的</button>
             <button id="play-compare-btn" class="btn" type="button" disabled>⇄ 原曲 → 我的</button>
+            <button id="eval-score-btn" class="btn primary" type="button" disabled>🎯 评价还原度</button>
             <button id="stop-all-btn" class="btn" type="button" disabled>⏹ 停止播放</button>
           </div>
           <div class="vol-grid">
@@ -184,6 +185,7 @@
             </label>
           </div>
           <p id="rec-status" class="status-line"></p>
+          <div id="score-box" class="score-box" hidden></div>
 
           <hr class="sep" />
           <h3>B. 实时推弦 / 单音音准表（Pitch Meter）</h3>
@@ -261,6 +263,6 @@
 </div>
 
 <script src="data.js?v=11"></script>
-<script src="main.js?v=20"></script>
+<script src="main.js?v=21"></script>
 </body>
 </html>

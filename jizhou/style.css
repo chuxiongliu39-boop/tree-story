@@ -285,6 +285,29 @@ select {
 .sub-box h3 { margin: 0 0 6px; font-size: 14.5px; }
 .sep { border: none; border-top: 1.5px dashed var(--line); margin: 12px 0; }
 .status-line { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+.score-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 2px solid var(--ink);
+  background: rgba(134, 239, 172, 0.18);
+  font-size: 13px;
+}
+.score-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+.score-total { font-size: 22px; font-weight: 900; color: var(--ink); }
+.score-grid { display: flex; flex-direction: column; gap: 5px; margin: 6px 0; }
+.score-row { display: grid; grid-template-columns: 74px 1fr 38px; align-items: center; gap: 8px; font-size: 12px; }
+.score-bar { height: 8px; border-radius: 999px; background: rgba(47, 42, 62, 0.12); overflow: hidden; border: 1px solid rgba(47, 42, 62, 0.25); }
+.score-fill { height: 100%; background: #4ade80; border-radius: 999px; }
+.score-fill.mid { background: #fbbf24; }
+.score-fill.low { background: #fb7185; }
+.score-tip { margin: 6px 0 0; font-size: 12.5px; color: var(--ink); }
+.score-note { margin: 4px 0 0; font-size: 11px; color: var(--muted); }
 .vol-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

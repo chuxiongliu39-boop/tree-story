@@ -98,6 +98,9 @@
   const playMineBtn = el('play-mine-btn');
   const playMixBtn = el('play-mix-btn');
   const playCompareBtn = el('play-compare-btn');
+  const evalScoreBtn = el('eval-score-btn');
+  const scoreBox = el('score-box');
+  const origBufferCache = new Map();
   let origVol = Number(localStorage.getItem('jizhou_orig_vol') || '50') / 100;
   let mineGain = Number(localStorage.getItem('jizhou_mine_gain') || '200') / 100;
   let mixOffsetMs = Number(localStorage.getItem('jizhou_mix_off_ms') || '0');
@@ -462,6 +465,8 @@
     playMineBtn.disabled = true;
     playMixBtn.disabled = true;
     playCompareBtn.disabled = true;
+    if (evalScoreBtn) evalScoreBtn.disabled = true;
+    if (scoreBox) scoreBox.hidden = true;
     recStatus.textContent = '';
     updateAudioButtons();
 
@@ -961,7 +966,8 @@
         playMineBtn.disabled = false;
         playMixBtn.disabled = false;
         playCompareBtn.disabled = false;
-        recStatus.textContent = '吉他录音已保存！点“🎧 伴奏 + 我的”合奏试听，或“听我的录音 / 原曲 → 我的”对比。';
+        if (evalScoreBtn) evalScoreBtn.disabled = false;
+        recStatus.textContent = '吉他录音已保存！点“🎧 伴奏 + 我的”合奏试听，或点“🎯 评价还原度”打分。';
         updateAudioButtons();
       };
       if (mode === 'metro') {
@@ -1158,6 +1164,196 @@
   });
 
   stopAllBtn.addEventListener('click', stopAllAudio);
+
+  // Offline acoustic similarity evaluator (rhythm envelope + 12-bin Goertzel chroma + articulation)
+  async function loadOrigBuffer(lickIdx) {
+    if (origBufferCache.has(lickIdx)) return origBufferCache.get(lickIdx);
+    const ctx = getCtx();
+    const res = await fetch(`${assetUrl(LICKS[lickIdx].audio)}?v=5`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const arr = await res.arrayBuffer();
+    const buf = await ctx.decodeAudioData(arr);
+    origBufferCache.set(lickIdx, buf);
+    return buf;
+  }
+
+  function toMonoArray(audioBuf) {
+    const len = audioBuf.length;
+    const out = new Float32Array(len);
+    const chs = audioBuf.numberOfChannels;
+    for (let c = 0; c < chs; c++) {
+      const d = audioBuf.getChannelData(c);
+      for (let i = 0; i < len; i++) out[i] += d[i];
+    }
+    if (chs > 1) for (let i = 0; i < len; i++) out[i] /= chs;
+    return out;
+  }
+
+  function frameRmsEnv(sig, sr, hopSec = 0.025) {
+    const hop = Math.max(64, Math.round(sr * hopSec));
+    const n = Math.floor(sig.length / hop);
+    const env = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      let s = 0;
+      const off = i * hop;
+      for (let j = 0; j < hop; j++) {
+        const v = sig[off + j];
+        s += v * v;
+      }
+      env[i] = Math.sqrt(s / hop);
+    }
+    return env;
+  }
+
+  function computeChroma12(sig, sr, startSec, durSec) {
+    const a = Math.max(0, Math.floor(startSec * sr));
+    const b = Math.min(sig.length, Math.floor((startSec + durSec) * sr));
+    const len = Math.min(b - a, Math.round(sr * 8)); // cap at 8s for speed
+    if (len < 512) return new Float32Array(12);
+    // Downsample stride for fast Goertzel over guitar range (C3..B5)
+    const step = Math.max(1, Math.floor(sr / 11025));
+    const srD = sr / step;
+    const n = Math.floor(len / step);
+    const chroma = new Float32Array(12);
+    for (let oct = 3; oct <= 5; oct++) {
+      for (let pc = 0; pc < 12; pc++) {
+        const midi = (oct + 1) * 12 + pc;
+        const freq = 440 * Math.pow(2, (midi - 69) / 12);
+        const w = (2 * Math.PI * freq) / srD;
+        const coeff = 2 * Math.cos(w);
+        let q1 = 0, q2 = 0;
+        for (let i = 0; i < n; i++) {
+          const x = sig[a + i * step];
+          const q0 = coeff * q1 - q2 + x;
+          q2 = q1;
+          q1 = q0;
+        }
+        const power = q1 * q1 + q2 * q2 - coeff * q1 * q2;
+        chroma[pc] += Math.sqrt(Math.max(0, power));
+      }
+    }
+    let norm = 0;
+    for (let i = 0; i < 12; i++) norm += chroma[i] * chroma[i];
+    norm = Math.sqrt(norm) || 1;
+    for (let i = 0; i < 12; i++) chroma[i] /= norm;
+    return chroma;
+  }
+
+  function cosineSim(a, b) {
+    let dot = 0, na = 0, nb = 0;
+    for (let i = 0; i < a.length; i++) {
+      dot += a[i] * b[i];
+      na += a[i] * a[i];
+      nb += b[i] * b[i];
+    }
+    return (na && nb) ? dot / Math.sqrt(na * nb) : 0;
+  }
+
+  function barClass(v) {
+    return v >= 78 ? '' : (v >= 55 ? 'mid' : 'low');
+  }
+
+  if (evalScoreBtn) {
+    evalScoreBtn.addEventListener('click', async () => {
+      if (!myAudioBlob && !myAudioBuffer) return;
+      evalScoreBtn.disabled = true;
+      evalScoreBtn.textContent = '分析中...';
+      try {
+        const ctx = getCtx();
+        const [origBuf, mineBuf] = await Promise.all([
+          loadOrigBuffer(idx),
+          myAudioBuffer
+            ? Promise.resolve(myAudioBuffer)
+            : myAudioBlob.arrayBuffer().then((a) => ctx.decodeAudioData(a)).then((b) => { myAudioBuffer = b; return b; })
+        ]);
+        const origRaw = toMonoArray(origBuf);
+        const mineRaw = toMonoArray(mineBuf);
+
+        // Apply user latency offset to mine
+        const offsetSamples = Math.round((-mixOffsetMs / 1000) * mineBuf.sampleRate);
+        const mineAligned = offsetSamples > 0 ? mineRaw.subarray(Math.min(offsetSamples, mineRaw.length - 1)) : mineRaw;
+
+        // Check silent recording
+        const mEnv = frameRmsEnv(mineAligned, mineBuf.sampleRate, 0.025);
+        const mMean = mEnv.reduce((s, v) => s + v, 0) / Math.max(1, mEnv.length);
+        if (mMean < 0.003) {
+          scoreBox.hidden = false;
+          scoreBox.innerHTML = '<strong>⚠ 录音音量过低，无法有效打分</strong><p class="score-tip">请检查 Quad Cortex 输入通道与增益（建议先听一下“▶ 听我的录音”确认有声）。</p>';
+          return;
+        }
+
+        // Resample orig envelope timescale to match current playback rate
+        const origHop = 0.025 * rate;
+        const oEnv = frameRmsEnv(origRaw, origBuf.sampleRate, origHop);
+        // Onset-strength envelopes (positive diff)
+        const oDiff = new Float32Array(Math.max(0, oEnv.length - 1));
+        const mDiff = new Float32Array(Math.max(0, mEnv.length - 1));
+        for (let i = 0; i < oDiff.length; i++) oDiff[i] = Math.max(0, oEnv[i + 1] - oEnv[i]);
+        for (let i = 0; i < mDiff.length; i++) mDiff[i] = Math.max(0, mEnv[i + 1] - mEnv[i]);
+
+        // Cross-correlation over +/- 8 frames (+/- 200ms) for rhythm score + timing bias
+        const cmpLen = Math.min(oDiff.length, mDiff.length);
+        let bestCorr = -1, bestLag = 0;
+        for (let lag = -8; lag <= 8; lag++) {
+          let dot = 0, na = 0, nb = 0;
+          for (let i = 0; i < cmpLen; i++) {
+            const j = i + lag;
+            if (j < 0 || j >= mDiff.length) continue;
+            const av = oDiff[i], bv = mDiff[j];
+            dot += av * bv; na += av * av; nb += bv * bv;
+          }
+          const c = (na && nb) ? dot / Math.sqrt(na * nb) : 0;
+          if (c > bestCorr) { bestCorr = c; bestLag = lag; }
+        }
+        const rhythmScore = Math.round(Math.max(15, Math.min(98, 25 + bestCorr * 95)));
+        const lagMs = Math.round(bestLag * 25);
+
+        // Chroma (12-semitone pitch-class distribution) cosine similarity
+        const durCmp = Math.min(origBuf.duration / rate, mineAligned.length / mineBuf.sampleRate);
+        const oChr = computeChroma12(origRaw, origBuf.sampleRate, 0, durCmp * rate);
+        const mChr = computeChroma12(mineAligned, mineBuf.sampleRate, 0, durCmp);
+        const chrSim = cosineSim(oChr, mChr);
+        const pitchScore = Math.round(Math.max(15, Math.min(98, (chrSim - 0.35) * 145)));
+
+        // Articulation / active ratio comparison
+        const oMax = oEnv.reduce((m, v) => Math.max(m, v), 1e-6);
+        const mMax = mEnv.reduce((m, v) => Math.max(m, v), 1e-6);
+        const oAct = oEnv.filter((v) => v > oMax * 0.16).length / Math.max(1, oEnv.length);
+        const mAct = mEnv.filter((v) => v > mMax * 0.16).length / Math.max(1, mEnv.length);
+        const artScore = Math.round(Math.max(15, Math.min(98, 100 - Math.abs(oAct - mAct) * 150)));
+
+        const total = Math.round(rhythmScore * 0.40 + pitchScore * 0.35 + artScore * 0.25);
+        const verdict = total >= 85 ? '还原度很高，稳！' : total >= 70 ? '已经挺像了，再抠细节！' : total >= 55 ? '骨架出来了，建议降一档速度稳拍子' : '还在磨合期，先 0.75x 对着节奏拆解练';
+        const lagText = Math.abs(lagMs) <= 25 ? '整体拍点基本对齐' : (lagMs > 0 ? `整体偏晚约 ${lagMs}ms` : `整体偏早约 ${Math.abs(lagMs)}ms`);
+        const tips = [];
+        if (Math.abs(lagMs) > 35) tips.push(`如果听着没觉得偏，先把“录音对齐微调”调 ${lagMs > 0 ? '负' : '正'} ${Math.abs(lagMs)}ms 左右再测。`);
+        if (pitchScore < 70) tips.push('音高轮廓偏差较大，先用 Step 4B 音准表校准推弦和主音。');
+        if (artScore < 70) tips.push('连断/留白占比和原曲有差，对照 Step 2 网格注意休止和延音切音。');
+        if (!tips.length) tips.push('节奏和音高走向都很贴原曲，可以试着提一档速度（如 +0.03x）冲刺！');
+
+        scoreBox.hidden = false;
+        scoreBox.innerHTML = `
+          <div class="score-head">
+            <span><strong>还原度评分：</strong>${verdict}</span>
+            <span class="score-total">${total} 分</span>
+          </div>
+          <div class="score-grid">
+            <div class="score-row"><span>节奏卡点</span><div class="score-bar"><div class="score-fill ${barClass(rhythmScore)}" style="width:${rhythmScore}%"></div></div><strong>${rhythmScore}</strong></div>
+            <div class="score-row"><span>音高吻合</span><div class="score-bar"><div class="score-fill ${barClass(pitchScore)}" style="width:${pitchScore}%"></div></div><strong>${pitchScore}</strong></div>
+            <div class="score-row"><span>断连动态</span><div class="score-bar"><div class="score-fill ${barClass(artScore)}" style="width:${artScore}%"></div></div><strong>${artScore}</strong></div>
+          </div>
+          <p class="score-tip"><strong>建议：</strong>${lagText}；${tips[0]}</p>
+          <p class="score-note">本地声学实时计算（不上传录音）：对比原曲与录音的起音律动、12半音色度分布与活跃占比，适合跟踪每次练习进步。</p>
+        `;
+      } catch (err) {
+        scoreBox.hidden = false;
+        scoreBox.textContent = `⚠ 评分失败：${err.message || err}`;
+      } finally {
+        evalScoreBtn.disabled = false;
+        evalScoreBtn.textContent = '🎯 评价还原度';
+      }
+    });
+  }
 
   // Real-time Pitch Meter (Autocorrelation)
   const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
