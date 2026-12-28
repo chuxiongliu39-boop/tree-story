@@ -433,7 +433,7 @@
       if (tabHeading) tabHeading.innerHTML = '① 高清原视频谱面（点击放大）<span class="tab-source-badge verified">原视频谱面</span>';
       tabImg.hidden = false;
       tabSvgWrap.hidden = true;
-      tabImg.src = assetUrl(lk.tabImg);
+      tabImg.src = `${assetUrl(lk.tabImg)}?v=2`;
     }
     rhythmSummary.textContent = lk.rhythm.summary;
     rhythmGrids.innerHTML = '';
