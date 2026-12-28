@@ -1354,10 +1354,78 @@
         if (artScore < 65) tips.push('连断/留白感和原曲有点区别，弹完长音注意顺手切音。');
         if (!tips.length) tips.push('律动和音色走向都挺贴原曲，不用强求满分（原曲混有鼓贝斯，75+ 就已经很像了）！');
 
+        // Per-bar diagnostic breakdown (find WHERE to improve, not just a single score!)
+        const barSecPlay = (4 * 60) / (LICKS[idx]?.bpm || 165) / rate;
+        const barSecOrig = (4 * 60) / (LICKS[idx]?.bpm || 165);
+        const leadOrig = LICK_BEAT_OFFSET;
+        const leadPlay = leadOrig / rate;
+        const nBars = Math.max(1, Math.min(8, Math.floor((durCmp - leadPlay) / barSecPlay)));
+        const barDiags = [];
+        for (let bi = 0; bi < nBars; bi++) {
+          const os = leadOrig + bi * barSecOrig;
+          const ms = leadPlay + bi * barSecPlay;
+          const oC = computeChroma12(origRaw, origBuf.sampleRate, os, barSecOrig);
+          const mC = computeChroma12(mineAligned, mineBuf.sampleRate, ms, barSecPlay);
+          const cSim = cosineSim(oC, mC);
+          const bPitch = Math.round(Math.max(20, Math.min(98, 28 + Math.max(0, cSim - 0.25) * 112)));
+
+          const oA = Math.max(0, Math.floor((os / origHop)));
+          const oB = Math.min(oDiff.length, Math.floor(((os + barSecOrig) / origHop)));
+          const mA = Math.max(0, Math.floor((ms / 0.025)));
+          const mB = Math.min(mDiff.length, Math.floor(((ms + barSecPlay) / 0.025)));
+          const bLen = Math.min(oB - oA, mB - mA);
+          let bc = -1, bl = 0;
+          if (bLen > 8) {
+            for (let lag = -6; lag <= 6; lag++) {
+              let dot = 0, na = 0, nb = 0;
+              for (let k = 0; k < bLen; k++) {
+                const j = mA + k + lag;
+                if (j < 0 || j >= mDiff.length) continue;
+                const av = oDiff[oA + k], bv = mDiff[j];
+                dot += av * bv; na += av * av; nb += bv * bv;
+              }
+              const r = (na && nb) ? dot / Math.sqrt(na * nb) : 0;
+              if (r > bc) { bc = r; bl = lag; }
+            }
+          }
+          const bRhy = bLen > 8 ? Math.round(Math.max(20, Math.min(98, 36 + bc * 90))) : rhythmScore;
+          const bLagMs = Math.round(bl * 25);
+
+          // Active ratio inside this bar (catches missed notes / muddy extra notes)
+          const oActSlice = oEnv.subarray(oA, Math.min(oEnv.length, oB));
+          const mActSlice = mEnvS.subarray(mA, Math.min(mEnvS.length, mB));
+          const oR = oActSlice.length ? oActSlice.filter((v) => v > oMax * 0.16).length / oActSlice.length : 0.5;
+          const mR = mActSlice.length ? mActSlice.filter((v) => v > mMax * 0.16).length / mActSlice.length : 0.5;
+          const actDiff = mR - oR; // negative = sparser/missed notes, positive = too busy/not muting
+          const bOverall = Math.round(bRhy * 0.5 + bPitch * 0.5);
+          barDiags.push({ bi, os, bOverall, bRhy, bPitch, bLagMs, actDiff });
+        }
+
+        // Build actionable Top-3 concrete practice issues
+        const issues = [];
+        const sortedByWorst = [...barDiags].sort((a, b) => a.bOverall - b.bOverall);
+        for (const bd of sortedByWorst.slice(0, 3)) {
+          if (bd.bOverall >= 82 && Math.abs(bd.bLagMs) <= 45) continue;
+          const parts = [];
+          if (Math.abs(bd.bLagMs) > 45) parts.push(`拍点偏${bd.bLagMs > 0 ? '晚' : '早'}约 ${Math.abs(bd.bLagMs)}ms`);
+          if (bd.bPitch < 68) parts.push('音高轮廓偏离较大（留意推弦/把位/错音）');
+          if (bd.actDiff < -0.22) parts.push('略空/可能有漏拨或延音断早了');
+          else if (bd.actDiff > 0.22) parts.push('偏满/注意休止拍及时护弦切音');
+          if (!parts.length) parts.push('整体律动还不够贴原曲，降一档速度多磨一遍');
+          issues.push(`<li><strong>第 ${bd.bi + 1} 小节</strong>（${bd.bOverall}）：${parts.join('；')}。</li>`);
+        }
+        if (!issues.length) {
+          issues.push('<li>各小节都比较稳，可以试试直接把速度往上加一档（例如 +0.03x）冲刺！</li>');
+        }
+
+        const chipsHtml = barDiags.map((bd) =>
+          `<button type="button" class="bar-chip ${barClass(bd.bOverall)}" data-seek="${bd.os.toFixed(2)}" title="点击跳到原曲第 ${bd.bi + 1} 小节听">第 ${bd.bi + 1} 小节 · ${bd.bOverall}</button>`
+        ).join('');
+
         scoreBox.hidden = false;
         scoreBox.innerHTML = `
           <div class="score-head">
-            <span><strong>还原度评分：</strong>${verdict}</span>
+            <span><strong>诊断结果：</strong>${verdict}</span>
             <span class="score-total">${total} 分</span>
           </div>
           <div class="score-grid">
@@ -1365,9 +1433,22 @@
             <div class="score-row"><span>音高吻合</span><div class="score-bar"><div class="score-fill ${barClass(pitchScore)}" style="width:${pitchScore}%"></div></div><strong>${pitchScore}</strong></div>
             <div class="score-row"><span>断连动态</span><div class="score-bar"><div class="score-fill ${barClass(artScore)}" style="width:${artScore}%"></div></div><strong>${artScore}</strong></div>
           </div>
-          <p class="score-tip"><strong>建议：</strong>${lagText}；${tips[0]}</p>
-          <p class="score-note">本地声学参考分 ${pbText} · 原曲含鼓/贝斯，所以本评分带人类律动宽容度，适合和自己比进步。</p>
+          <div class="score-bars-strip">${chipsHtml}</div>
+          <ul class="diag-list">${issues.join('')}</ul>
+          <p class="score-note">点上方任意小节标签可跳到原曲对应位置重听 · ${pbText} · ${lagText}</p>
         `;
+        scoreBox.querySelectorAll('.bar-chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            const t = Number(chip.dataset.seek || '0');
+            if (!origAudio) playOriginal();
+            setTimeout(() => {
+              if (origAudio && isFinite(origAudio.duration)) {
+                origAudio.currentTime = Math.min(origAudio.duration, t);
+                if (origAudio.paused) origAudio.play().catch(() => {});
+              }
+            }, 80);
+          });
+        });
       } catch (err) {
         scoreBox.hidden = false;
         scoreBox.textContent = `⚠ 评分失败：${err.message || err}`;
