@@ -128,9 +128,9 @@ window.GUITAR_LICKS = [
           notes: ['(1)延','延','延','延','(1)延','6','7','1','(1)延','延','延','1','4','6','7','1']
         },
         {
-          label: 'Bar 16-17 收尾滑出（共 10 下）',
-          slots: ['tie','sync','down','sync','down','sync','down','sync','tie','tie','tie','sync','tie','sync','down','tie'],
-          notes: ['(1)延','5','7','1','5','4','3','2','(2)延','延','延','3','(3)延','7','滑\\','延']
+          label: 'Bar 16-17 收尾滑出（共 9 下）',
+          slots: ['tie','sync','down','sync','down','sync','down','sync','tie','tie','tie','sync','tie','sync','tie','tie'],
+          notes: ['(1)延','5','7','1','5','4','3','2','(2)延','延','延','3','(3)延','7','(7)滑\\','延']
         },
         {
           label: 'Bar 18 整小节空拍休止（共 0 下）',
