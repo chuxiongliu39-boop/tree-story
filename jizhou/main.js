@@ -668,30 +668,35 @@
     const stepSec = (60 / effectiveBpm()) / 2;
     const scheduleAhead = 0.14;
     let nextTime = ctx.currentTime + 0.08;
-    let step = -8; // 4-beat count-in = 8 eighth-note steps
+    let step = 0;
+    const countSteps = 8; // 4-beat count-in before EVERY loop pass
+    const cycleLen = countSteps + sequence.length;
     playRhythmBtn.textContent = '⏹ 预备 1/4';
 
     const scheduleStep = (sIdx, when) => {
       const delayMs = Math.max(0, (when - ctx.currentTime) * 1000);
-      if (sIdx < 0) {
-        if (sIdx % 2 === 0) {
-          const countNum = Math.floor((sIdx + 8) / 2) + 1;
+      const pos = sIdx % cycleLen;
+      if (pos < countSteps) {
+        if (pos % 2 === 0) {
+          const countNum = Math.floor(pos / 2) + 1;
           woodblock(countNum === 1 ? 1250 : 850, countNum === 1 ? 0.92 : 0.68, 0.065, when);
           const tid = setTimeout(() => {
-            if (mySid === rhythmSessionId) playRhythmBtn.textContent = `⏹ 预备 ${countNum}/4`;
+            if (mySid !== rhythmSessionId) return;
+            rhythmGrids.querySelectorAll('.r-cell').forEach((c) => c.classList.remove('active'));
+            playRhythmBtn.textContent = `⏹ 预备 ${countNum}/4`;
           }, delayMs);
           rhythmUiTimers.push(tid);
         }
         return;
       }
-      const item = sequence[sIdx % sequence.length];
+      const item = sequence[pos - countSteps];
       if (item.kind === 'down') woodblock(1100, 0.88, 0.065, when);
       else if (item.kind === 'sync') woodblock(1500, 0.92, 0.065, when);
       else if (rhythmPulseChk.checked && item.ci % 2 === 0) woodblock(520, 0.45, 0.05, when);
 
       const tid = setTimeout(() => {
         if (mySid !== rhythmSessionId) return;
-        if (sIdx === 0) playRhythmBtn.textContent = '⏹ 停止节奏示范';
+        if (pos === countSteps) playRhythmBtn.textContent = '⏹ 停止节奏示范';
         rhythmGrids.querySelectorAll('.r-cell').forEach((c) => c.classList.remove('active'));
         item.cell.classList.add('active');
       }, delayMs);
