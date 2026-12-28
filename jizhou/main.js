@@ -33,6 +33,7 @@
   let lastSyncBeat = -1;
   let rhythmTimer = null;
   let lastRhythmRows = null;
+  let selectedRhythmRows = new Set();
   const LICK_BEAT_OFFSET = 0.141; // Measured directly on sliced lick-0/1/2.mp3 (0.139s/0.141s/0.143s) at 165.0 BPM
   let syncOffsetMs = Number(localStorage.getItem('jizhou_sync_off_ms') || '0');
 
@@ -422,6 +423,8 @@
     });
 
     // Step 2 (supports both video TAB image and AI-transcribed auto-svg)
+    selectedRhythmRows = new Set();
+    lk.rhythm.bars.forEach((b, bi) => { if (!b.restOnly) selectedRhythmRows.add(bi); });
     const mode = lk.tabMode || (lk.tabImg ? 'image' : 'auto-svg');
     if (mode === 'auto-svg' && lk.tabData) {
       const pct = Math.round((lk.tabData.confidence || 0) * 100);
@@ -438,6 +441,14 @@
     rhythmSummary.textContent = lk.rhythm.summary;
     rhythmGrids.innerHTML = '';
     const labels = ['1','&','2','&','3','&','4','&','1','&','2','&','3','&','4','&'];
+    const updateRhythmBtnLabel = () => {
+      if (rhythmTimer) return;
+      const totalPlayable = lk.rhythm.bars.filter((b) => !b.restOnly).length;
+      const selCount = selectedRhythmRows.size;
+      playRhythmBtn.textContent = (selCount > 0 && selCount < totalPlayable)
+        ? `🥁 连播已选 ${selCount} 行 (C)`
+        : '🥁 连播全部行 (C)';
+    };
     lk.rhythm.bars.forEach((row, rIdx) => {
       const wrap = document.createElement('div');
       if (row.restOnly) {
@@ -446,7 +457,10 @@
         return;
       }
       const headHtml = `<div class="r-row-label" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <span>${row.label}</span>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" class="row-sel-chk" data-row="${rIdx}" ${selectedRhythmRows.has(rIdx) ? 'checked' : ''} style="width:14px;height:14px;cursor:pointer;" />
+          <span>${row.label}</span>
+        </label>
         <button class="btn tiny row-play-btn" data-row="${rIdx}" type="button">▶ 只听这行</button>
       </div>`;
       const cellsHtml = row.slots.map((cls, ci) => {
@@ -456,9 +470,15 @@
       }).join('');
       const colCls = row.slots.length <= 8 ? `r-cells cols-${row.slots.length}` : 'r-cells';
       wrap.innerHTML = `${headHtml}<div class="${colCls}">${cellsHtml}</div>`;
+      wrap.querySelector('.row-sel-chk').addEventListener('change', (e) => {
+        if (e.target.checked) selectedRhythmRows.add(rIdx);
+        else selectedRhythmRows.delete(rIdx);
+        updateRhythmBtnLabel();
+      });
       wrap.querySelector('.row-play-btn').addEventListener('click', () => playRhythmRows([rIdx]));
       rhythmGrids.appendChild(wrap);
     });
+    updateRhythmBtnLabel();
 
     theoryPos.textContent = `把位：${lk.position}`;
     theoryText.textContent = lk.theory;
@@ -652,7 +672,12 @@
     }
     rhythmUiTimers.forEach((id) => clearTimeout(id));
     rhythmUiTimers = [];
-    playRhythmBtn.textContent = '🥁 连播全部行 (C)';
+    const bars = LICKS[idx]?.rhythm?.bars || [];
+    const totalPlayable = bars.filter((b) => !b.restOnly).length;
+    const selCount = selectedRhythmRows.size;
+    playRhythmBtn.textContent = (selCount > 0 && selCount < totalPlayable)
+      ? `🥁 连播已选 ${selCount} 行 (C)`
+      : '🥁 连播全部行 (C)';
     rhythmGrids.querySelectorAll('.r-cell').forEach((c) => c.classList.remove('active'));
   }
 
@@ -740,8 +765,10 @@
       stopRhythmPlay();
       return;
     }
-    const allIndices = LICKS[idx].rhythm.bars.map((_, i) => i);
-    playRhythmRows(allIndices);
+    const bars = LICKS[idx].rhythm.bars;
+    const picked = [...selectedRhythmRows].filter((ri) => bars[ri] && !bars[ri].restOnly).sort((a, b) => a - b);
+    const targetRows = picked.length ? picked : bars.map((_, i) => i).filter((i) => !bars[i].restOnly);
+    playRhythmRows(targetRows);
   });
 
   // Step 3: Lick-specific rhythm hit trainer (supports single row or all rows combined: tapRowIdx === -1)
