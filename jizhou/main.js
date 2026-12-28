@@ -655,9 +655,19 @@
       bars[ri].slots.forEach((kind, ci) => sequence.push({ kind, cell: cells[ci], ci }));
     });
     const stepMs = (60000 / effectiveBpm()) / 2;
-    let step = 0;
+    let step = -8; // 4-beat count-in = 8 eighth-note steps
     playRhythmBtn.textContent = '⏹ 停止节奏示范';
     const run = () => {
+      if (step < 0) {
+        if (step % 2 === 0) {
+          const countNum = Math.floor((step + 8) / 2) + 1;
+          woodblock(countNum === 1 ? 1250 : 850, countNum === 1 ? 0.92 : 0.68, 0.065);
+          playRhythmBtn.textContent = `⏹ 预备 ${countNum}/4`;
+        }
+        step++;
+        return;
+      }
+      if (step === 0) playRhythmBtn.textContent = '⏹ 停止节奏示范';
       const item = sequence[step % sequence.length];
       rhythmGrids.querySelectorAll('.r-cell').forEach((c) => c.classList.remove('active'));
       item.cell.classList.add('active');
@@ -1491,6 +1501,7 @@
     const k = e.key.toLowerCase();
     if (k === 'p') { e.preventDefault(); playOrigBtn.click(); }
     else if (k === 'r') { e.preventDefault(); restartOrigBtn.click(); }
+    else if (k === 'c') { e.preventDefault(); playRhythmBtn.click(); }
     else if (e.key === 'ArrowLeft' && idx > 0) { idx -= 1; render(); }
     else if (e.key === 'ArrowRight' && idx < LICKS.length - 1) { idx += 1; render(); }
   });

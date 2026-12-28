@@ -63,7 +63,7 @@
     <div class="seek-row">
       <input id="orig-seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="原曲播放进度" />
       <span id="orig-time" class="seek-time">0.0s / 0.0s</span>
-      <span class="kbd-hint">快捷键：<code>P</code> 播/停 · <code>R</code> 重播 · <code>←/→</code> 换句</span>
+      <span class="kbd-hint">快捷键：<code>P</code> 播/停 · <code>R</code> 重播 · <code>C</code> 连播节奏 · <code>←/→</code> 换句</span>
     </div>
   </section>
 
@@ -88,7 +88,7 @@
               <input id="rhythm-pulse-chk" type="checkbox" />
               <span>叠加底拍节拍器</span>
             </label>
-            <button id="play-rhythm-btn" class="btn tiny primary" type="button">🥁 连播全部行</button>
+            <button id="play-rhythm-btn" class="btn tiny primary" type="button" title="快捷键：C">🥁 连播全部行 (C)</button>
           </div>
         </div>
         <p id="rhythm-summary" class="sub-desc"></p>
@@ -270,6 +270,6 @@
 </div>
 
 <script src="data.js?v=11"></script>
-<script src="main.js?v=25"></script>
+<script src="main.js?v=26"></script>
 </body>
 </html>
