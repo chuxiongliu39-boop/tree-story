@@ -123,9 +123,9 @@ window.GUITAR_LICKS = [
           notes: ['(1)延','5','1','5','4','3','1','2','(2)延','3','2','1','7','3','7','1']
         },
         {
-          label: 'Bar 16-17 收尾滑出（共 9 下）',
-          slots: ['tie','sync','down','sync','down','sync','down','sync','tie','tie','tie','sync','tie','sync','tie','tie'],
-          notes: ['(1)延','5','7','1','5','4','3','2','(2)延','延','延','3','(3)延','7','(7)滑','延']
+          label: 'Bar 16-17 收尾滑出（共 10 下）',
+          slots: ['tie','sync','down','sync','down','sync','down','sync','tie','tie','tie','sync','tie','sync','down','tie'],
+          notes: ['(1)延','5','7','1','5','4','3','2','(2)延','延','延','3','(3)延','7','滑\\','延']
         }
       ],
       tapPattern: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5]
@@ -353,8 +353,8 @@ window.GUITAR_LICKS = [
           notes: ['(1)延','延','延','延','6','#4','3','H#4','(2)延','延','延','延','(2)延','3','#4','3']
         },
         {
-          label: 'Bar 57-58 长延音推弦收尾（0 新拨）',
-          slots: ['tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie'],
+          label: 'Bar 57-58 长延音推弦收尾（共 1 下：结尾推全音）',
+          slots: ['tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','sync'],
           notes: ['(2)延','延','延','延','延','延','延','延','(2)延','延','延','延','延','延','延','↑full']
         }
       ],
