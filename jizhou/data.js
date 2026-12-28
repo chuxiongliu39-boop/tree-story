@@ -110,12 +110,12 @@ window.GUITAR_LICKS = [
     audio: 'audio/lick-2.mp3',
     tabImg: 'tabs/tab-2.jpg',
     rhythm: {
-      summary: '严格区分带括号延音（不拨）与实音：Bar 10 开头 1 延 2 拍半后拨 6 7 1；Bar 11–13 跨小节 (13)/(15) 不拨，后面连续八分实音；Bar 17 结尾 (15)/(12) 全是延音，只拨 3 和 7。',
+      summary: '已逐小节核对原谱补齐完整 9 小节（Bar 10–18 = 36 拍，对齐音频 35.5 拍）：Bar 11 开头 (1) 是四分延音；Bar 14–15 与 Bar 18 休止拍全部补齐，不再跳过小节。',
       bars: [
         {
-          label: 'Bar 10-11 起句与八分跑动（共 11 下）',
-          slots: ['down','tie','tie','tie','tie','sync','down','sync','tie','sync','down','sync','down','sync','down','sync'],
-          notes: ['1','延','延','延','(1)延','6','7','1','(1)延','5','1','5','5','4','3','1']
+          label: 'Bar 10-11 起句与八分跑动（共 10 下）',
+          slots: ['down','tie','tie','tie','tie','sync','down','sync','tie','tie','down','sync','down','sync','down','sync'],
+          notes: ['1','延','延','延','(1)延','6','7','1','(1)延','延','5','1','5','4','3','1']
         },
         {
           label: 'Bar 12-13 连续八分（共 14 下）',
@@ -123,9 +123,19 @@ window.GUITAR_LICKS = [
           notes: ['(1)延','5','1','5','4','3','1','2','(2)延','3','2','1','7','3','7','1']
         },
         {
+          label: 'Bar 14-15 延音重起与爬升（共 8 下）',
+          slots: ['tie','tie','tie','tie','tie','sync','down','sync','tie','tie','tie','sync','down','sync','down','sync'],
+          notes: ['(1)延','延','延','延','(1)延','6','7','1','(1)延','延','延','1','4','6','7','1']
+        },
+        {
           label: 'Bar 16-17 收尾滑出（共 10 下）',
           slots: ['tie','sync','down','sync','down','sync','down','sync','tie','tie','tie','sync','tie','sync','down','tie'],
           notes: ['(1)延','5','7','1','5','4','3','2','(2)延','延','延','3','(3)延','7','滑\\','延']
+        },
+        {
+          label: 'Bar 18 整小节空拍休止（共 0 下）',
+          slots: ['rest','rest','rest','rest','rest','rest','rest','rest'],
+          notes: ['休','','休','','休','','休','']
         }
       ],
       tapPattern: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5]

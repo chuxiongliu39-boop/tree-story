@@ -26,16 +26,14 @@
       },
       {
         "lick": 3,
-        "status": "FAIL",
+        "status": "PASS",
         "audioSec": 13.052,
         "audioBeats": 35.5,
-        "gridBeats": 24.0,
-        "hits": 34,
-        "density": 1.42,
+        "gridBeats": 36.0,
+        "hits": 42,
+        "density": 1.17,
         "rms": 0.2414,
-        "issues": [
-          "M3_GRID_LEN(grid=24.0b,audio=35.5b,diff=11.5b)"
-        ]
+        "issues": []
       },
       {
         "lick": 4,
@@ -95,8 +93,8 @@
         "audioSec": 14.153,
         "audioBeats": 38.53,
         "gridBeats": 16.0,
-        "hits": 7,
-        "density": 0.44,
+        "hits": 8,
+        "density": 0.5,
         "rms": 0.2314,
         "issues": [
           "M3_GRID_LEN(grid=16.0b,audio=38.5b,diff=22.5b)"
