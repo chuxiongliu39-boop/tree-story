@@ -4,14 +4,16 @@
     "licks": [
       {
         "lick": 1,
-        "status": "PASS",
+        "status": "FAIL",
         "audioSec": 6.786,
         "audioBeats": 18.27,
         "gridBeats": 18.0,
         "hits": 15,
         "density": 0.83,
         "rms": 0.2209,
-        "issues": []
+        "issues": [
+          "M9_WARN(DECAY_HIT@Bar 3-4 延音推进[6](j=-0.06,r=0.09))"
+        ]
       },
       {
         "lick": 2,
@@ -26,14 +28,16 @@
       },
       {
         "lick": 3,
-        "status": "PASS",
+        "status": "FAIL",
         "audioSec": 13.052,
         "audioBeats": 35.5,
         "gridBeats": 36.0,
         "hits": 41,
         "density": 1.14,
         "rms": 0.2414,
-        "issues": []
+        "issues": [
+          "M9_WARN(DECAY_HIT@Bar 10-11 起句与八分跑动[6](j=-0.05,r=0.10); DECAY_HIT@Bar 14-15 延音重起与爬升[6](j=-0.02,r=0.10); DECAY_HIT@Bar 16-17 收尾滑出[13](j=-0.02,r=0.11))"
+        ]
       },
       {
         "lick": 4,
@@ -45,19 +49,21 @@
         "density": 0.47,
         "rms": 0.2136,
         "issues": [
-          "M9_WARN(NO_AUDIO@Bar 21-22 F → Dm7[13]; NO_AUDIO@Bar 21-22 F → Dm7[14])"
+          "M9_WARN(DECAY_HIT@Bar 19-20 Am7 → F[13](j=-0.04,r=0.03); NO_AUDIO@Bar 21-22 F → Dm7[13]; NO_AUDIO@Bar 21-22 F → Dm7[14]; DECAY_HIT@Bar 23-24 Dm7 → G[13](j=-0.02,r=0.03))"
         ]
       },
       {
         "lick": 5,
-        "status": "PASS",
+        "status": "FAIL",
         "audioSec": 11.986,
         "audioBeats": 32.57,
         "gridBeats": 32.0,
         "hits": 8,
         "density": 0.25,
         "rms": 0.2219,
-        "issues": []
+        "issues": [
+          "M9_WARN(DECAY_HIT@Bar 27-28 (Am7)延 → F[13](j=-0.02,r=0.06))"
+        ]
       },
       {
         "lick": 6,
@@ -65,8 +71,8 @@
         "audioSec": 11.986,
         "audioBeats": 32.57,
         "gridBeats": 32.0,
-        "hits": 26,
-        "density": 0.81,
+        "hits": 25,
+        "density": 0.78,
         "rms": 0.246,
         "issues": []
       },
@@ -87,8 +93,8 @@
         "audioSec": 14.153,
         "audioBeats": 38.53,
         "gridBeats": 38.0,
-        "hits": 24,
-        "density": 0.63,
+        "hits": 23,
+        "density": 0.61,
         "rms": 0.2314,
         "issues": []
       }

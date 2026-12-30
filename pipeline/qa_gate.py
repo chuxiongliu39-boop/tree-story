@@ -203,6 +203,8 @@ def audit_song(
                 for (r_att, jump), (rl, si, s) in zip(slot_attacks, slot_meta):
                     if s in ('down', 'sync') and r_att < max(0.025, med_att * 0.30):
                         m9_suspects.append(f'NO_AUDIO@{rl}[{si}]')
+                    elif s in ('down', 'sync') and jump < -0.008 and r_att < med_att * 0.75:
+                        m9_suspects.append(f'DECAY_HIT@{rl}[{si}](j={jump:+.2f},r={r_att:.2f})')
                     elif s == 'tie' and jump > max(0.055, med_att * 0.45):
                         m9_suspects.append(f'ATTACK_ON_TIE@{rl}[{si}](+{jump:.2f})')
             if m9_suspects:

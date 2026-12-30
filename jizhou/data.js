@@ -284,9 +284,9 @@ window.GUITAR_LICKS = [
       summary: '完整覆盖 8 小节（Bar 35–42 = 32 拍，对齐音频 32.6 拍）：全部带括号延音不响，仅实音与推弦/滑音发声。',
       bars: [
         {
-          label: 'Bar 35-36 副歌起句（共 6 下）',
-          slots: ['tie','tie','tie','sync','tie','tie','tie','tie','down','sync','down','sync','tie','tie','down','tie'],
-          notes: ['(1)延','延','延','1','(1)延','延','延','延','7','滑2','1','5','(5)延','延','5','延']
+          label: 'Bar 35-36 副歌起句（共 5 下）',
+          slots: ['tie','tie','tie','sync','tie','tie','tie','tie','down','tie','down','sync','tie','tie','tie','sync'],
+          notes: ['(1)延','延','延','1','(1)延','延','延','延','7','延','滑2','1','(1)延','延','延','5']
         },
         {
           label: 'Bar 37-38 全音推弦（共 7 下）',
@@ -405,13 +405,13 @@ window.GUITAR_LICKS = [
         },
         {
           label: 'Bar 53-54 滑音推进（共 8 下）',
-          slots: ['down','tie','tie','sync','tie','sync','tie','sync','tie','tie','down','tie','down','sync','down','tie'],
-          notes: ['滑3','延','延','4','(4)延','5','(5)延','5','(5)延','延','5','延','3','#4','5','延']
+          slots: ['down','tie','tie','sync','tie','sync','tie','sync','tie','tie','tie','tie','down','sync','down','sync'],
+          notes: ['滑3','延','延','4','(4)延','5','(5)延','5','(5)延','延','延','延','5','3','#4','5']
         },
         {
-          label: 'Bar 55-56 冲顶蓄力（共 8 下）',
-          slots: ['tie','tie','down','sync','down','sync','tie','tie','tie','tie','down','sync','down','sync','tie','tie'],
-          notes: ['(5)延','延','5','1','5','2','(2)延','延','延','延','2','2','5','2','(2)延','延']
+          label: 'Bar 55-56 冲顶蓄力（共 7 下）',
+          slots: ['tie','tie','tie','tie','down','sync','down','sync','tie','tie','tie','tie','tie','sync','down','sync'],
+          notes: ['(5)延','延','延','延','5','1','5','2','(2)延','延','延','延','(2)延','2','5','2']
         },
         {
           label: 'Bar 57-58 长延音推弦收尾（共 1 下：结尾推全音）',
