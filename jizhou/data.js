@@ -168,14 +168,14 @@ window.GUITAR_LICKS = [
   {
     id: 3,
     title: 'Lick 4 · B1 开放和弦琶音前段',
-    bars: 'Bar 19–26',
+    bars: 'Bar 19–26前半',
     bpm: 165,
     position: '0–3 品开放把位',
     audio: 'audio/lick-3.mp3',
     tabImg: 'tabs/tab-3.jpg',
     tabBars: [18, 30],
     rhythm: {
-      summary: '完整覆盖 8 小节（Bar 19–26 = 32 拍，对齐音频 32.6 拍）：和弦长延音全部标为 tie，仅实拨和弦与 2 弦过门音发声。',
+      summary: '停在 Bar 26 E7 延音收口（不抢 B2 开头的 Am7 弱起）：和弦长延音全部标为 tie，仅实拨和弦与 2 弦过门音发声。',
       bars: [
         {
           label: 'Bar 19-20 Am7 → F（共 5 下）',
@@ -193,14 +193,14 @@ window.GUITAR_LICKS = [
           notes: ['(Dm7)延','延','延','延','延','延','延','延','(Dm7)延','延','延','延','4','3','4','G']
         },
         {
-          label: 'Bar 25-26 (G)延 → E → Am7（共 2 下）',
-          slots: ['tie','tie','tie','tie','tie','tie','tie','tie','down','tie','tie','tie','tie','tie','tie','sync'],
-          notes: ['(G)延','延','延','延','延','延','延','延','E','延','延','延','延','延','(E)延','Am7']
+          label: 'Bar 25-26前半 (G)延 → E7 收口（共 1 下）',
+          slots: ['tie','tie','tie','tie','tie','tie','tie','tie','down','tie','tie','tie','tie','tie'],
+          notes: ['(G)延','延','延','延','延','延','延','延','E7','延','延','延','延','延']
         }
       ],
       tapPattern: [0, 4, 5, 5.5, 6, 6.5, 7, 7.5]
     },
-    theory: '经典 C 大调抒情进行：Am7 → Fmaj7 → Dm7 → G → Em7，右手用轻微琶音扫弦（带向上箭头）弹出通透感，同时用单音 1-0-1 串起顶部旋律。',
+    theory: '经典 C 大调抒情进行：Am7 → Fadd9 → Dm7 → G → E7（3弦1品 G# 导音），右手用轻微琶音扫弦（带向上箭头）弹出通透感，同时用单音 1-0-1 串起顶部旋律。',
     fretboard: {
       startFret: 0, endFret: 4,
       notes: [
@@ -208,6 +208,7 @@ window.GUITAR_LICKS = [
         { s: 2, f: 1, deg: '1', root: true },
         { s: 2, f: 0, deg: '7' },
         { s: 3, f: 0, deg: '5' },
+        { s: 3, f: 1, deg: '#5' },
         { s: 3, f: 2, deg: '6' },
         { s: 4, f: 2, deg: '3' },
         { s: 4, f: 3, deg: '4' },
@@ -220,20 +221,25 @@ window.GUITAR_LICKS = [
       '这里可以切换琴桥/琴颈拾音器或稍微关小吉他音量钮，让音色变清亮（跟视频里一样）。'
     ],
     bendTarget: null,
-    variation: '遮住谱子，只按 Am7 → Fmaj7 → Dm7 → G → Em 的顺序，自己加入 2弦 1-0-1 过门弹一遍。'
+    variation: '遮住谱子，只按 Am7 → Fadd9 → Dm7 → G → E7 的顺序，自己加入 2弦 1-0-1 过门弹一遍。'
   },
   {
     id: 4,
     title: 'Lick 5 · B2 开放和弦推进（停在进 Solo 前）',
-    bars: 'Bar 27–34前半',
+    bars: 'Bar 26尾–34前半',
     bpm: 165,
     position: '0–3 品开放把位 → 准备冲 13 品',
     audio: 'audio/lick-4.mp3',
     tabImg: 'tabs/tab-4.jpg',
-    tabBars: [27, 36],
+    tabBars: [26, 36],
     rhythm: {
-      summary: '停在 Bar 34 第 4 拍休止口（不抢 Solo 的第一个音 13 品）：六线谱所有带括号延音一律为 tie 不响，仅实拨和弦与单音发声。',
+      summary: '从 Bar 26 尾拍 Am7 弱起完整起步，停在 Bar 34 第 4 拍休止口（不抢 Solo 的第一个音 13 品）：六线谱所有带括号延音一律为 tie 不响。',
       bars: [
+        {
+          label: 'Bar 26 尾拍弱起 · Am7（共 1 下：Am7）',
+          slots: ['rest','sync'],
+          notes: ['休','Am7']
+        },
         {
           label: 'Bar 27-28 (Am7)延 → F（共 4 下）',
           slots: ['tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','down','sync','down','sync'],
@@ -271,7 +277,7 @@ window.GUITAR_LICKS = [
       ]
     },
     techniques: [
-      '第 34 小节第 3 拍休止后，立刻把左手快速平滑移动到 2弦13品，眼睛提前看 12 品双点标记定位！',
+      '第 34 小节第 4 拍休止后，立刻把左手快速平滑移动到 2弦13品，眼睛提前看 12 品双点标记定位！',
       '如果之前调小了音量/切了清音，在 Bar 34 休止拍切回主音失真通道。'
     ],
     bendTarget: null,
@@ -325,8 +331,10 @@ window.GUITAR_LICKS = [
         { s: 2, f: 13, deg: '1', root: true },
         { s: 2, f: 12, deg: '7' },
         { s: 2, f: 11, deg: '#6' },
+        { s: 2, f: 10, deg: '6' },
         { s: 2, f: 8, deg: '5' },
         { s: 3, f: 10, deg: '4' },
+        { s: 3, f: 7, deg: '2' },
         { s: 1, f: 10, deg: '2' },
         { s: 1, f: 8, deg: '1', root: true },
         { s: 1, f: 7, deg: '7' }
@@ -343,14 +351,14 @@ window.GUITAR_LICKS = [
   {
     id: 6,
     title: 'Lick 7 · C2 副歌高潮推弦爬升',
-    bars: 'Bar 42尾–50',
+    bars: 'Bar 42尾–50前半',
     bpm: 165,
     position: '12–22 品高把位大爬升',
     audio: 'audio/lick-6.mp3',
     tabImg: 'tabs/tab-6.jpg',
     tabBars: [42, 50],
     rhythm: {
-      summary: '从 Bar 42 尾拍弱起（14-12 = 6 7 双十六分）完整进入高潮，一直覆盖到 Bar 50，不再把起音拆在上一句尾巴。',
+      summary: '从 Bar 42 尾拍弱起（14-12 = 6·7）完整进入高潮，停在 Bar 50 第 4 拍休止口（不抢尾声 Bar 50 4& 的 3弦17品）。',
       bars: [
         {
           label: 'Bar 42 尾拍弱起 · 进高潮（共 1 下：6·7）',
@@ -365,7 +373,7 @@ window.GUITAR_LICKS = [
         {
           label: 'Bar 45-46 爬升与19品半音推（共 6 下）',
           slots: ['down','tie','tie','sync','tie','sync','tie','tie','down','tie','tie','sync','tie','sync','tie','tie'],
-          notes: ['滑4','延','延','5','(5)延','6','(6)延','延','7↑','延','延','7','(7)延','7↑','(7)延','延']
+          notes: ['滑4','延','延','5','(5)延','6','(6)延','延','7↑','延','延','7','(7)↑','7','(7)延','延']
         },
         {
           label: 'Bar 47-48 #6 呼应（共 7 下）',
@@ -373,9 +381,9 @@ window.GUITAR_LICKS = [
           notes: ['#6','延','延','5','(5)延','延','延','延','4','延','#6','5','(5)延','4','(4)延','5']
         },
         {
-          label: 'Bar 49-50 冲22品推弦（共 10 下）',
-          slots: ['down','tie','down','sync','tie','sync','tie','sync','tie','sync','down','tie','down','sync','rest','sync'],
-          notes: ['6','延','6','7','(7)延','1','(1)延','2','(2)延','2↑','2','延','1','2','休','6']
+          label: 'Bar 49-50前半 冲22品推弦（共 9 下）',
+          slots: ['down','tie','down','sync','tie','sync','tie','sync','tie','sync','down','tie','down','sync'],
+          notes: ['6','延','6','7','(7)延','1','(1)延','2','(2)延','2↑','2','延','1','2']
         }
       ],
       tapPattern: [0, 1.5, 2, 4, 4.5, 5, 5.5, 6, 6.5]
@@ -386,6 +394,7 @@ window.GUITAR_LICKS = [
       notes: [
         { s: 2, f: 13, deg: '1', root: true },
         { s: 2, f: 15, deg: '2' },
+        { s: 2, f: 18, deg: '4' },
         { s: 1, f: 12, deg: '3' },
         { s: 1, f: 13, deg: '4' },
         { s: 1, f: 15, deg: '5' },
@@ -399,7 +408,7 @@ window.GUITAR_LICKS = [
     techniques: [
       '重点推弦 1：Bar 46 的 1弦19品 连续两次 1/2 半音推弦（B5 → C6），高把位弦张力大，用三指并拢稳稳推上去。',
       '重点推弦 2：Bar 50 的 1弦22品 full 全音推弦（D6 → E6），推完立刻释放接 22-20-22。',
-      'Bar 43 的 2弦 13→15 和 Bar 45 的 1弦 12→13 滑音要干净利落。'
+      'Bar 43 的 1弦 13→15 和 Bar 45 的 1弦 12→13 滑音要干净利落。'
     ],
     bendTarget: { label: '1弦19品 半音推弦 (B5 → C6)', note: 'C6', hz: 1046.50 },
     variation: '先 0.75x 练稳 Bar 46（19品 1/2 推）和 Bar 50（22品 full 推），两个推弦幅度不同（半音 vs 全音），一定用音准表校准肌肉记忆！'
@@ -407,24 +416,29 @@ window.GUITAR_LICKS = [
   {
     id: 7,
     title: 'Lick 8 · C3 超高把位尾声冲顶',
-    bars: 'Bar 51–58',
+    bars: 'Bar 50尾–58',
     bpm: 165,
     position: '17–22 品超高把位',
     audio: 'audio/lick-7.mp3',
     tabImg: 'tabs/tab-7.jpg',
     tabBars: [50, 58],
     rhythm: {
-      summary: '完整覆盖尾声 8 小节 + 收尾衰减（Bar 51–58 = 36 拍，对齐音频 38.5 拍）：严格区分带括号延音与结尾推全音。',
+      summary: '从 Bar 50 尾拍弱起（3弦17品 = 1）完整进入尾声，一直覆盖到 Bar 58 推全音与尾音衰减。',
       bars: [
+        {
+          label: 'Bar 50 尾拍弱起 · 进尾声（共 1 下：1）',
+          slots: ['rest','sync'],
+          notes: ['休','1']
+        },
         {
           label: 'Bar 51-52 超高把位延音（共 7 下）',
           slots: ['tie','tie','tie','tie','down','sync','down','sync','tie','tie','tie','tie','tie','sync','down','sync'],
-          notes: ['(1)延','延','延','延','6','#4','3','H#4','(2)延','延','延','延','(2)延','3','#4','3']
+          notes: ['(1)延','延','延','延','1','6','5','H2','(2)延','延','延','延','(2)延','5','2','5']
         },
         {
           label: 'Bar 53-54 滑音推进（共 8 下）',
           slots: ['down','tie','tie','sync','tie','sync','tie','sync','tie','tie','tie','tie','down','sync','down','sync'],
-          notes: ['滑3','延','延','4','(4)延','5','(5)延','5','(5)延','延','延','延','5','3','#4','5']
+          notes: ['滑3','延','延','4','(4)延','5','(5)延','5','(5)延','延','延','延','5','1','2','5']
         },
         {
           label: 'Bar 55-56 冲顶蓄力（共 7 下）',
@@ -445,24 +459,24 @@ window.GUITAR_LICKS = [
       ],
       tapPattern: [0.5, 2.5, 3, 4, 5.5, 6, 7]
     },
-    theory: '全部在 17–22 品超高把位收尾（C 大调高八度音区），Bar 51–52 穿插 2弦17-19 击弦（Hammer-on），Bar 53 用 19→21 滑音接回 18-20，最后在 22 品推全音（D6→E6）辉煌结束。',
+    theory: '全部在 17–22 品超高把位收尾（C 大调高八度音区），Bar 51 尾拍穿插 3弦17-19 击弦（Hammer-on），Bar 53 用 3弦 19→21 滑音接回 2弦 18-20，最后在 1弦22品推全音（D6→E6）辉煌结束。',
     fretboard: {
       startFret: 17, endFret: 22,
       notes: [
-        { s: 1, f: 17, deg: '6' },
-        { s: 1, f: 18, deg: '#6' },
         { s: 1, f: 20, deg: '1', root: true },
         { s: 1, f: 22, deg: '2' },
-        { s: 2, f: 17, deg: '3' },
-        { s: 2, f: 19, deg: '#4' },
+        { s: 2, f: 18, deg: '4' },
         { s: 2, f: 20, deg: '5' },
+        { s: 3, f: 17, deg: '1', root: true },
         { s: 3, f: 19, deg: '2' },
-        { s: 3, f: 21, deg: '3' }
+        { s: 3, f: 21, deg: '3' },
+        { s: 4, f: 17, deg: '5' },
+        { s: 4, f: 19, deg: '6' }
       ]
     },
     techniques: [
-      'Bar 51 的 1弦17品是“空半拍”后反拍进入，心里先数稳“1”再拨弦！',
-      'Bar 52 有 2弦 17-19 击弦（H），Bar 53 有 3弦 19→21 滑音（sl.）。',
+      'Bar 50 尾拍 4& 的 3弦17品是“空半拍”后反拍进入，心里先数稳第 4 拍休止再拨弦！',
+      'Bar 51 尾拍有 3弦 17-19 击弦（H），Bar 53 有 3弦 19→21 滑音（sl.）。',
       '结尾 Bar 58 在 1弦22品 做一个干脆的 full 全音推弦（D6 → E6）后立刻切音收尾。'
     ],
     bendTarget: { label: '1弦22品 结尾全音推弦 (D6 → E6)', note: 'E6', hz: 1318.51 },

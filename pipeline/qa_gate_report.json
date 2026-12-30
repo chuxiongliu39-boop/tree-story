@@ -1,19 +1,18 @@
 {
   "jizhou": {
-    "status": "FAIL",
+    "status": "PASS",
     "licks": [
       {
         "lick": 1,
-        "status": "FAIL",
+        "status": "PASS",
         "audioSec": 6.786,
         "audioBeats": 18.27,
         "gridBeats": 18.0,
         "hits": 15,
         "density": 0.83,
         "rms": 0.2209,
-        "issues": [
-          "M9_WARN(DECAY_HIT@Bar 3-4 延音推进[6](j=-0.06,r=0.09))"
-        ]
+        "issues": [],
+        "warnings": []
       },
       {
         "lick": 2,
@@ -24,46 +23,44 @@
         "hits": 19,
         "density": 1.06,
         "rms": 0.2332,
-        "issues": []
+        "issues": [],
+        "warnings": []
       },
       {
         "lick": 3,
-        "status": "FAIL",
+        "status": "PASS",
         "audioSec": 13.052,
         "audioBeats": 35.5,
         "gridBeats": 36.0,
         "hits": 41,
         "density": 1.14,
         "rms": 0.2414,
-        "issues": [
-          "M9_WARN(DECAY_HIT@Bar 10-11 起句与八分跑动[6](j=-0.05,r=0.10); DECAY_HIT@Bar 14-15 延音重起与爬升[6](j=-0.02,r=0.10); DECAY_HIT@Bar 16-17 收尾滑出[13](j=-0.02,r=0.11))"
-        ]
+        "issues": [],
+        "warnings": []
       },
       {
         "lick": 4,
-        "status": "FAIL",
-        "audioSec": 11.986,
-        "audioBeats": 32.57,
-        "gridBeats": 32.0,
-        "hits": 15,
-        "density": 0.47,
-        "rms": 0.2136,
-        "issues": [
-          "M9_WARN(DECAY_HIT@Bar 19-20 Am7 → F[13](j=-0.04,r=0.03); NO_AUDIO@Bar 21-22 F → Dm7[13]; NO_AUDIO@Bar 21-22 F → Dm7[14]; DECAY_HIT@Bar 23-24 Dm7 → G[13](j=-0.02,r=0.03))"
-        ]
+        "status": "PASS",
+        "audioSec": 11.53,
+        "audioBeats": 31.32,
+        "gridBeats": 31.0,
+        "hits": 14,
+        "density": 0.45,
+        "rms": 0.2041,
+        "issues": [],
+        "warnings": []
       },
       {
         "lick": 5,
-        "status": "FAIL",
-        "audioSec": 11.559,
-        "audioBeats": 31.4,
-        "gridBeats": 31.0,
-        "hits": 7,
-        "density": 0.23,
-        "rms": 0.2128,
-        "issues": [
-          "M9_WARN(DECAY_HIT@Bar 27-28 (Am7)延 → F[13](j=-0.02,r=0.06))"
-        ]
+        "status": "PASS",
+        "audioSec": 11.923,
+        "audioBeats": 32.4,
+        "gridBeats": 32.0,
+        "hits": 8,
+        "density": 0.25,
+        "rms": 0.2113,
+        "issues": [],
+        "warnings": []
       },
       {
         "lick": 6,
@@ -74,55 +71,56 @@
         "hits": 24,
         "density": 0.75,
         "rms": 0.2258,
-        "issues": []
+        "issues": [],
+        "warnings": []
       },
       {
         "lick": 7,
         "status": "PASS",
-        "audioSec": 12.321,
-        "audioBeats": 33.49,
-        "gridBeats": 33.0,
-        "hits": 32,
+        "audioSec": 11.963,
+        "audioBeats": 32.51,
+        "gridBeats": 32.0,
+        "hits": 31,
         "density": 0.97,
-        "rms": 0.2268,
-        "issues": []
+        "rms": 0.2267,
+        "issues": [],
+        "warnings": []
       },
       {
         "lick": 8,
         "status": "PASS",
-        "audioSec": 14.153,
-        "audioBeats": 38.53,
-        "gridBeats": 38.0,
-        "hits": 23,
-        "density": 0.61,
-        "rms": 0.2314,
-        "issues": []
+        "audioSec": 14.711,
+        "audioBeats": 40.07,
+        "gridBeats": 39.0,
+        "hits": 24,
+        "density": 0.62,
+        "rms": 0.2119,
+        "issues": [],
+        "warnings": []
       },
       {
         "lick": 9,
-        "status": "FAIL",
+        "status": "PASS",
         "audioSec": 26.503,
         "audioBeats": 72.5,
         "gridBeats": 72.0,
         "hits": 75,
         "density": 1.04,
         "rms": 0.2269,
-        "issues": [
-          "M9_WARN(DECAY_HIT@Bar 3-4 延音推进[6](j=-0.06,r=0.09); DECAY_HIT@Bar 3-4 延音推进[13](j=-0.03,r=0.11); DECAY_HIT@Bar 6-7 延音与半音推弦[6](j=-0.06,r=0.11); DECAY_HIT@Bar 10-11 起句与八分跑动[6](j=-0.05,r=0.10)...)"
-        ]
+        "issues": [],
+        "warnings": []
       },
       {
         "lick": 10,
-        "status": "FAIL",
+        "status": "PASS",
         "audioSec": 23.196,
         "audioBeats": 63.4,
         "gridBeats": 63.0,
         "hits": 22,
         "density": 0.35,
         "rms": 0.209,
-        "issues": [
-          "M9_WARN(DECAY_HIT@Bar 19-20 Am7 → F[13](j=-0.04,r=0.03); NO_AUDIO@Bar 21-22 F → Dm7[13]; NO_AUDIO@Bar 21-22 F → Dm7[14]; DECAY_HIT@Bar 23-24 Dm7 → G[13](j=-0.02,r=0.03))"
-        ]
+        "issues": [],
+        "warnings": []
       },
       {
         "lick": 11,
@@ -133,20 +131,20 @@
         "hits": 79,
         "density": 0.77,
         "rms": 0.2229,
-        "issues": []
+        "issues": [],
+        "warnings": []
       },
       {
         "lick": 12,
-        "status": "FAIL",
+        "status": "PASS",
         "audioSec": 87.074,
         "audioBeats": 239.07,
         "gridBeats": 238.0,
         "hits": 176,
         "density": 0.74,
         "rms": 0.2209,
-        "issues": [
-          "M9_MANY_MISMATCH(DECAY_HIT@Bar 3-4 延音推进[6](j=-0.06,r=0.09); NO_AUDIO@Bar 19-20 Am7 → F[13]; DECAY_HIT@Bar 21-22 F → Dm7[12](j=-0.02,r=0.06); NO_AUDIO@Bar 21-22 F → Dm7[13]...)"
-        ]
+        "issues": [],
+        "warnings": []
       }
     ]
   },
@@ -164,7 +162,8 @@
         "rms": 0.1737,
         "issues": [
           "M11_TAB_BARS_UNVERIFIED(need=1-4)"
-        ]
+        ],
+        "warnings": []
       },
       {
         "lick": 2,
@@ -175,7 +174,8 @@
         "hits": 29,
         "density": 1.81,
         "rms": 0.1708,
-        "issues": []
+        "issues": [],
+        "warnings": []
       },
       {
         "lick": 3,
@@ -186,29 +186,36 @@
         "hits": 29,
         "density": 1.81,
         "rms": 0.1452,
-        "issues": []
+        "issues": [],
+        "warnings": []
       },
       {
         "lick": 4,
-        "status": "PASS",
+        "status": "FAIL",
         "audioSec": 10.37,
         "audioBeats": 15.74,
         "gridBeats": 16.0,
         "hits": 32,
         "density": 2.0,
         "rms": 0.183,
-        "issues": []
+        "issues": [
+          "M6_DENSITY_HIGH(2.00/beat)"
+        ],
+        "warnings": []
       },
       {
         "lick": 5,
-        "status": "PASS",
+        "status": "FAIL",
         "audioSec": 10.92,
         "audioBeats": 16.58,
         "gridBeats": 16.0,
         "hits": 32,
         "density": 2.0,
         "rms": 0.1778,
-        "issues": []
+        "issues": [
+          "M6_DENSITY_HIGH(2.00/beat)"
+        ],
+        "warnings": []
       },
       {
         "lick": 6,
@@ -221,7 +228,8 @@
         "rms": 0.1404,
         "issues": [
           "M8_SILENT_TAIL_HITS(8.92s(0.029),9.57s(0.016))"
-        ]
+        ],
+        "warnings": []
       }
     ]
   }
