@@ -175,18 +175,18 @@ window.GUITAR_LICKS = [
       bars: [
         {
           label: 'Bar 19-20 Am7 → F（共 5 下）',
-          slots: ['down','tie','tie','tie','tie','tie','tie','tie','tie','tie','down','sync','down','sync','tie','tie'],
-          notes: ['Am7','延','延','延','延','延','延','延','(Am7)延','延','1','7','1','F','延','延']
+          slots: ['down','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','down','sync','down','sync'],
+          notes: ['Am7','延','延','延','延','延','延','延','(Am7)延','延','延','延','1','7','1','F']
         },
         {
           label: 'Bar 21-22 F → Dm7（共 4 下）',
-          slots: ['tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','down','sync','down','sync','tie','tie'],
-          notes: ['(F)延','延','延','延','延','延','延','延','(F)延','延','4','3','1','Dm7','延','延']
+          slots: ['tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','down','sync','down','sync'],
+          notes: ['(F)延','延','延','延','延','延','延','延','(F)延','延','延','延','4','3','1','Dm7']
         },
         {
           label: 'Bar 23-24 Dm7 → G（共 4 下）',
-          slots: ['tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','down','sync','down','sync','tie','tie'],
-          notes: ['(Dm7)延','延','延','延','延','延','延','延','(Dm7)延','延','4','3','4','G','延','延']
+          slots: ['tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','down','sync','down','sync'],
+          notes: ['(Dm7)延','延','延','延','延','延','延','延','(Dm7)延','延','延','延','4','3','4','G']
         },
         {
           label: 'Bar 25-26 (G)延 → E → Am7（共 2 下）',
@@ -231,18 +231,18 @@ window.GUITAR_LICKS = [
       bars: [
         {
           label: 'Bar 27-28 Am7 → F（共 5 下）',
-          slots: ['down','tie','tie','tie','tie','tie','tie','tie','tie','tie','down','sync','down','sync','tie','tie'],
-          notes: ['Am7','延','延','延','延','延','延','延','(Am7)延','延','1','7','1','F','延','延']
+          slots: ['down','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','down','sync','down','sync'],
+          notes: ['Am7','延','延','延','延','延','延','延','(Am7)延','延','延','延','1','7','1','F']
         },
         {
           label: 'Bar 29-30 F → Em（共 3 下）',
-          slots: ['tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','down','sync','down','tie','tie','tie'],
-          notes: ['(F)延','延','延','延','延','延','延','延','(F)延','延','5','3','Em','延','延','延']
+          slots: ['tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','down','sync','tie','sync'],
+          notes: ['(F)延','延','延','延','延','延','延','延','(F)延','延','延','延','5','3','延','Em']
         },
         {
           label: 'Bar 31-32 Em → G（共 3 下）',
-          slots: ['tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','down','sync','down','tie','tie','tie'],
-          notes: ['(Em)延','延','延','延','延','延','延','延','(Em)延','延','3','5','G','延','延','延']
+          slots: ['tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','down','sync','tie','sync'],
+          notes: ['(Em)延','延','延','延','延','延','延','延','(Em)延','延','延','延','3','5','延','G']
         },
         {
           label: 'Bar 33-34 切回副歌（共 2 下）',
