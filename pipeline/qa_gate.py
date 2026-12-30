@@ -260,6 +260,10 @@ def main():
         5: t0 + 33 * bar + 3.0 * beat, # Bar 34 Beat 4 (Solo pickup '1' on 4&)
         6: t0 + 42 * bar,              # Bar 43 Beat 1
         7: t0 + 50 * bar,              # Bar 51 Beat 1
+        8: t0,                         # Section A (Bar 1-18)
+        9: t0 + 18 * bar,              # Section B (Bar 19-34前半)
+        10: t0 + 33 * bar + 3.0 * beat,# Section C (Bar 34尾-58)
+        11: t0,                        # Full song (Bar 1-58)
     }
     ok_jz, res_jz = audit_song('jizhou', jz_dir, jz_licks, beat_offset=0.141, guitar_stem_path=jz_stem, lick_start_secs=jz_starts)
     summary['jizhou'] = {'status': 'PASS' if ok_jz else 'FAIL', 'licks': res_jz}

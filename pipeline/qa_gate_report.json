@@ -97,6 +97,56 @@
         "density": 0.61,
         "rms": 0.2314,
         "issues": []
+      },
+      {
+        "lick": 9,
+        "status": "FAIL",
+        "audioSec": 26.503,
+        "audioBeats": 72.5,
+        "gridBeats": 72.0,
+        "hits": 75,
+        "density": 1.04,
+        "rms": 0.2269,
+        "issues": [
+          "M9_WARN(DECAY_HIT@Bar 3-4 延音推进[6](j=-0.06,r=0.09); DECAY_HIT@Bar 3-4 延音推进[13](j=-0.03,r=0.11); DECAY_HIT@Bar 6-7 延音与半音推弦[6](j=-0.06,r=0.11); DECAY_HIT@Bar 10-11 起句与八分跑动[6](j=-0.05,r=0.10)...)"
+        ]
+      },
+      {
+        "lick": 10,
+        "status": "FAIL",
+        "audioSec": 23.196,
+        "audioBeats": 63.4,
+        "gridBeats": 63.0,
+        "hits": 22,
+        "density": 0.35,
+        "rms": 0.209,
+        "issues": [
+          "M9_WARN(DECAY_HIT@Bar 19-20 Am7 → F[13](j=-0.04,r=0.03); NO_AUDIO@Bar 21-22 F → Dm7[13]; NO_AUDIO@Bar 21-22 F → Dm7[14]; DECAY_HIT@Bar 23-24 Dm7 → G[13](j=-0.02,r=0.03))"
+        ]
+      },
+      {
+        "lick": 11,
+        "status": "PASS",
+        "audioSec": 37.984,
+        "audioBeats": 104.07,
+        "gridBeats": 103.0,
+        "hits": 80,
+        "density": 0.78,
+        "rms": 0.2229,
+        "issues": []
+      },
+      {
+        "lick": 12,
+        "status": "FAIL",
+        "audioSec": 87.074,
+        "audioBeats": 239.07,
+        "gridBeats": 238.0,
+        "hits": 177,
+        "density": 0.74,
+        "rms": 0.2209,
+        "issues": [
+          "M9_MANY_MISMATCH(DECAY_HIT@Bar 3-4 延音推进[6](j=-0.06,r=0.09); NO_AUDIO@Bar 19-20 Am7 → F[13]; DECAY_HIT@Bar 21-22 F → Dm7[12](j=-0.02,r=0.06); NO_AUDIO@Bar 21-22 F → Dm7[13]...)"
+        ]
       }
     ]
   },

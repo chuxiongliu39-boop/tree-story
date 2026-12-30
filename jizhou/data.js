@@ -456,3 +456,92 @@ window.GUITAR_LICKS = [
     variation: '把整首 8 个乐句在 0.75x 串起来弹一遍，哪里卡壳就退回对应乐句单练节奏网格和推弦音准！'
   }
 ];
+
+// 追加 4 个大段通弹练习（直接复用上面 8 句的谱面与节奏网格，单一数据源零偏差）
+(function appendFullSections() {
+  const base = window.GUITAR_LICKS.slice(0, 8);
+  const makeSection = (id, title, barsLabel, sliceIds, summary, techniques, bendTarget, variation) => {
+    const picked = sliceIds.map((i) => base[i]);
+    const tabImgs = picked.map((p) => ({ label: `${p.bars} · ${p.title.split('·')[1]?.trim() || p.title}`, src: p.tabImg }));
+    const mergedBars = [];
+    picked.forEach((p) => p.rhythm.bars.forEach((b) => mergedBars.push(Object.assign({}, b))));
+    return {
+      id,
+      title,
+      bars: barsLabel,
+      bpm: 165,
+      position: '整段通弹模式',
+      audio: `audio/lick-${id}.mp3`,
+      backingAudio: `audio/backing-${id}.mp3`,
+      tabImg: picked[0].tabImg,
+      tabImgs,
+      hideTheory: true,
+      isSection: true,
+      rhythm: {
+        summary,
+        bars: mergedBars,
+        tapPattern: [0, 2, 4, 6]
+      },
+      theory: '',
+      fretboard: null,
+      techniques,
+      bendTarget,
+      variation
+    };
+  };
+
+  window.GUITAR_LICKS.push(
+    makeSection(
+      8,
+      '大段 1 · 第一大段 Solo（A 段通弹）',
+      'Bar 1–18',
+      [0, 1, 2],
+      '合并 Lick 1–3（Bar 1–18 = 72 拍）：专练 A 段整段连贯推进与换把衔接，可勾选用小行局部循环。',
+      [
+        '重点盯住 Bar 5 前半滑音 → 后半 6 7 1 弱起抢拍衔接。',
+        'Bar 10–17 连续八分音符保持右手交替拨弦均匀，Bar 17 尾滑出准备切 B 段。'
+      ],
+      { label: 'Bar 7 1弦12品 半音推弦 (E5 → F5)', note: 'F5', hz: 698.46 },
+      '先在 0.8x 完整通弹一遍 A 段，录下来用「左原曲 / 右我的」检查每句衔接抢拍。'
+    ),
+    makeSection(
+      9,
+      '大段 2 · 开放和弦琶音变换（B 段通弹）',
+      'Bar 19–34前半',
+      [3, 4],
+      '合并 Lick 4–5（Bar 19–34前半 = 63 拍）：停在进大 Solo 前的休止口，专练开放和弦琶音变换与延音把控。',
+      [
+        '六线谱括号内全是延音保持，切记忍住不重复拨弦，只在 4& 反拍切换和弦。',
+        '结尾 Bar 34 第 4 拍休止处顺势把左手移向 12–13 品，为下一段大 Solo 做好准备。'
+      ],
+      null,
+      '开「伴奏 + 我的」跟着鼓和贝斯整段录一遍，重点听和弦转换是否干净不糊。'
+    ),
+    makeSection(
+      10,
+      '大段 3 · 最后一段大 Solo（C 段通弹）',
+      'Bar 34尾–58',
+      [5, 6, 7],
+      '合并 Lick 6–8（Bar 34尾–58 = 103 拍）：从 Bar 34 尾拍弱起（2 弦 13 品 = Solo 第一个音）完整冲到结尾推全音。',
+      [
+        '开头第 4 拍静音留白后立刻在 4& 抢拍进入 2 弦 13 品。',
+        '三大推弦锚点：Bar 38（15 品全音）、Bar 46（19 品半音）、Bar 50/58（22 品全音）。'
+      ],
+      { label: 'Bar 58 1弦22品 结尾全音推弦 (D6 → E6)', note: 'E6', hz: 1318.51 },
+      '大段体力与音准考验：先 0.75x 整段不出错，再一档一档往 0.9x / 1.0x 推。'
+    ),
+    makeSection(
+      11,
+      '全曲通弹 · 从头到尾完整版',
+      'Bar 1–58',
+      [0, 1, 2, 3, 4, 5, 6, 7],
+      '完整覆盖全曲 8 句（Bar 1–58 = 238 拍）：支持全部节奏行勾选局部循环、真实节奏跟敲与全曲直录对比。',
+      [
+        'A 段（高把位主旋律）→ B 段（开放把位清亮琶音）→ C 段（12–22 品失真大 Solo）。',
+        '录完整首后用波形对齐与左右耳分声道对比，快速定位体力和节奏松掉的小节。'
+      ],
+      { label: '全曲终拍 1弦22品 全音推弦 (D6 → E6)', note: 'E6', hz: 1318.51 },
+      '目标：开去吉他原声伴奏，0.9x → 1.0x 从头到尾一镜到底录完整首！'
+    )
+  );
+})();

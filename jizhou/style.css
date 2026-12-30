@@ -175,6 +175,18 @@ select {
   background: #fff;
   display: block;
 }
+.tab-img-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tab-img-stack figure { margin: 0; }
+.tab-img-stack figcaption {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
 .tab-svg-wrap {
   width: 100%;
   overflow-x: auto;

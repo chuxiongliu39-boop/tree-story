@@ -440,15 +440,43 @@
     selectedRhythmRows = new Set();
     lk.rhythm.bars.forEach((b, bi) => { if (!b.restOnly) selectedRhythmRows.add(bi); });
     const mode = lk.tabMode || (lk.tabImg ? 'image' : 'auto-svg');
+    const tabImgStack = el('tab-img-stack');
+    const theoryBlock = el('theory-block');
     if (mode === 'auto-svg' && lk.tabData) {
       const pct = Math.round((lk.tabData.confidence || 0) * 100);
       if (tabHeading) tabHeading.innerHTML = `① AI 自动扒谱 TAB（无原谱模式）<span class="tab-source-badge">置信度 ${pct}% · 绿=已核对 / 黄=待确认 / 红虚线=低置信</span>`;
       tabImg.hidden = true;
+      if (tabImgStack) tabImgStack.hidden = true;
       tabSvgWrap.hidden = false;
       renderAutoTabSvg(lk.tabData);
+    } else if (Array.isArray(lk.tabImgs) && lk.tabImgs.length > 0 && tabImgStack) {
+      if (tabHeading) tabHeading.innerHTML = '① 高清原视频谱面（整段多页 · 点击任意一张放大）<span class="tab-source-badge verified">原视频谱面</span>';
+      tabImg.hidden = true;
+      tabSvgWrap.hidden = true;
+      tabImgStack.hidden = false;
+      tabImgStack.innerHTML = '';
+      lk.tabImgs.forEach((item) => {
+        const fig = document.createElement('figure');
+        if (item.label) {
+          const cap = document.createElement('figcaption');
+          cap.textContent = item.label;
+          fig.appendChild(cap);
+        }
+        const im = document.createElement('img');
+        im.className = 'tab-img';
+        im.alt = item.label || '高清原谱';
+        im.src = `${assetUrl(item.src)}?v=2`;
+        im.addEventListener('click', () => {
+          zoomImg.src = im.src;
+          zoomModal.hidden = false;
+        });
+        fig.appendChild(im);
+        tabImgStack.appendChild(fig);
+      });
     } else {
       if (tabHeading) tabHeading.innerHTML = '① 高清原视频谱面（点击放大）<span class="tab-source-badge verified">原视频谱面</span>';
       tabImg.hidden = false;
+      if (tabImgStack) tabImgStack.hidden = true;
       tabSvgWrap.hidden = true;
       tabImg.src = `${assetUrl(lk.tabImg)}?v=2`;
     }
@@ -494,9 +522,12 @@
     });
     updateRhythmBtnLabel();
 
-    theoryPos.textContent = `把位：${lk.position}`;
-    theoryText.textContent = lk.theory;
-    drawFretboard(lk.fretboard);
+    if (theoryBlock) theoryBlock.hidden = Boolean(lk.hideTheory);
+    if (!lk.hideTheory) {
+      theoryPos.textContent = `把位：${lk.position}`;
+      theoryText.textContent = lk.theory;
+      drawFretboard(lk.fretboard);
+    }
 
     techList.innerHTML = lk.techniques.map((t) => `<li>${t}</li>`).join('');
 
