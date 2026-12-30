@@ -31,6 +31,9 @@
   let metroBeat = 0;
   let syncMetroRaf = 0;
   let lastSyncBeat = -1;
+  let origCountTimers = [];
+  let origCountSession = 0;
+  let isOrigCounting = false;
   let rhythmTimer = null;
   let lastRhythmRows = null;
   let selectedRhythmRows = new Set();
@@ -247,12 +250,14 @@
   function updateAudioButtons() {
     const origPlaying = Boolean(origAudio && !origAudio.paused);
     const minePlaying = Boolean(myAudioPlaying || (myAudio && !myAudio.paused));
-    playOrigBtn.textContent = origPlaying ? '⏸ 暂停原曲' : '▶ 播放原曲乐句';
+    if (!isOrigCounting) {
+      playOrigBtn.textContent = origPlaying ? '⏸ 暂停原曲' : '▶ 播放原曲乐句';
+    }
     playMineBtn.textContent = (minePlaying && !isMixing && !isComparing && !isLrPlaying) ? '⏸ 暂停我的录音' : '▶ 听我的录音';
     playMixBtn.textContent = isMixing ? '⏹ 停止合奏' : '🎧 伴奏 + 我的';
     if (playLrBtn) playLrBtn.textContent = isLrPlaying ? '⏹ 停止双耳对比' : '👂 左原曲 / 右我的';
     playCompareBtn.textContent = isComparing ? '⏹ 停止对比' : '⇄ 原曲 → 我的';
-    stopAllBtn.disabled = !(origPlaying || minePlaying || isMixing || isComparing || isLrPlaying);
+    stopAllBtn.disabled = !(origPlaying || minePlaying || isMixing || isComparing || isLrPlaying || isOrigCounting);
   }
 
   function stopMyAudio() {
@@ -301,10 +306,19 @@
     return buf;
   }
 
+  function cancelOrigCountIn() {
+    origCountSession++;
+    isOrigCounting = false;
+    origCountTimers.forEach((id) => clearTimeout(id));
+    origCountTimers = [];
+    if (!metroTimer) metroLights.forEach((d) => d.classList.remove('on', 'beat1'));
+  }
+
   function stopAllAudio() {
     isComparing = false;
     isMixing = false;
     isLrPlaying = false;
+    cancelOrigCountIn();
     if (waveRaf) { cancelAnimationFrame(waveRaf); waveRaf = 0; }
     stopSyncMetro();
     stopRecAccomp();
@@ -519,6 +533,9 @@
   function playOriginal(onEnded) {
     stopAllAudio();
     if (onEnded) isComparing = true;
+    const mySid = origCountSession;
+    const ctx = getCtx();
+    // Preload audio element during the 4-beat count-in so it starts cleanly on Beat 1
     origAudio = new Audio(`${assetUrl(LICKS[idx].audio)}?v=5`);
     origAudio.playbackRate = rate;
     origAudio.volume = origVol;
@@ -540,18 +557,58 @@
       if (onEnded && isComparing) onEnded();
       else { isComparing = false; updateAudioButtons(); }
     });
-    origAudio.play().then(() => {
-      updateAudioButtons();
-      if (syncMetroChk.checked) {
-        stopMetronome();
-        startSyncMetro();
+
+    const startCount = () => {
+      if (mySid !== origCountSession) return;
+      isOrigCounting = true;
+      stopMetronome();
+      const beatSec = 60 / effectiveBpm();
+      const baseT = ctx.currentTime + 0.06;
+      playOrigBtn.textContent = '⏹ 预备 1/4';
+      stopAllBtn.disabled = false;
+
+      for (let b = 0; b < 4; b++) {
+        const when = baseT + b * beatSec;
+        woodblock(b === 0 ? 1250 : 850, b === 0 ? 0.92 : 0.68, 0.065, when);
+        const delayMs = Math.max(0, (when - ctx.currentTime) * 1000);
+        const tid = setTimeout(() => {
+          if (mySid !== origCountSession) return;
+          metroLights.forEach((d, i) => {
+            d.classList.toggle('on', i === b);
+            d.classList.toggle('beat1', i === 0);
+          });
+          playOrigBtn.textContent = `⏹ 预备 ${b + 1}/4`;
+        }, delayMs);
+        origCountTimers.push(tid);
       }
-    }).catch(() => {
-      isComparing = false; stopSyncMetro(); updateAudioButtons();
-    });
+
+      const startAudioMs = Math.max(0, ((baseT + 4 * beatSec) - ctx.currentTime) * 1000);
+      const startTid = setTimeout(() => {
+        if (mySid !== origCountSession) return;
+        isOrigCounting = false;
+        metroLights.forEach((d) => d.classList.remove('on', 'beat1'));
+        origAudio.play().then(() => {
+          updateAudioButtons();
+          if (syncMetroChk.checked) {
+            stopMetronome();
+            startSyncMetro();
+          }
+        }).catch(() => {
+          isComparing = false; stopSyncMetro(); updateAudioButtons();
+        });
+      }, startAudioMs);
+      origCountTimers.push(startTid);
+    };
+
+    if (ctx.state === 'suspended') {
+      ctx.resume().then(startCount);
+    } else {
+      startCount();
+    }
   }
 
   playOrigBtn.addEventListener('click', () => {
+    if (isOrigCounting) { cancelOrigCountIn(); isComparing = false; updateAudioButtons(); return; }
     if (origAudio && !origAudio.paused) { origAudio.pause(); stopSyncMetro(); isComparing = false; updateAudioButtons(); }
     else if (origAudio && origAudio.paused && origAudio.currentTime > 0 && !origAudio.ended) {
       origAudio.play().then(() => {
