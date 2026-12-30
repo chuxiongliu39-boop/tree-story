@@ -275,7 +275,7 @@ window.GUITAR_LICKS = [
   {
     id: 5,
     title: 'Lick 6 · C1 副歌大 Solo 起句 + 全音推弦',
-    bars: 'Bar 34尾–42',
+    bars: 'Bar 34尾–42前半',
     bpm: 165,
     position: '12–15 品 → 7–11 品',
     audio: 'audio/lick-5.mp3',
@@ -304,9 +304,9 @@ window.GUITAR_LICKS = [
           notes: ['#6','延','延','5','(5)延','延','延','延','4','延','#6','5','(5)延','4','延','延']
         },
         {
-          label: 'Bar 41-42 休整过渡（共 7 下）',
-          slots: ['down','tie','tie','tie','down','tie','tie','tie','down','tie','down','sync','tie','rest','sync','sync'],
-          notes: ['2','延','延','延','2','延','延','延','1','延','6','7','(7)延','休','6','7']
+          label: 'Bar 41-42前半 休整收口（共 5 下）',
+          slots: ['down','tie','tie','tie','down','tie','tie','tie','down','tie','down','sync','tie','tie'],
+          notes: ['2','延','延','延','2','延','延','延','1','延','6','7','(7)延','延']
         }
       ],
       tapPattern: [0, 1.5, 2, 4, 5.5, 6, 7]
@@ -337,14 +337,19 @@ window.GUITAR_LICKS = [
   {
     id: 6,
     title: 'Lick 7 · C2 副歌高潮推弦爬升',
-    bars: 'Bar 43–50',
+    bars: 'Bar 42尾–50',
     bpm: 165,
     position: '12–22 品高把位大爬升',
     audio: 'audio/lick-6.mp3',
     tabImg: 'tabs/tab-6.jpg',
     rhythm: {
-      summary: '完整覆盖 8 小节（Bar 43–50 = 32 拍，对齐音频 32.6 拍）：Bar 46–50 严格逐格核对原谱，仅实音与推弦发声。',
+      summary: '从 Bar 42 尾拍弱起（14-12 = 6 7 双十六分）完整进入高潮，一直覆盖到 Bar 50，不再把起音拆在上一句尾巴。',
       bars: [
+        {
+          label: 'Bar 42 尾拍弱起 · 进高潮（共 1 下：6·7）',
+          slots: ['rest','sync'],
+          notes: ['休','6·7']
+        },
         {
           label: 'Bar 43-44 高把位起句（共 7 下）',
           slots: ['tie','tie','tie','sync','tie','tie','tie','tie','down','sync','down','sync','down','tie','tie','sync'],

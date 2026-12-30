@@ -258,7 +258,7 @@ def main():
         3: t0 + 18 * bar,              # Bar 19 Beat 1
         4: t0 + 26 * bar,              # Bar 27 Beat 1
         5: t0 + 33 * bar + 3.0 * beat, # Bar 34 Beat 4 (Solo pickup '1' on 4&)
-        6: t0 + 42 * bar,              # Bar 43 Beat 1
+        6: t0 + 41 * bar + 3.0 * beat, # Bar 42 Beat 4 (pickup '6 7' on 4&)
         7: t0 + 50 * bar,              # Bar 51 Beat 1
         8: t0,                         # Section A (Bar 1-18)
         9: t0 + 18 * bar,              # Section B (Bar 19-34前半)
