@@ -16,6 +16,7 @@ Metrics:
   M10 TIE_TECH_LINT         : catches intra/inter-row orphan ties after rest, hidden slides/bends, missing tabImg/tabImgs
   M11 TAB_COVERAGE          : verifies tabImg is readable (>=480x160) and declared tabBars covers lk['bars']
   M12 DISTORTION_PITCH_XCHK : (with guitar stem) STFT HF-flux + chroma pitch-class agreement for high-gain solos
+  M13 PHRASE_BOUNDARY_LINT  : catches stolen pickups at lick tail ([rest, sync...]) and cross-lick tie splits (starts on tie)
 """
 
 import json
@@ -341,6 +342,20 @@ def audit_song(
                     f'M12_DIST_ONSET(flat={len(m12_flat_hits)}/{m12_loud_hits},ghost_tie={len(m12_ghost_ties)}; '
                     f'{", ".join((m12_flat_hits + m12_ghost_ties)[:4])})'
                 )
+
+        # M13: Phrase boundary / pickup & cross-lick tie lint (for non-section base licks)
+        if not lk.get('isSection'):
+            flat_slots = [s for row in bars if not row.get('restOnly') for s in row.get('slots', [])]
+            if flat_slots:
+                if flat_slots[0] == 'tie':
+                    issues.append('M13_STARTS_MID_TIE(move pickup from previous lick)')
+                # Stolen pickup: ends with rest followed by 1..3 hits right at the very tail
+                for tail_k in (1, 2, 3):
+                    if len(flat_slots) > tail_k + 1 and flat_slots[-(tail_k + 1)] == 'rest' and all(
+                        x in ('down', 'sync') for x in flat_slots[-tail_k:]
+                    ):
+                        issues.append(f'M13_STOLEN_PICKUP_AT_TAIL(last {tail_k} hit(s) after rest belong to next lick)')
+                        break
 
         status = 'FAIL' if issues else 'PASS'
         if issues:
