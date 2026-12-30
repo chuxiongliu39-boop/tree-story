@@ -189,9 +189,9 @@ window.GUITAR_LICKS = [
           notes: ['(Dm7)延','延','延','延','延','延','延','延','(Dm7)延','延','4','3','4','G','延','延']
         },
         {
-          label: 'Bar 25-26 G → Em → Am7（共 3 下）',
-          slots: ['down','tie','tie','tie','tie','tie','tie','tie','down','tie','tie','tie','tie','tie','down','tie'],
-          notes: ['G','延','延','延','延','延','延','延','Em','延','延','延','延','延','Am7','延']
+          label: 'Bar 25-26 (G)延 → E → Am7（共 2 下）',
+          slots: ['tie','tie','tie','tie','tie','tie','tie','tie','down','tie','tie','tie','tie','tie','tie','sync'],
+          notes: ['(G)延','延','延','延','延','延','延','延','E','延','延','延','延','延','(E)延','Am7']
         }
       ],
       tapPattern: [0, 4, 5, 5.5, 6, 6.5, 7, 7.5]
