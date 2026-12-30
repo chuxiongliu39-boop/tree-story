@@ -12,6 +12,8 @@ Metrics:
   6. NOTE_DENSITY      : hits / grid_beats <= 2.5 (catches fake re-trigger spam)
   7. TAIL_COVERAGE     : last grid hit must fall inside audio (margin >= 0.10s) with non-silent RMS (> 0.04)
   8. ONSET_ALIGN       : head/last-3 hits in grid verified against actual audio RMS & duration
+  9. GUITAR_ONSET_XCHK : (when guitar stem provided) checks down/sync hits have onset energy and flags strong attacks on tie/rest slots
+ 10. TIE_TECH_LINT     : catches orphan ties after rest, hidden slides/bends inside tie slots, and missing tabImg files
 """
 
 import json
@@ -46,13 +48,27 @@ def decode_stats(ff: str, mp3: Path, tmp_wav: Path) -> tuple[float, float, float
     return dur, rms, peak, y, sr
 
 
-def audit_song(song_name: str, song_dir: Path, licks: list[dict], beat_offset: float = 0.141) -> tuple[bool, list[dict]]:
+def audit_song(
+    song_name: str,
+    song_dir: Path,
+    licks: list[dict],
+    beat_offset: float = 0.141,
+    guitar_stem_path: Path | None = None,
+    lick_start_secs: dict[int, float] | None = None,
+) -> tuple[bool, list[dict]]:
     ff = imageio_ffmpeg.get_ffmpeg_exe()
     tmp_wav = song_dir / '_qa_gate_tmp.wav'
     results = []
     any_fail = False
 
-    print(f'\n=== QA GATE: {song_name} ({len(licks)} licks) ===')
+    g_sig = None
+    g_sr = 44100
+    if guitar_stem_path and guitar_stem_path.exists():
+        g_raw, g_sr = sf.read(str(guitar_stem_path), dtype='float32')
+        g_sig = g_raw.mean(axis=1) if g_raw.ndim > 1 else g_raw
+        print(f'\n=== QA GATE: {song_name} ({len(licks)} licks) [M9 guitar stem ON] ===')
+    else:
+        print(f'\n=== QA GATE: {song_name} ({len(licks)} licks) ===')
     for lk in licks:
         lid = lk['id']
         bpm = float(lk.get('bpm', 120))
@@ -143,6 +159,57 @@ def audit_song(song_name: str, song_dir: Path, licks: list[dict], beat_offset: f
             if silent_tail:
                 issues.append(f'M8_SILENT_TAIL_HITS({",".join(silent_tail)})')
 
+        # M10: Tie / Technique consistency lint + tabImg existence
+        if lk.get('tabMode', 'image' if lk.get('tabImg') else 'auto-svg') == 'image' and lk.get('tabImg'):
+            if not (song_dir / lk['tabImg']).exists():
+                issues.append(f'M10_MISSING_TAB_IMG({lk["tabImg"]})')
+        prev_last_slot = None
+        for r_idx, row in enumerate(bars):
+            slots = row.get('slots', [])
+            notes = row.get('notes') or []
+            if prev_last_slot == 'rest' and slots and slots[0] == 'tie':
+                issues.append(f'M10_ORPHAN_TIE(row={r_idx+1})')
+            for si, s in enumerate(slots):
+                nt = notes[si] if si < len(notes) else ''
+                if s == 'tie' and re.search(r'(滑|H|P|↑|full)', nt) and not nt.startswith('('):
+                    issues.append(f'M10_HIDDEN_TECH(row={r_idx+1},s={si},{nt})')
+            prev_last_slot = slots[-1] if slots else None
+
+        # M9: Pure Guitar-Stem Onset Cross-Check (flags down/sync with no guitar attack & tie/rest with strong attack)
+        m9_suspects = []
+        if g_sig is not None and lick_start_secs and lid in lick_start_secs:
+            base_s = lick_start_secs[lid]
+            eighth_d = 60.0 / bpm / 2.0
+            # Compute local RMS attack delta (pos diff of 30ms windows) per slot
+            slot_attacks = []
+            slot_meta = []
+            g_pos = 0
+            for r_idx, row in enumerate(bars):
+                for si, s in enumerate(row.get('slots', [])):
+                    t_c = base_s + g_pos * eighth_d
+                    pre_a = max(0, int((t_c - 0.08) * g_sr))
+                    pre_b = max(pre_a + 1, int((t_c - 0.01) * g_sr))
+                    att_a = max(0, int((t_c - 0.01) * g_sr))
+                    att_b = min(len(g_sig), max(att_a + 1, int((t_c + 0.09) * g_sr)))
+                    r_pre = float(np.sqrt(np.mean(g_sig[pre_a:pre_b] ** 2))) if pre_b > pre_a else 0.0
+                    r_att = float(np.sqrt(np.mean(g_sig[att_a:att_b] ** 2))) if att_b > att_a else 0.0
+                    jump = r_att - r_pre
+                    slot_attacks.append((r_att, jump))
+                    slot_meta.append((row.get('label', f'R{r_idx+1}').split('（')[0], si, s))
+                    g_pos += 1
+            if slot_attacks:
+                att_vals = np.array([x[0] for x in slot_attacks])
+                med_att = float(np.median(att_vals))
+                for (r_att, jump), (rl, si, s) in zip(slot_attacks, slot_meta):
+                    if s in ('down', 'sync') and r_att < max(0.025, med_att * 0.30):
+                        m9_suspects.append(f'NO_AUDIO@{rl}[{si}]')
+                    elif s == 'tie' and jump > max(0.055, med_att * 0.45):
+                        m9_suspects.append(f'ATTACK_ON_TIE@{rl}[{si}](+{jump:.2f})')
+            if m9_suspects:
+                # Report as WARN info unless extreme (> 6 hits)
+                tag = 'M9_WARN' if len(m9_suspects) <= 6 else 'M9_MANY_MISMATCH'
+                issues.append(f'{tag}({"; ".join(m9_suspects[:4])}{"..." if len(m9_suspects)>4 else ""})')
+
         status = 'FAIL' if issues else 'PASS'
         if issues:
             any_fail = True
@@ -174,10 +241,25 @@ def main():
     all_ok = True
     summary = {}
 
-    # 1) Audit jizhou
+    # 1) Audit jizhou (with M9 pure guitar stem onset cross-check if stem exists)
     jz_dir = root / 'jizhou'
     jz_licks = load_jizhou_js(jz_dir / 'data.js')
-    ok_jz, res_jz = audit_song('jizhou', jz_dir, jz_licks, beat_offset=0.141)
+    jz_stem = Path(r'C:\Users\KuroBeck\.gemini\antigravity\brain\d0e111a0-39bc-438b-aace-9433ebf7ae1f\scratch\jizhou_stems\full_(Guitar)_htdemucs_6s.wav')
+    # Measured t0 = 0.420s (Bar 1 Beat 1), bar = 1.454545s, beat = 0.363636s
+    t0 = 0.420
+    bar = 4 * 60.0 / 165.0
+    beat = 60.0 / 165.0
+    jz_starts = {
+        0: t0,
+        1: t0 + 4 * bar + 2.0 * beat,  # Bar 5 Beat 3
+        2: t0 + 9 * bar,               # Bar 10 Beat 1
+        3: t0 + 18 * bar,              # Bar 19 Beat 1
+        4: t0 + 26 * bar,              # Bar 27 Beat 1
+        5: t0 + 34 * bar,              # Bar 35 Beat 1
+        6: t0 + 42 * bar,              # Bar 43 Beat 1
+        7: t0 + 50 * bar,              # Bar 51 Beat 1
+    }
+    ok_jz, res_jz = audit_song('jizhou', jz_dir, jz_licks, beat_offset=0.141, guitar_stem_path=jz_stem, lick_start_secs=jz_starts)
     summary['jizhou'] = {'status': 'PASS' if ok_jz else 'FAIL', 'licks': res_jz}
     all_ok = all_ok and ok_jz
 
