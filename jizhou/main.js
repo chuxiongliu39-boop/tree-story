@@ -274,18 +274,92 @@
     if (myAudio) { myAudio.pause(); myAudio.currentTime = 0; }
   }
 
+  let pitchSafeEl = null;
+  let pitchSafeGain = null;
+  let pitchSafePan = null;
+  let pitchSafeUrl = '';
+
+  function ensurePitchSafePlayer() {
+    const ctx = getCtx();
+    if (!pitchSafeEl) {
+      pitchSafeEl = new Audio();
+      pitchSafeEl.crossOrigin = 'anonymous';
+      pitchSafeEl.preload = 'auto';
+      pitchSafeEl.preservesPitch = true;
+      pitchSafeEl.mozPreservesPitch = true;
+      pitchSafeEl.webkitPreservesPitch = true;
+      const srcNode = ctx.createMediaElementSource(pitchSafeEl);
+      pitchSafeGain = ctx.createGain();
+      pitchSafePan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+      srcNode.connect(pitchSafeGain);
+      if (pitchSafePan) {
+        pitchSafeGain.connect(pitchSafePan);
+        pitchSafePan.connect(ctx.destination);
+      } else {
+        pitchSafeGain.connect(ctx.destination);
+      }
+    }
+    return { ctx, el: pitchSafeEl, gain: pitchSafeGain, pan: pitchSafePan };
+  }
+
+  function primePitchSafeTrack(url) {
+    const { el, gain } = ensurePitchSafePlayer();
+    if (pitchSafeUrl !== url) {
+      pitchSafeUrl = url;
+      el.src = url;
+      el.load();
+    }
+    gain.gain.value = 0;
+    const p = el.play();
+    if (p && p.then) {
+      p.then(() => { el.pause(); el.currentTime = 0; }).catch(() => {});
+    }
+  }
+
+  async function startPitchSafeTrack({ url, playbackRate, gainVal, panVal = 0, loop = false, startOffsetSec = 0, onEnded = null }) {
+    const { ctx, el, gain, pan } = ensurePitchSafePlayer();
+    if (ctx.state === 'suspended') await ctx.resume();
+    el.onended = null;
+    el.pause();
+    if (pitchSafeUrl !== url) {
+      pitchSafeUrl = url;
+      el.src = url;
+      await new Promise((resolve) => {
+        const done = () => { el.removeEventListener('canplay', done); el.removeEventListener('error', done); resolve(); };
+        if (el.readyState >= 2) resolve();
+        else { el.addEventListener('canplay', done); el.addEventListener('error', done); el.load(); }
+      });
+    }
+    el.loop = Boolean(loop);
+    el.preservesPitch = true;
+    el.mozPreservesPitch = true;
+    el.webkitPreservesPitch = true;
+    el.playbackRate = playbackRate;
+    gain.gain.value = gainVal;
+    if (pan) pan.pan.value = panVal;
+    recBackingGainNode = gain;
+    try { el.currentTime = Math.max(0, startOffsetSec || 0); } catch {}
+    el.onended = onEnded;
+    await el.play();
+    return el;
+  }
+
   function stopRecAccomp() {
     recSessionId++;
     if (recCountTimer) { clearInterval(recCountTimer); recCountTimer = null; }
+    if (pitchSafeEl) {
+      pitchSafeEl.onended = null;
+      try { pitchSafeEl.pause(); pitchSafeEl.currentTime = 0; } catch {}
+    }
     if (recBackingSrc) {
       try { recBackingSrc.stop(); } catch {}
       try { recBackingSrc.disconnect(); } catch {}
       recBackingSrc = null;
     }
-    if (recBackingGainNode) {
+    if (recBackingGainNode && recBackingGainNode !== pitchSafeGain) {
       try { recBackingGainNode.disconnect(); } catch {}
-      recBackingGainNode = null;
     }
+    recBackingGainNode = null;
   }
 
   function assetUrl(rel) {
@@ -727,6 +801,7 @@
         startMetronome();
       }
       if (recBackingSrc) recBackingSrc.playbackRate.value = rate;
+      if (pitchSafeEl && !pitchSafeEl.paused) pitchSafeEl.playbackRate = rate;
     });
   });
 
@@ -1104,12 +1179,14 @@
     }
     stopAllAudio();
     stopMetronome();
-    // Unlock AudioContext immediately inside user gesture
+    // Unlock AudioContext & pitch-preserving backing element immediately inside user gesture
     const ctx = getCtx();
     const mode = recBackingSelect.value;
     const sessionId = ++recSessionId;
     const lickIdx = idx;
-    const backingPromise = mode === 'backing' ? loadBackingBuffer(lickIdx).catch((err) => ({ error: err })) : null;
+    const backingRel = LICKS[lickIdx]?.backingAudio || `audio/backing-${lickIdx}.mp3`;
+    const backingUrl = `${assetUrl(backingRel)}?v=9`;
+    if (mode === 'backing') primePitchSafeTrack(backingUrl);
 
     let stream;
     try {
@@ -1129,25 +1206,19 @@
     recBtn.classList.add('recording');
 
     const startBackingPlayback = async () => {
-      if (!backingPromise) return;
-      const result = await backingPromise;
+      if (mode !== 'backing') return;
       if (sessionId !== recSessionId) return;
-      if (result && result.error) {
-        recStatus.textContent = `⚠ 去吉他伴奏加载失败：${result.error.message || result.error}`;
-        return;
+      try {
+        await startPitchSafeTrack({
+          url: backingUrl,
+          playbackRate: rate,
+          gainVal: origVol,
+          panVal: 0,
+          loop: looping
+        });
+      } catch (err) {
+        recStatus.textContent = `⚠ 去吉他伴奏播放失败：${err.message || err}`;
       }
-      if (ctx.state === 'suspended') await ctx.resume();
-      const src = ctx.createBufferSource();
-      const g = ctx.createGain();
-      src.buffer = result;
-      src.loop = looping;
-      src.playbackRate.value = rate;
-      g.gain.value = origVol;
-      src.connect(g);
-      g.connect(ctx.destination);
-      recBackingSrc = src;
-      recBackingGainNode = g;
-      src.start(0);
     };
 
     const beginRecording = () => {
@@ -1305,24 +1376,12 @@
     isMixing = true;
     updateAudioButtons();
     try {
-      const [backingBuf, mineBuf] = await Promise.all([
-        loadBackingBuffer(idx),
-        myAudioBuffer
-          ? Promise.resolve(myAudioBuffer)
-          : myAudioBlob.arrayBuffer().then((arr) => ctx.decodeAudioData(arr)).then((b) => { myAudioBuffer = b; return b; })
-      ]);
+      const mineBuf = myAudioBuffer
+        ? myAudioBuffer
+        : await myAudioBlob.arrayBuffer().then((arr) => ctx.decodeAudioData(arr)).then((b) => { myAudioBuffer = b; return b; });
       if (!isMixing) return;
-      const startAt = ctx.currentTime + 0.03;
-
-      const bSrc = ctx.createBufferSource();
-      const bGain = ctx.createGain();
-      bSrc.buffer = backingBuf;
-      bSrc.playbackRate.value = rate;
-      bGain.gain.value = origVol;
-      bSrc.connect(bGain);
-      bGain.connect(ctx.destination);
-      recBackingSrc = bSrc;
-      recBackingGainNode = bGain;
+      const backingRel = LICKS[idx]?.backingAudio || `audio/backing-${idx}.mp3`;
+      const backingUrl = `${assetUrl(backingRel)}?v=9`;
 
       const mSrc = ctx.createBufferSource();
       const mGain = ctx.createGain();
@@ -1341,10 +1400,19 @@
           stopAllAudio();
         }
       };
-      bSrc.onended = () => { if (recBackingSrc === bSrc) recBackingSrc = null; checkDone(); };
       mSrc.onended = () => { if (myBufSrc === mSrc) { myBufSrc = null; myAudioPlaying = false; } checkDone(); };
 
-      bSrc.start(startAt);
+      await startPitchSafeTrack({
+        url: backingUrl,
+        playbackRate: rate,
+        gainVal: origVol,
+        panVal: 0,
+        loop: false,
+        startOffsetSec: 0,
+        onEnded: checkDone
+      });
+      if (!isMixing) { stopAllAudio(); return; }
+      const startAt = ctx.currentTime;
       if (mixOffsetMs < 0) {
         const skipSec = Math.min(Math.max(0, mineBuf.duration - 0.05), -mixOffsetMs / 1000);
         mSrc.start(startAt, skipSec);
@@ -1504,19 +1572,8 @@
       cachedOrigBufForWave = origBuf;
       if (waveWrap) waveWrap.hidden = false;
 
-      const startAt = ctx.currentTime + 0.03;
+      const origUrl = `${assetUrl(LICKS[idx].audio)}?v=8`;
       const oStartInBuf = Math.min(origBuf.duration - 0.02, Math.max(0, offsetSec * rate));
-      const bSrc = ctx.createBufferSource();
-      const bGain = ctx.createGain();
-      const bPan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-      bSrc.buffer = origBuf;
-      bSrc.playbackRate.value = rate;
-      bGain.gain.value = origVol;
-      bSrc.connect(bGain);
-      if (bPan) { bPan.pan.value = -1; bGain.connect(bPan); bPan.connect(ctx.destination); }
-      else bGain.connect(ctx.destination);
-      recBackingSrc = bSrc;
-      recBackingGainNode = bGain;
 
       const mSrc = ctx.createBufferSource();
       const mGain = ctx.createGain();
@@ -1535,10 +1592,19 @@
         endedCount++;
         if (endedCount >= 2 && isLrPlaying) stopAllAudio();
       };
-      bSrc.onended = () => { if (recBackingSrc === bSrc) recBackingSrc = null; checkDone(); };
       mSrc.onended = () => { if (myBufSrc === mSrc) { myBufSrc = null; myAudioPlaying = false; } checkDone(); };
 
-      bSrc.start(startAt, oStartInBuf);
+      await startPitchSafeTrack({
+        url: origUrl,
+        playbackRate: rate,
+        gainVal: origVol,
+        panVal: -1,
+        loop: false,
+        startOffsetSec: oStartInBuf,
+        onEnded: checkDone
+      });
+      if (!isLrPlaying) { stopAllAudio(); return; }
+      const startAt = ctx.currentTime;
       const desiredMineBufTime = offsetSec - (mixOffsetMs / 1000);
       if (desiredMineBufTime >= 0) {
         if (desiredMineBufTime < mineBuf.duration - 0.02) mSrc.start(startAt, desiredMineBufTime);
