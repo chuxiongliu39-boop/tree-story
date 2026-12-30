@@ -227,32 +227,32 @@ window.GUITAR_LICKS = [
     audio: 'audio/lick-4.mp3',
     tabImg: 'tabs/tab-4.jpg',
     rhythm: {
-      summary: '完整覆盖 8 小节（Bar 27–34 = 32 拍，对齐音频 32.6 拍）：Bar 34 结尾休止后在 4& 抢拍切回副歌主音 1。',
+      summary: '完整覆盖 8 小节（Bar 27–34 = 32 拍，对齐音频 32.6 拍）：严格以六线谱为准——所有带括号延音（含 Bar 30/32/33 简谱标注的 5/3 提醒音）一律为 tie 不响，仅实拨和弦与单音发声。',
       bars: [
         {
-          label: 'Bar 27-28 Am7 → F（共 5 下）',
-          slots: ['down','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','down','sync','down','sync'],
-          notes: ['Am7','延','延','延','延','延','延','延','(Am7)延','延','延','延','1','7','1','F']
+          label: 'Bar 27-28 (Am7)延 → F（共 4 下）',
+          slots: ['tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','down','sync','down','sync'],
+          notes: ['(Am7)延','延','延','延','延','延','延','延','(Am7)延','延','延','延','1','7','1','F']
         },
         {
-          label: 'Bar 29-30 F → Em（共 3 下）',
-          slots: ['tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','down','sync','tie','sync'],
-          notes: ['(F)延','延','延','延','延','延','延','延','(F)延','延','延','延','5','3','延','Em']
+          label: 'Bar 29-30 (F)延 → C（共 1 下）',
+          slots: ['tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','sync'],
+          notes: ['(F)延','延','延','延','延','延','延','延','(F)延','延','延','延','延','延','(F)延','C']
         },
         {
-          label: 'Bar 31-32 Em → G（共 3 下）',
-          slots: ['tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','down','sync','tie','sync'],
-          notes: ['(Em)延','延','延','延','延','延','延','延','(Em)延','延','延','延','3','5','延','G']
+          label: 'Bar 31-32 (C)延 → G（共 1 下）',
+          slots: ['tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','tie','sync'],
+          notes: ['(C)延','延','延','延','延','延','延','延','(C)延','延','延','延','延','延','(C)延','G']
         },
         {
-          label: 'Bar 33-34 切回副歌（共 2 下）',
-          slots: ['down','tie','tie','tie','tie','tie','tie','tie','tie','tie','rest','rest','rest','rest','rest','sync'],
-          notes: ['G','延','延','延','延','延','延','延','(G)延','延','休','休','休','休','休','1']
+          label: 'Bar 33-34 (G)延 → E → 切回副歌（共 2 下）',
+          slots: ['tie','tie','tie','tie','tie','tie','tie','sync','tie','tie','tie','tie','tie','tie','rest','sync'],
+          notes: ['(G)延','延','延','延','延','延','(G)延','E','(E)延','延','延','延','延','延','休','1']
         }
       ],
-      tapPattern: [0, 4, 6, 7.5]
+      tapPattern: [6, 6.5, 7, 7.5]
     },
-    theory: '延续 C 大调开放和弦铺垫，Bar 33–34 停在 Em/E 属准备上，积累张力后在最后一拍半直接切回高把位主音 C(1)。',
+    theory: '延续 C 大调开放和弦铺垫：Am7 → F → C/E → G → E（属准备），六线谱里 Bar 30/32/33 第 4 拍的括号音只是延音保持，真正拨弦都在 4& 反拍切换和弦；最后 Bar 34 第 4 拍休止半拍后切回高把位主音 C(1)。',
     fretboard: {
       startFret: 0, endFret: 4,
       notes: [
