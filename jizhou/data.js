@@ -220,14 +220,14 @@ window.GUITAR_LICKS = [
   },
   {
     id: 4,
-    title: 'Lick 5 · B2 开放和弦推进回高潮',
-    bars: 'Bar 27–34',
+    title: 'Lick 5 · B2 开放和弦推进（停在进 Solo 前）',
+    bars: 'Bar 27–34前半',
     bpm: 165,
     position: '0–3 品开放把位 → 准备冲 13 品',
     audio: 'audio/lick-4.mp3',
     tabImg: 'tabs/tab-4.jpg',
     rhythm: {
-      summary: '完整覆盖 8 小节（Bar 27–34 = 32 拍，对齐音频 32.6 拍）：严格以六线谱为准——所有带括号延音（含 Bar 30/32/33 简谱标注的 5/3 提醒音）一律为 tie 不响，仅实拨和弦与单音发声。',
+      summary: '停在 Bar 34 第 4 拍休止口（不抢 Solo 的第一个音 13 品）：六线谱所有带括号延音一律为 tie 不响，仅实拨和弦与单音发声。',
       bars: [
         {
           label: 'Bar 27-28 (Am7)延 → F（共 4 下）',
@@ -245,14 +245,14 @@ window.GUITAR_LICKS = [
           notes: ['(C)延','延','延','延','延','延','延','延','(C)延','延','延','延','延','延','(C)延','G']
         },
         {
-          label: 'Bar 33-34 (G)延 → E → 切回副歌（共 2 下）',
-          slots: ['tie','tie','tie','tie','tie','tie','tie','sync','tie','tie','tie','tie','tie','tie','rest','sync'],
-          notes: ['(G)延','延','延','延','延','延','(G)延','E','(E)延','延','延','延','延','延','休','1']
+          label: 'Bar 33-34前半 (G)延 → E 收口（共 1 下）',
+          slots: ['tie','tie','tie','tie','tie','tie','tie','sync','tie','tie','tie','tie','tie','tie'],
+          notes: ['(G)延','延','延','延','延','延','(G)延','E','(E)延','延','延','延','延','延']
         }
       ],
       tapPattern: [6, 6.5, 7, 7.5]
     },
-    theory: '延续 C 大调开放和弦铺垫：Am7 → F → C/E → G → E（属准备），六线谱里 Bar 30/32/33 第 4 拍的括号音只是延音保持，真正拨弦都在 4& 反拍切换和弦；最后 Bar 34 第 4 拍休止半拍后切回高把位主音 C(1)。',
+    theory: '延续 C 大调开放和弦铺垫：Am7 → F → C/E → G → E（属准备），在 Bar 34 第 4 拍休止处收住，把 Solo 起音（2弦13品）完整交给第 6 句。',
     fretboard: {
       startFret: 0, endFret: 4,
       notes: [
@@ -274,15 +274,20 @@ window.GUITAR_LICKS = [
   },
   {
     id: 5,
-    title: 'Lick 6 · C1 副歌第一句 + 全音推弦',
-    bars: 'Bar 35–42',
+    title: 'Lick 6 · C1 副歌大 Solo 起句 + 全音推弦',
+    bars: 'Bar 34尾–42',
     bpm: 165,
     position: '12–15 品 → 7–11 品',
     audio: 'audio/lick-5.mp3',
     tabImg: 'tabs/tab-5.jpg',
     rhythm: {
-      summary: '完整覆盖 8 小节（Bar 35–42 = 32 拍，对齐音频 32.6 拍）：全部带括号延音不响，仅实音与推弦/滑音发声。',
+      summary: '从 Bar 34 尾拍弱起（2弦13品 = Solo 第一个音！）完整起步，一直覆盖到 Bar 42，不再跨小节劈断起音。',
       bars: [
+        {
+          label: 'Bar 34 尾拍弱起 · 进 Solo（共 1 下：1）',
+          slots: ['rest','sync'],
+          notes: ['休','1']
+        },
         {
           label: 'Bar 35-36 副歌起句（共 5 下）',
           slots: ['tie','tie','tie','sync','tie','tie','tie','tie','down','tie','down','sync','tie','tie','tie','sync'],

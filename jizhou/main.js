@@ -298,7 +298,7 @@
     if (backingBufferCache.has(lickIdx)) return backingBufferCache.get(lickIdx);
     const ctx = getCtx();
     const rel = LICKS[lickIdx]?.backingAudio || `audio/backing-${lickIdx}.mp3`;
-    const res = await fetch(`${assetUrl(rel)}?v=6`);
+    const res = await fetch(`${assetUrl(rel)}?v=7`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const arr = await res.arrayBuffer();
     const buf = await ctx.decodeAudioData(arr);
@@ -536,7 +536,7 @@
     const mySid = origCountSession;
     const ctx = getCtx();
     // Preload audio element during the 4-beat count-in so it starts cleanly on Beat 1
-    origAudio = new Audio(`${assetUrl(LICKS[idx].audio)}?v=5`);
+    origAudio = new Audio(`${assetUrl(LICKS[idx].audio)}?v=6`);
     origAudio.playbackRate = rate;
     origAudio.volume = origVol;
     origAudio.loop = looping && !onEnded;
@@ -1330,7 +1330,7 @@
   async function loadOrigBuffer(lickIdx) {
     if (origBufferCache.has(lickIdx)) return origBufferCache.get(lickIdx);
     const ctx = getCtx();
-    const res = await fetch(`${assetUrl(LICKS[lickIdx].audio)}?v=5`);
+    const res = await fetch(`${assetUrl(LICKS[lickIdx].audio)}?v=6`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const arr = await res.arrayBuffer();
     const buf = await ctx.decodeAudioData(arr);

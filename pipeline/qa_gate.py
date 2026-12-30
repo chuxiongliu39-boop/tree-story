@@ -257,7 +257,7 @@ def main():
         2: t0 + 9 * bar,               # Bar 10 Beat 1
         3: t0 + 18 * bar,              # Bar 19 Beat 1
         4: t0 + 26 * bar,              # Bar 27 Beat 1
-        5: t0 + 34 * bar,              # Bar 35 Beat 1
+        5: t0 + 33 * bar + 3.0 * beat, # Bar 34 Beat 4 (Solo pickup '1' on 4&)
         6: t0 + 42 * bar,              # Bar 43 Beat 1
         7: t0 + 50 * bar,              # Bar 51 Beat 1
     }

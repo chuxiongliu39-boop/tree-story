@@ -55,12 +55,12 @@
       {
         "lick": 5,
         "status": "FAIL",
-        "audioSec": 11.986,
-        "audioBeats": 32.57,
-        "gridBeats": 32.0,
-        "hits": 8,
-        "density": 0.25,
-        "rms": 0.2219,
+        "audioSec": 11.559,
+        "audioBeats": 31.4,
+        "gridBeats": 31.0,
+        "hits": 7,
+        "density": 0.23,
+        "rms": 0.2128,
         "issues": [
           "M9_WARN(DECAY_HIT@Bar 27-28 (Am7)延 → F[13](j=-0.02,r=0.06))"
         ]
@@ -68,12 +68,12 @@
       {
         "lick": 6,
         "status": "PASS",
-        "audioSec": 11.986,
-        "audioBeats": 32.57,
-        "gridBeats": 32.0,
-        "hits": 25,
-        "density": 0.78,
-        "rms": 0.246,
+        "audioSec": 12.321,
+        "audioBeats": 33.5,
+        "gridBeats": 33.0,
+        "hits": 26,
+        "density": 0.79,
+        "rms": 0.2266,
         "issues": []
       },
       {
