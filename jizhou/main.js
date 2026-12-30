@@ -483,14 +483,30 @@
     rhythmSummary.textContent = lk.rhythm.summary;
     rhythmGrids.innerHTML = '';
     const labels = ['1','&','2','&','3','&','4','&','1','&','2','&','3','&','4','&'];
+    const toggleAllRowsBtn = el('toggle-all-rows-btn');
     const updateRhythmBtnLabel = () => {
-      if (rhythmTimer) return;
       const totalPlayable = lk.rhythm.bars.filter((b) => !b.restOnly).length;
       const selCount = selectedRhythmRows.size;
+      if (toggleAllRowsBtn) {
+        toggleAllRowsBtn.textContent = (selCount === totalPlayable && totalPlayable > 0) ? '☐ 全不选' : '☑ 全选';
+      }
+      if (rhythmTimer) return;
       playRhythmBtn.textContent = (selCount > 0 && selCount < totalPlayable)
         ? `🥁 连播已选 ${selCount} 行 (C)`
         : '🥁 连播全部行 (C)';
     };
+    if (toggleAllRowsBtn) {
+      toggleAllRowsBtn.onclick = () => {
+        const playable = [];
+        lk.rhythm.bars.forEach((b, bi) => { if (!b.restOnly) playable.push(bi); });
+        const allSelected = playable.length > 0 && playable.every((bi) => selectedRhythmRows.has(bi));
+        selectedRhythmRows = allSelected ? new Set() : new Set(playable);
+        rhythmGrids.querySelectorAll('.row-sel-chk').forEach((chk) => {
+          chk.checked = selectedRhythmRows.has(Number(chk.dataset.row));
+        });
+        updateRhythmBtnLabel();
+      };
+    }
     lk.rhythm.bars.forEach((row, rIdx) => {
       const wrap = document.createElement('div');
       if (row.restOnly) {
