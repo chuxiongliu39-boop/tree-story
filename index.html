@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>句型精听与复述本 · Kids Don't Cut Themselves On Trees Anymore</title>
-<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="style.css?v=2" />
 </head>
 <body>
 <header class="topbar">
@@ -28,7 +28,10 @@
       <h2>1. 盲听原声（先用耳朵抓，不看字）</h2>
       <div class="speed-group">
         <button class="btn tiny speed-btn" data-rate="0.75" type="button">0.75x</button>
+        <button class="btn tiny speed-btn" data-rate="0.8" type="button">0.8x</button>
+        <button class="btn tiny speed-btn" data-rate="0.85" type="button">0.85x</button>
         <button class="btn tiny speed-btn active" data-rate="0.9" type="button">0.9x</button>
+        <button class="btn tiny speed-btn" data-rate="0.95" type="button">0.95x</button>
         <button class="btn tiny speed-btn" data-rate="1" type="button">1.0x</button>
       </div>
     </div>
@@ -139,6 +142,23 @@
   </section>
 </main>
 
+<!-- Floating Right Speed Dock -->
+<aside id="speed-dock" class="speed-dock" aria-label="右侧快速调速栏">
+  <button id="speed-dock-toggle" class="btn tiny speed-dock-toggle" type="button" title="收起/展开调速栏">收起</button>
+  <div class="speed-dock-body">
+    <div class="speed-dock-title">语速</div>
+    <div id="speed-dock-val" class="speed-dock-val">0.9x</div>
+    <div class="speed-dock-list">
+      <button class="btn tiny speed-btn" data-rate="0.75" type="button">0.75x</button>
+      <button class="btn tiny speed-btn" data-rate="0.8" type="button">0.8x</button>
+      <button class="btn tiny speed-btn" data-rate="0.85" type="button">0.85x</button>
+      <button class="btn tiny speed-btn active" data-rate="0.9" type="button">0.9x</button>
+      <button class="btn tiny speed-btn" data-rate="0.95" type="button">0.95x</button>
+      <button class="btn tiny speed-btn" data-rate="1" type="button">1.0x</button>
+    </div>
+  </div>
+</aside>
+
 <!-- Saved Sentences Review Modal -->
 <div id="notebook-modal" class="modal-backdrop" hidden>
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="nb-title">
@@ -155,6 +175,6 @@
 
 <script src="data.js?v=4"></script>
 <script src="checker.js?v=2"></script>
-<script src="main.js?v=4"></script>
+<script src="main.js?v=5"></script>
 </body>
 </html>

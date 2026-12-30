@@ -2,7 +2,8 @@
   const DATA = window.SENTENCE_DATA || [];
   const savedIdx = Number(localStorage.getItem('tree_story_idx') || '0');
   let idx = Number.isFinite(savedIdx) ? Math.max(0, Math.min(DATA.length - 1, savedIdx)) : 0;
-  let rate = 0.9;
+  const savedRate = Number(localStorage.getItem('tree_story_rate') || '0.9');
+  let rate = [0.75, 0.8, 0.85, 0.9, 0.95, 1].includes(savedRate) ? savedRate : 0.9;
   let looping = false;
   let revealed = false;
   let origAudio = null;
@@ -216,14 +217,44 @@
     revealBtn.textContent = revealed ? '🙈 隐藏原文' : '👁 显示原文';
   });
 
+  const speedDock = el('speed-dock');
+  const speedDockToggle = el('speed-dock-toggle');
+  const speedDockVal = el('speed-dock-val');
+
+  function syncSpeedButtons() {
+    document.querySelectorAll('.speed-btn').forEach((b) => {
+      b.classList.toggle('active', Number(b.dataset.rate) === rate);
+    });
+    if (speedDockVal) speedDockVal.textContent = `${rate === 1 ? '1.0' : rate}x`;
+  }
+
   document.querySelectorAll('.speed-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
+      const wasOrigPlaying = Boolean(origAudio && !origAudio.paused && !isComparing);
       rate = Number(btn.dataset.rate);
-      document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      if (origAudio) origAudio.playbackRate = rate;
+      localStorage.setItem('tree_story_rate', String(rate));
+      syncSpeedButtons();
+      if (wasOrigPlaying) {
+        playOriginal();
+      } else if (origAudio) {
+        origAudio.playbackRate = rate;
+      }
     });
   });
+
+  if (speedDock && speedDockToggle) {
+    const applyDockState = (collapsed) => {
+      speedDock.classList.toggle('collapsed', collapsed);
+      speedDockToggle.textContent = collapsed ? '语速' : '收起';
+    };
+    applyDockState(localStorage.getItem('tree_story_speed_dock_collapsed') === '1');
+    speedDockToggle.addEventListener('click', () => {
+      const next = !speedDock.classList.contains('collapsed');
+      applyDockState(next);
+      localStorage.setItem('tree_story_speed_dock_collapsed', next ? '1' : '0');
+    });
+  }
+  syncSpeedButtons();
 
   document.querySelectorAll('.panel.collapsible .toggle-head').forEach((head) => {
     head.addEventListener('click', () => {
