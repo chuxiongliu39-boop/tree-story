@@ -155,14 +155,16 @@
     "licks": [
       {
         "lick": 1,
-        "status": "PASS",
+        "status": "FAIL",
         "audioSec": 10.584,
         "audioBeats": 16.19,
         "gridBeats": 16.0,
         "hits": 15,
         "density": 0.94,
         "rms": 0.1737,
-        "issues": []
+        "issues": [
+          "M11_TAB_BARS_UNVERIFIED(need=1-4)"
+        ]
       },
       {
         "lick": 2,

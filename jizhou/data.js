@@ -7,6 +7,7 @@ window.GUITAR_LICKS = [
     position: '12–15 品高把位（C 大调 / A 小调）',
     audio: 'audio/lick-0.mp3',
     tabImg: 'tabs/tab-0.jpg',
+    tabBars: [1, 9],
     rhythm: {
       summary: '按真实呼吸口切分：Bar 1(4&) 弱起 → Bar 2–4 → 停在 Bar 5 第 3 拍空拍休止（不硬切 5|6 的跨小节延音）。',
       bars: [
@@ -58,6 +59,7 @@ window.GUITAR_LICKS = [
     position: '12–15 品高把位',
     audio: 'audio/lick-1.mp3',
     tabImg: 'tabs/tab-1.jpg',
+    tabBars: [5, 9],
     rhythm: {
       summary: '严格区分带括号延音（不拨）与实音：Bar 5 后半只拨 3 下（6 7 1）；Bar 6–7 只拨 5 下（所有 (13) 和推弦回落 (12) 全部延音不拨）；Bar 8–9 只拨 11 下（(13)/(15) 不拨）。',
       bars: [
@@ -109,6 +111,7 @@ window.GUITAR_LICKS = [
     position: '12–15 品高把位 → 滑出换把',
     audio: 'audio/lick-2.mp3',
     tabImg: 'tabs/tab-2.jpg',
+    tabBars: [10, 18],
     rhythm: {
       summary: '已逐小节核对原谱补齐完整 9 小节（Bar 10–18 = 36 拍，对齐音频 35.5 拍）：Bar 11 开头 (1) 是四分延音；Bar 14–15 与 Bar 18 休止拍全部补齐，不再跳过小节。',
       bars: [
@@ -170,6 +173,7 @@ window.GUITAR_LICKS = [
     position: '0–3 品开放把位',
     audio: 'audio/lick-3.mp3',
     tabImg: 'tabs/tab-3.jpg',
+    tabBars: [18, 30],
     rhythm: {
       summary: '完整覆盖 8 小节（Bar 19–26 = 32 拍，对齐音频 32.6 拍）：和弦长延音全部标为 tie，仅实拨和弦与 2 弦过门音发声。',
       bars: [
@@ -226,6 +230,7 @@ window.GUITAR_LICKS = [
     position: '0–3 品开放把位 → 准备冲 13 品',
     audio: 'audio/lick-4.mp3',
     tabImg: 'tabs/tab-4.jpg',
+    tabBars: [27, 36],
     rhythm: {
       summary: '停在 Bar 34 第 4 拍休止口（不抢 Solo 的第一个音 13 品）：六线谱所有带括号延音一律为 tie 不响，仅实拨和弦与单音发声。',
       bars: [
@@ -280,6 +285,7 @@ window.GUITAR_LICKS = [
     position: '12–15 品 → 7–11 品',
     audio: 'audio/lick-5.mp3',
     tabImg: 'tabs/tab-5.jpg',
+    tabBars: [34, 43],
     rhythm: {
       summary: '从 Bar 34 尾拍弱起（2弦13品 = Solo 第一个音！）完整起步，一直覆盖到 Bar 42，不再跨小节劈断起音。',
       bars: [
@@ -342,6 +348,7 @@ window.GUITAR_LICKS = [
     position: '12–22 品高把位大爬升',
     audio: 'audio/lick-6.mp3',
     tabImg: 'tabs/tab-6.jpg',
+    tabBars: [42, 50],
     rhythm: {
       summary: '从 Bar 42 尾拍弱起（14-12 = 6 7 双十六分）完整进入高潮，一直覆盖到 Bar 50，不再把起音拆在上一句尾巴。',
       bars: [
@@ -405,6 +412,7 @@ window.GUITAR_LICKS = [
     position: '17–22 品超高把位',
     audio: 'audio/lick-7.mp3',
     tabImg: 'tabs/tab-7.jpg',
+    tabBars: [50, 58],
     rhythm: {
       summary: '完整覆盖尾声 8 小节 + 收尾衰减（Bar 51–58 = 36 拍，对齐音频 38.5 拍）：严格区分带括号延音与结尾推全音。',
       bars: [
@@ -480,6 +488,7 @@ window.GUITAR_LICKS = [
       backingAudio: `audio/backing-${id}.mp3`,
       tabImg: picked[0].tabImg,
       tabImgs,
+      tabBars: [picked[0].tabBars[0], picked[picked.length - 1].tabBars[1]],
       hideTheory: true,
       isSection: true,
       rhythm: {

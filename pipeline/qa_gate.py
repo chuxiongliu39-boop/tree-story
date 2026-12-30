@@ -14,6 +14,7 @@ Metrics:
   8. ONSET_ALIGN       : head/last-3 hits in grid verified against actual audio RMS & duration
   9. GUITAR_ONSET_XCHK : (when guitar stem provided) checks down/sync hits have onset energy and flags strong attacks on tie/rest slots
  10. TIE_TECH_LINT     : catches orphan ties after rest, hidden slides/bends inside tie slots, and missing tabImg files
+ 11. TAB_COVERAGE      : verifies every image-mode lick's tabImg is readable (>=480x160) and declared tabBars covers all bars in lk['bars']
 """
 
 import json
@@ -24,6 +25,7 @@ from pathlib import Path
 
 import imageio_ffmpeg
 import numpy as np
+from PIL import Image
 import soundfile as sf
 
 
@@ -159,10 +161,27 @@ def audit_song(
             if silent_tail:
                 issues.append(f'M8_SILENT_TAIL_HITS({",".join(silent_tail)})')
 
-        # M10: Tie / Technique consistency lint + tabImg existence
+        # M10 & M11: Tie / Technique consistency lint + tabImg existence & bar coverage
         if lk.get('tabMode', 'image' if lk.get('tabImg') else 'auto-svg') == 'image' and lk.get('tabImg'):
-            if not (song_dir / lk['tabImg']).exists():
+            tab_p = song_dir / lk['tabImg']
+            if not tab_p.exists():
                 issues.append(f'M10_MISSING_TAB_IMG({lk["tabImg"]})')
+            else:
+                try:
+                    with Image.open(tab_p) as im:
+                        tw, th = im.size
+                    if tw < 480 or th < 160:
+                        issues.append(f'M11_TAB_TOO_SMALL({tw}x{th})')
+                except Exception:
+                    issues.append(f'M11_TAB_UNREADABLE({lk["tabImg"]})')
+                bm = re.search(r'Bar\s*(\d+)[^0-9]*[–\-]\s*(\d+)', lk.get('bars', ''))
+                if bm:
+                    req_a, req_b = int(bm.group(1)), int(bm.group(2))
+                    tb = lk.get('tabBars')
+                    if not (isinstance(tb, list) and len(tb) == 2):
+                        issues.append(f'M11_TAB_BARS_UNVERIFIED(need={req_a}-{req_b})')
+                    elif int(tb[0]) > req_a or int(tb[1]) < req_b:
+                        issues.append(f'M11_TAB_INCOMPLETE(img={tb[0]}-{tb[1]},need={req_a}-{req_b})')
         prev_last_slot = None
         for r_idx, row in enumerate(bars):
             slots = row.get('slots', [])
