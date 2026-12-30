@@ -176,7 +176,109 @@ select {
   border-left: 4px solid var(--lavender);
   font-family: "Georgia", serif;
   font-size: 17px;
+  white-space: pre-line;
   transition: filter 0.2s ease;
+}
+
+.seek-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.seek-row input[type="range"] {
+  flex: 1;
+  min-width: 160px;
+  accent-color: #2f2a3e;
+  cursor: pointer;
+}
+.time-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.shortcut-hint {
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.shortcut-hint kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  border: 1px solid rgba(47, 42, 62, 0.25);
+  border-radius: 4px;
+  background: #fff;
+  font-size: 11px;
+  font-family: monospace;
+  color: var(--ink);
+}
+.vol-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(247, 242, 231, 0.65);
+  border: 1px solid rgba(47, 42, 62, 0.14);
+}
+.vol-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.vol-grid input[type="range"] {
+  width: 100%;
+  accent-color: #2f2a3e;
+}
+.offset-ctrl {
+  display: inline-flex;
+  gap: 4px;
+}
+.wave-wrap {
+  margin-top: 10px;
+  padding: 8px;
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+}
+.wave-legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  font-weight: 700;
+  margin-bottom: 5px;
+  color: var(--ink);
+}
+.wave-tip {
+  margin-left: auto;
+  font-weight: 500;
+  color: var(--muted);
+}
+.w-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+.w-dot.orig { background: #6366f1; }
+.w-dot.mine { background: #10b981; }
+.wave-canvas {
+  width: 100%;
+  height: 128px;
+  display: block;
+  cursor: pointer;
+  border-radius: 6px;
+  background: #faf8f3;
 }
 
 .orig-text.hidden-blur {

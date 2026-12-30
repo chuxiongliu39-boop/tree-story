@@ -452,3 +452,42 @@ window.SENTENCE_DATA = [
     }
   }
 ];
+
+// 追加 7 个整章连听/连读 + 1 个全篇 21 句通听（单一数据源合并）
+(function appendEnglishSections() {
+  const base = window.SENTENCE_DATA.slice(0, 21);
+  const groups = [
+    { ch: 'Ch.1 Intro', audio: 'audio/ch-0.mp3', ids: [0, 1, 2], label: '整章 1 · Ch.1 Intro（3句连听）' },
+    { ch: 'Ch.2 Stand By Me', audio: 'audio/ch-1.mp3', ids: [3, 4, 5], label: '整章 2 · Ch.2 Stand By Me（3句连听）' },
+    { ch: "Ch.3 Scavenger's Reign", audio: 'audio/ch-2.mp3', ids: [6, 7, 8], label: "整章 3 · Ch.3 Scavenger's Reign（3句连听）" },
+    { ch: 'Ch.4 Studio Ghibli', audio: 'audio/ch-3.mp3', ids: [9, 10, 11], label: '整章 4 · Ch.4 Studio Ghibli（3句连听）' },
+    { ch: 'Ch.5 Lord of the Rings', audio: 'audio/ch-4.mp3', ids: [12, 13, 14], label: '整章 5 · Ch.5 Lord of the Rings（3句连听）' },
+    { ch: 'Ch.6 OMORI', audio: 'audio/ch-5.mp3', ids: [15, 16, 17], label: '整章 6 · Ch.6 OMORI（3句连听）' },
+    { ch: 'Ch.7 Minecraft', audio: 'audio/ch-6.mp3', ids: [18, 19, 20], label: '整章 7 · Ch.7 Minecraft（3句连听）' },
+    { ch: '全篇通听', audio: 'audio/ch-all.mp3', ids: base.map((_, i) => i), label: '全篇通听 · 完整 21 句连听/跟读' }
+  ];
+
+  groups.forEach((g, gi) => {
+    const picked = g.ids.map((i) => base[i]);
+    const mergedSentence = picked.map((p, k) => `${k + 1}. ${p.sentence}`).join('\n');
+    const mergedChunks = [];
+    picked.forEach((p, k) => {
+      p.chunks.forEach((c) => mergedChunks.push({ en: c.en, zh: c.zh, role: `#${k + 1} ${c.role}` }));
+    });
+    window.SENTENCE_DATA.push({
+      id: 21 + gi,
+      isSection: true,
+      sectionLabel: g.label,
+      chapter: g.ch,
+      audio: g.audio,
+      sentence: mergedSentence,
+      chunks: mergedChunks,
+      recall: { before: '', answer: '', after: '', hintZh: '' },
+      paraphrase: {
+        promptZh: `听完整段「${g.ch}」后，用 2–3 句你自己的英文总结这一整段的核心意思（不看原文）。`,
+        starters: ['In this section, the speaker argues that...', 'The main point here is that...'],
+        sample: picked.map((p) => p.paraphrase.sample).slice(0, 2).join(' ')
+      }
+    });
+  });
+})();

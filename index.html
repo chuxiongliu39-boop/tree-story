@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>句型精听与复述本 · Kids Don't Cut Themselves On Trees Anymore</title>
-<link rel="stylesheet" href="style.css?v=2" />
+<link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
 <header class="topbar">
@@ -41,6 +41,11 @@
       <button id="loop-btn" class="btn" type="button">🔁 单句循环：关</button>
       <button id="reveal-btn" class="btn" type="button">👁 显示原文</button>
     </div>
+    <div class="seek-row">
+      <input id="orig-seek" type="range" min="0" max="1000" value="0" aria-label="原声播放进度" />
+      <span id="orig-time" class="time-label">0.0s / 0.0s</span>
+      <span class="shortcut-hint">快捷键：<kbd>P</kbd> 播/停 · <kbd>R</kbd> 重播 · <kbd>←</kbd>/<kbd>→</kbd> 换句</span>
+    </div>
     <p id="orig-sentence" class="orig-text hidden-blur"></p>
   </section>
 
@@ -56,7 +61,7 @@
   </section>
 
   <!-- Step 3: 主动打字还原 -->
-  <section class="panel collapsible collapsed" data-step="3">
+  <section id="step3-panel" class="panel collapsible collapsed" data-step="3">
     <div class="panel-head toggle-head">
       <h2>3. 主动还原（不给选项蒙，自己敲出关键表达）</h2>
       <div class="head-right">
@@ -90,8 +95,36 @@
         <div class="audio-bar">
           <button id="rec-btn" class="btn primary" type="button">🎙 开始录音</button>
           <button id="play-mine-btn" class="btn" type="button" disabled>▶ 听我的录音</button>
+          <button id="play-lr-btn" class="btn primary" type="button" disabled>👂 左原声 / 右我的</button>
           <button id="play-compare-btn" class="btn" type="button" disabled>⇄ 原声 → 我的</button>
           <button id="stop-all-btn" class="btn" type="button" disabled>⏹ 停止播放</button>
+        </div>
+        <div class="vol-grid">
+          <label>原声音量：<strong id="orig-vol-val">75%</strong>
+            <input id="orig-vol-slider" type="range" min="10" max="100" value="75" />
+          </label>
+          <label>我的录音增益：<strong id="mine-gain-val">150%</strong>
+            <input id="mine-gain-slider" type="range" min="50" max="350" value="150" />
+          </label>
+          <label style="grid-column:1 / -1;">
+            <span style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span>跟读对齐微调（觉得自己进晚了往左拉负数）：<strong id="mix-off-val">0ms</strong></span>
+              <span class="offset-ctrl">
+                <button id="mix-off-minus" class="btn tiny" type="button">-20ms</button>
+                <button id="mix-off-reset" class="btn tiny" type="button">归零</button>
+                <button id="mix-off-plus" class="btn tiny" type="button">+20ms</button>
+              </span>
+            </span>
+            <input id="mix-off-slider" type="range" min="-500" max="500" step="10" value="0" />
+          </label>
+        </div>
+        <div id="wave-wrap" class="wave-wrap" hidden>
+          <div class="wave-legend">
+            <span><i class="w-dot orig"></i>上轨：原声 (左耳)</span>
+            <span><i class="w-dot mine"></i>下轨：我的跟读 (右耳)</span>
+            <span class="wave-tip">点击波形任意位置从该处对比</span>
+          </div>
+          <canvas id="wave-canvas" class="wave-canvas" width="600" height="128"></canvas>
         </div>
         <p id="rec-status" class="status-line"></p>
       </div>
@@ -173,8 +206,8 @@
   </div>
 </div>
 
-<script src="data.js?v=4"></script>
+<script src="data.js?v=5"></script>
 <script src="checker.js?v=2"></script>
-<script src="main.js?v=5"></script>
+<script src="main.js?v=6"></script>
 </body>
 </html>
