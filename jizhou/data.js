@@ -351,14 +351,14 @@ window.GUITAR_LICKS = [
           notes: ['休','6·7']
         },
         {
-          label: 'Bar 43-44 高把位起句（共 7 下）',
-          slots: ['tie','tie','tie','sync','tie','tie','tie','tie','down','sync','down','sync','down','tie','tie','sync'],
-          notes: ['(1)延','延','延','1','(1)延','延','延','延','2','3','4','5','3','延','延','5']
+          label: 'Bar 43-44 高把位起句（共 8 下）',
+          slots: ['down','tie','tie','sync','tie','sync','tie','tie','down','tie','down','sync','tie','sync','tie','sync'],
+          notes: ['1','延','延','滑5','(5)延','1','(1)延','延','2','延','5','3','(3)延','2','(2)延','3']
         },
         {
-          label: 'Bar 45-46 爬升与19品半音推（共 7 下）',
-          slots: ['down','tie','tie','sync','tie','sync','tie','sync','down','tie','tie','sync','tie','sync','tie','tie'],
-          notes: ['6','延','延','7','(7)延','6','(6)延','7','7↑','延','延','7↑','(7)延','7','(7)延','延']
+          label: 'Bar 45-46 爬升与19品半音推（共 6 下）',
+          slots: ['down','tie','tie','sync','tie','sync','tie','tie','down','tie','tie','sync','tie','sync','tie','tie'],
+          notes: ['滑4','延','延','5','(5)延','6','(6)延','延','7↑','延','延','7','(7)延','7↑','(7)延','延']
         },
         {
           label: 'Bar 47-48 #6 呼应（共 7 下）',

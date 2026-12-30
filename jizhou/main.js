@@ -465,7 +465,7 @@
         const im = document.createElement('img');
         im.className = 'tab-img';
         im.alt = item.label || '高清原谱';
-        im.src = `${assetUrl(item.src)}?v=2`;
+        im.src = `${assetUrl(item.src)}?v=3`;
         im.addEventListener('click', () => {
           zoomImg.src = im.src;
           zoomModal.hidden = false;
@@ -478,7 +478,7 @@
       tabImg.hidden = false;
       if (tabImgStack) tabImgStack.hidden = true;
       tabSvgWrap.hidden = true;
-      tabImg.src = `${assetUrl(lk.tabImg)}?v=2`;
+      tabImg.src = `${assetUrl(lk.tabImg)}?v=3`;
     }
     rhythmSummary.textContent = lk.rhythm.summary;
     rhythmGrids.innerHTML = '';
