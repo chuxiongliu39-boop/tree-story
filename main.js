@@ -49,7 +49,7 @@
 
   function origAudioUrl(i) {
     const it = DATA[i];
-    return it && it.audio ? `${it.audio}?v=4` : `audio/beat-${i}.mp3?v=9`;
+    return it && it.audio ? `${it.audio}?v=5` : `audio/beat-${i}.mp3?v=10`;
   }
 
   function ensurePitchSafePlayer() {

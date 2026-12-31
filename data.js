@@ -325,12 +325,13 @@ window.SENTENCE_DATA = [
   {
     id: 15,
     chapter: 'Ch.6 OMORI',
-    sentence: 'This massive, vibrant, colorful playground with all these different little critters and fun characters in Headspace is actually just a pretty underwhelming, trash-littered playground.',
+    sentence: 'This massive, vibrant, colorful playground with all these different little critters and fun characters in Headspace is actually just a pretty underwhelming, trash-littered playground where homeless people reside in the real world.',
     chunks: [
       { en: 'This massive, vibrant, colorful playground', zh: '这个巨大、生机勃勃、五彩斑斓的游乐场', role: '主语' },
       { en: 'with all these different little critters and fun characters in Headspace', zh: '带有各种不同小生物和有趣角色的脑海世界里', role: '修饰' },
       { en: 'is actually just', zh: '实际上仅仅是', role: '系动词' },
-      { en: 'a pretty underwhelming, trash-littered playground.', zh: '一个相当令人失望、遍地垃圾的游乐场。', role: '表语' }
+      { en: 'a pretty underwhelming, trash-littered playground', zh: '一个相当令人失望、遍地垃圾的游乐场', role: '表语' },
+      { en: 'where homeless people reside in the real world.', zh: '现实世界里无家可归者栖身的地方。', role: '定语从句' }
     ],
     recall: {
       before: 'is actually just ',
@@ -471,7 +472,7 @@ window.SENTENCE_DATA = [
     12: [[0.0, 2.69], [2.97, 4.61], [4.49, 6.78]],
     13: [[0.0, 2.17], [2.77, 4.07], [3.95, 6.35]],
     14: [[0.0, 2.53], [2.41, 4.65], [5.23, 8.8]],
-    15: [[0.0, 2.35], [2.23, 6.19], [6.07, 7.41], [7.29, 10.37]],
+    15: [[0.0, 2.35], [2.23, 6.19], [6.07, 7.41], [7.29, 10.15], [10.05, 13.11]],
     16: [[0.0, 2.43], [3.01, 5.47], [5.97, 8.79], [9.13, 11.89], [11.77, 15.12]],
     17: [[0.0, 2.67], [3.39, 6.65], [7.09, 9.32]],
     18: [[0.0, 1.55], [1.43, 4.79], [5.35, 8.76]],
@@ -481,7 +482,7 @@ window.SENTENCE_DATA = [
   const DURS = {
     0: 7.3, 1: 8.66, 2: 5.56, 3: 7.62, 4: 6.65, 5: 5.3, 6: 8.53,
     7: 8.78, 8: 8.04, 9: 8.42, 10: 6.1, 11: 6.94, 12: 6.78, 13: 6.35,
-    14: 8.8, 15: 10.37, 16: 15.12, 17: 9.32, 18: 8.76, 19: 8.7, 20: 7.5
+    14: 8.8, 15: 13.11, 16: 15.12, 17: 9.32, 18: 8.76, 19: 8.7, 20: 7.5
   };
   window.SENTENCE_DATA.slice(0, 21).forEach((item) => {
     const ts = TIMINGS[item.id] || [];
