@@ -67,7 +67,7 @@ def main():
         dur = len(y) / sr
         rms = float(np.sqrt(np.mean(y ** 2)))
 
-        segs, _ = model.transcribe(y, language='en', beam_size=1, vad_filter=False, word_timestamps=True)
+        segs, _ = model.transcribe(y, language='en', beam_size=1, vad_filter=False, word_timestamps=True, compression_ratio_threshold=3.5)
         seg_list = list(segs)
         heard = ' '.join(s.text.strip() for s in seg_list).strip()
         w_list = [w for s in seg_list for w in (s.words or [])]
@@ -81,6 +81,13 @@ def main():
         issues = []
         if rms <= 0.03:
             issues.append(f'LOW_RMS({rms:.3f})')
+        # Active speech loudness consistency check (target ~0.125, allow +/-2.5 dB: 0.095..0.165)
+        win = int(0.05 * sr)
+        f_rms = np.array([float(np.sqrt(np.mean(y[k:k+win] ** 2))) for k in range(0, max(1, len(y) - win), win)])
+        act_t = max(0.015, float(np.percentile(f_rms, 40))) if len(f_rms) else 0.015
+        act_rms = float(np.mean(f_rms[f_rms >= act_t])) if np.any(f_rms >= act_t) else rms
+        if act_rms < 0.095 or act_rms > 0.165:
+            issues.append(f'LOUDNESS_DRIFT(act={act_rms:.3f})')
         if not head_ok:
             issues.append(f'HEAD(exp={exp_w[0] if exp_w else ""},got={hrd_w[0] if hrd_w else ""})')
         if not tail_ok:
