@@ -10,7 +10,7 @@ window.SENTENCE_DATA = [
       { en: "what's right in front of me.", zh: '就在我眼前的事物。', role: '宾语从句' }
     ],
     recall: {
-      before: 'The world shares things with me... Things that are ',
+      before: 'Things that are ',
       answer: "far beyond what's right in front of me",
       after: '.',
       hintZh: '远远超出 + 就在我眼前的事物'
@@ -357,7 +357,7 @@ window.SENTENCE_DATA = [
       { en: 'where none has already been filled in for you.', zh: '在还没有人替你填好意义的地方。', role: '地点状语' }
     ],
     recall: {
-      before: "It's an unstructured view of the world, being able to ",
+      before: 'and being able to ',
       answer: 'fill in your own meaning',
       after: ' where none has already been filled in for you.',
       hintZh: '自己往里填补意义'
@@ -396,12 +396,12 @@ window.SENTENCE_DATA = [
     chunks: [
       { en: "You're not out in the woods", zh: '你并不是真的在树林外面', role: '主干' },
       { en: 'earning scratches from the branches you pick off the ground', zh: '因为捡地上的树枝而（在身上）挣来划痕', role: '分词 1' },
-      { en: 'or carefully watching your footing as you climb a tree.', zh: '或者爬树时小心看着脚下的落脚点。', role: '分词 2' }
+      { en: "or carefully watching your footing as you're climbing a tree.", zh: '或者爬树时小心看着脚下的落脚点。', role: '分词 2' }
     ],
     recall: {
       before: "You're not out in the woods ",
       answer: 'earning scratches from the branches you pick off the ground',
-      after: '.',
+      after: " or carefully watching your footing as you're climbing a tree.",
       hintZh: '从地上捡树枝而留下（挣来）划痕'
     },
     paraphrase: {
