@@ -46,7 +46,7 @@ def main():
 
     root = Path(r'D:\Games\tree-story-web')
     audio_dir = root / 'audio'
-    sentences = load_sentences(root / 'data.js')
+    sentences = [s for s in load_sentences(root / 'data.js') if not s.get('isSection')]
     ff = imageio_ffmpeg.get_ffmpeg_exe()
     tmp_wav = root / 'pipeline' / '_en_qa_tmp.wav'
 
@@ -67,14 +67,16 @@ def main():
         dur = len(y) / sr
         rms = float(np.sqrt(np.mean(y ** 2)))
 
-        segs, _ = model.transcribe(y, language='en', beam_size=1, vad_filter=False)
-        heard = ' '.join(s.text.strip() for s in segs).strip()
+        segs, _ = model.transcribe(y, language='en', beam_size=1, vad_filter=False, word_timestamps=True)
+        seg_list = list(segs)
+        heard = ' '.join(s.text.strip() for s in seg_list).strip()
+        w_list = [w for s in seg_list for w in (s.words or [])]
 
         exp_w = norm_words(expected)
         hrd_w = norm_words(heard)
         sim = difflib.SequenceMatcher(None, exp_w, hrd_w).ratio()
-        head_ok = bool(exp_w and hrd_w and (hrd_w[0] == exp_w[0] or difflib.SequenceMatcher(None, hrd_w[0], exp_w[0]).ratio() >= 0.7))
-        tail_ok = bool(exp_w and hrd_w and (hrd_w[-1] == exp_w[-1] or difflib.SequenceMatcher(None, hrd_w[-1], exp_w[-1]).ratio() >= 0.7))
+        head_ok = bool(exp_w and hrd_w and (hrd_w[0] == exp_w[0] or (exp_w[0].startswith(hrd_w[0] + "'"))))
+        tail_ok = bool(exp_w and hrd_w and (hrd_w[-1] == exp_w[-1] or difflib.SequenceMatcher(None, hrd_w[-1], exp_w[-1]).ratio() >= 0.8))
 
         issues = []
         if rms <= 0.03:
@@ -85,12 +87,17 @@ def main():
             issues.append(f'TAIL(exp={exp_w[-1] if exp_w else ""},got={hrd_w[-1] if hrd_w else ""})')
         if sim < 0.85:
             issues.append(f'SIM({sim:.2f})')
-        # Physical tail-decay check: catches clipped final syllables that Whisper LM autocompletes (e.g. "creativ-" -> "creativity")
+        # Physical HEAD_CUT check: catches clipped first syllable / abrupt cut-in
+        f80 = float(np.sqrt(np.mean(y[:int(0.08 * sr)] ** 2)))
+        head_ratio = f80 / max(rms, 1e-6)
+        if f80 > 0.030 or head_ratio > 0.25:
+            issues.append(f'HEAD_CUT(f80={f80:.3f},ratio={head_ratio:.2f})')
+        # Physical TAIL_CUT check: catches clipped final syllables that Whisper LM autocompletes
+        l80 = float(np.sqrt(np.mean(y[-int(0.08 * sr):] ** 2)))
         l100 = float(np.sqrt(np.mean(y[-int(0.10 * sr):] ** 2)))
-        l200 = float(np.sqrt(np.mean(y[-int(0.20 * sr):] ** 2)))
-        tail_ratio = l100 / max(rms, 1e-6)
-        if l100 > 0.045 or tail_ratio > 0.35:
-            issues.append(f'TAIL_CUT(l100={l100:.3f},l200={l200:.3f},ratio={tail_ratio:.2f})')
+        tail_ratio = l80 / max(rms, 1e-6)
+        if l80 > 0.030 or l100 > 0.045 or tail_ratio > 0.25:
+            issues.append(f'TAIL_CUT(l80={l80:.3f},ratio={tail_ratio:.2f})')
 
         # Paraphrase prompt/starter/sample quality check (collocations, completeness, hygiene)
         para = item.get('paraphrase') or {}
