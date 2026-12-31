@@ -30,6 +30,18 @@
   let cachedOrigBuf = null;
   let waveRaf = 0;
 
+  // Step 2 per-chunk audio / loop / shadow state
+  let chunkAudio = null;
+  let chunkCheckTimer = 0;
+  let chunkLoopTimer = 0;
+  let activeChunkIdx = -1;
+  let activeChunkLoop = false;
+  let chunkRecorder = null;
+  let chunkRecChunks = [];
+  let chunkRecIdx = -1;
+  let chunkRecAudio = null;
+  const chunkRecUrls = new Map(); // cIdx -> objectURL for current sentence
+
   function getCtx() {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     return audioCtx;
@@ -166,9 +178,145 @@
     }
   }
 
+  function stopChunkPlayback() {
+    if (chunkCheckTimer) { clearInterval(chunkCheckTimer); chunkCheckTimer = 0; }
+    if (chunkLoopTimer) { clearTimeout(chunkLoopTimer); chunkLoopTimer = 0; }
+    if (chunkAudio) { try { chunkAudio.pause(); } catch {} chunkAudio = null; }
+    if (chunkRecAudio) { try { chunkRecAudio.pause(); } catch {} chunkRecAudio = null; }
+    activeChunkIdx = -1;
+    activeChunkLoop = false;
+    chunksList.querySelectorAll('.chunk-row').forEach((r) => {
+      r.classList.remove('playing');
+      const pb = r.querySelector('.chunk-play-btn');
+      const lb = r.querySelector('.chunk-loop-btn');
+      if (pb) pb.textContent = '▶ 听';
+      if (lb) { lb.textContent = '🔁 环'; lb.classList.remove('active'); }
+    });
+  }
+
+  function playChunkSlice(cIdx, loopMode = false, onEnded = null) {
+    const item = DATA[idx];
+    const c = item && item.chunks[cIdx];
+    if (!c || typeof c.start !== 'number' || typeof c.end !== 'number') return;
+
+    const sameStop = (!onEnded && activeChunkIdx === cIdx && activeChunkLoop === loopMode);
+    stopAllAudio();
+    if (sameStop) return;
+
+    activeChunkIdx = cIdx;
+    activeChunkLoop = loopMode;
+    const rowEl = chunksList.querySelector(`.chunk-row[data-cidx="${cIdx}"]`);
+    if (rowEl) {
+      rowEl.classList.add('playing');
+      const pb = rowEl.querySelector('.chunk-play-btn');
+      const lb = rowEl.querySelector('.chunk-loop-btn');
+      if (loopMode && lb) { lb.textContent = '⏹ 停环'; lb.classList.add('active'); }
+      else if (pb) pb.textContent = '⏹ 停';
+    }
+
+    const startOne = () => {
+      if (activeChunkIdx !== cIdx) return;
+      const a = new Audio(origAudioUrl(idx));
+      a.playbackRate = rate;
+      a.preservesPitch = true;
+      a.volume = origVol;
+      chunkAudio = a;
+      const begin = () => {
+        if (chunkAudio !== a) return;
+        try { a.currentTime = c.start; } catch {}
+        a.play().catch(() => stopChunkPlayback());
+        if (chunkCheckTimer) clearInterval(chunkCheckTimer);
+        chunkCheckTimer = setInterval(() => {
+          if (chunkAudio !== a) { clearInterval(chunkCheckTimer); chunkCheckTimer = 0; return; }
+          if (a.ended || a.currentTime >= c.end) {
+            clearInterval(chunkCheckTimer);
+            chunkCheckTimer = 0;
+            try { a.pause(); } catch {}
+            if (activeChunkLoop && activeChunkIdx === cIdx) {
+              chunkLoopTimer = setTimeout(startOne, 350);
+            } else {
+              const cb = onEnded;
+              stopChunkPlayback();
+              if (cb) cb();
+            }
+          }
+        }, 25);
+      };
+      if (a.readyState >= 1) begin();
+      else { a.addEventListener('loadedmetadata', begin, { once: true }); a.load(); }
+    };
+    startOne();
+  }
+
+  async function toggleChunkRecord(cIdx) {
+    if (chunkRecIdx === cIdx && chunkRecorder && chunkRecorder.state === 'recording') {
+      chunkRecorder.stop();
+      return;
+    }
+    if (chunkRecorder && chunkRecorder.state === 'recording') {
+      chunkRecorder.stop();
+    }
+    stopAllAudio();
+    if (!navigator.mediaDevices?.getUserMedia) return;
+    const rowEl = chunksList.querySelector(`.chunk-row[data-cidx="${cIdx}"]`);
+    const recBtnEl = rowEl && rowEl.querySelector('.chunk-rec-btn');
+    const recBar = rowEl && rowEl.querySelector('.chunk-rec-bar');
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      chunkRecChunks = [];
+      chunkRecIdx = cIdx;
+      chunkRecorder = new MediaRecorder(stream);
+      chunkRecorder.ondataavailable = (e) => { if (e.data.size > 0) chunkRecChunks.push(e.data); };
+      chunkRecorder.onstop = () => {
+        stream.getTracks().forEach((tr) => tr.stop());
+        const finishedIdx = chunkRecIdx;
+        chunkRecIdx = -1;
+        if (rowEl) rowEl.classList.remove('recording');
+        if (recBtnEl) recBtnEl.textContent = '🎙 重录';
+        const oldUrl = chunkRecUrls.get(finishedIdx);
+        if (oldUrl) URL.revokeObjectURL(oldUrl);
+        const blob = new Blob(chunkRecChunks, { type: chunkRecorder.mimeType || 'audio/webm' });
+        const url = URL.createObjectURL(blob);
+        chunkRecUrls.set(finishedIdx, url);
+        if (recBar) {
+          recBar.hidden = false;
+          recBar.innerHTML = `
+            <span>✓ 本块已录</span>
+            <button class="btn tiny chunk-play-mine" type="button">▶ 听我的</button>
+            <button class="btn tiny primary chunk-cmp-btn" type="button">⇄ 原块 → 我的</button>
+          `;
+          recBar.querySelector('.chunk-play-mine').addEventListener('click', () => {
+            stopAllAudio();
+            chunkRecAudio = new Audio(url);
+            chunkRecAudio.play().catch(() => {});
+          });
+          recBar.querySelector('.chunk-cmp-btn').addEventListener('click', () => {
+            playChunkSlice(finishedIdx, false, () => {
+              chunkRecAudio = new Audio(url);
+              chunkRecAudio.play().catch(() => {});
+            });
+          });
+        }
+      };
+      chunkRecorder.start();
+      if (rowEl) rowEl.classList.add('recording');
+      if (recBtnEl) recBtnEl.textContent = '⏹ 停录';
+      if (recBar) {
+        recBar.hidden = false;
+        recBar.innerHTML = '<span>● 正在跟读本意群，说完点「停录」...</span>';
+      }
+    } catch {
+      if (recBar) {
+        recBar.hidden = false;
+        recBar.innerHTML = '<span>⚠ 无法访问麦克风，请检查权限。</span>';
+      }
+    }
+  }
+
   function stopAllAudio() {
     isComparing = false;
     stopLrNodes();
+    stopChunkPlayback();
     if (origAudio) { origAudio.pause(); origAudio.currentTime = 0; }
     if (myAudio) { myAudio.pause(); myAudio.currentTime = 0; }
     if (origSeek) origSeek.value = '0';
@@ -222,12 +370,37 @@
     origSentence.className = revealed ? 'orig-text' : 'orig-text hidden-blur';
     revealBtn.textContent = revealed ? '🙈 隐藏原文' : '👁 显示原文';
 
-    // Step 2 (collapsed by default)
+    // Step 2 (collapsed by default) + per-chunk play / loop / shadow controls
+    chunkRecUrls.forEach((u) => URL.revokeObjectURL(u));
+    chunkRecUrls.clear();
+    if (chunkRecorder && chunkRecorder.state === 'recording') {
+      try { chunkRecorder.stop(); } catch {}
+    }
     chunksList.innerHTML = '';
-    item.chunks.forEach((c) => {
+    item.chunks.forEach((c, ci) => {
       const row = document.createElement('div');
       row.className = 'chunk-row';
-      row.innerHTML = `<span class="chunk-role">${c.role}</span><span class="chunk-en">${c.en}</span><span class="chunk-zh">${c.zh}</span>`;
+      row.dataset.cidx = String(ci);
+      const hasTiming = typeof c.start === 'number' && typeof c.end === 'number';
+      const actionsHtml = hasTiming
+        ? `<span class="chunk-actions">
+             <button class="btn tiny chunk-play-btn" type="button" title="只听这一块">▶ 听</button>
+             <button class="btn tiny chunk-loop-btn" type="button" title="循环磨这一块">🔁 环</button>
+             <button class="btn tiny chunk-rec-btn" type="button" title="跟读这一块并对比">🎙 跟读</button>
+           </span>`
+        : '';
+      row.innerHTML = `
+        <span class="chunk-role">${c.role}</span>
+        <span class="chunk-en">${c.en}</span>
+        <span class="chunk-zh">${c.zh}</span>
+        ${actionsHtml}
+        <div class="chunk-rec-bar" hidden></div>
+      `;
+      if (hasTiming) {
+        row.querySelector('.chunk-play-btn').addEventListener('click', () => playChunkSlice(ci, false));
+        row.querySelector('.chunk-loop-btn').addEventListener('click', () => playChunkSlice(ci, true));
+        row.querySelector('.chunk-rec-btn').addEventListener('click', () => toggleChunkRecord(ci));
+      }
       chunksList.appendChild(row);
     });
     document.querySelectorAll('.panel.collapsible').forEach((panel) => {
