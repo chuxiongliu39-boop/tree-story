@@ -1,5 +1,7 @@
 (() => {
   const DATA = window.SENTENCE_DATA || [];
+  const savedMode = localStorage.getItem('tree_story_mode');
+  let studyMode = savedMode === 'macro' ? 'macro' : 'micro';
   const savedIdx = Number(localStorage.getItem('tree_story_idx') || '0');
   let idx = Number.isFinite(savedIdx) ? Math.max(0, Math.min(DATA.length - 1, savedIdx)) : 0;
   const savedRate = Number(localStorage.getItem('tree_story_rate') || '0.9');
@@ -102,7 +104,15 @@
   const origSeek = el('orig-seek');
   const origTime = el('orig-time');
   const origSentence = el('orig-sentence');
+  const step1Title = el('step1-title');
   const step3Panel = el('step3-panel');
+  const step4Panel = el('step4-panel');
+  const step4Title = el('step4-title');
+  const step4aTitle = el('step4a-title');
+  const step4aDesc = el('step4a-desc');
+  const step4bTitle = el('step4b-title');
+  const modeMicroBtn = el('mode-micro-btn');
+  const modeMacroBtn = el('mode-macro-btn');
   const chunksList = el('chunks-list');
   const recallHintZh = el('recall-hint-zh');
   const recallFrame = el('recall-frame');
@@ -350,6 +360,48 @@
     beatSelect.value = String(idx);
   }
 
+  function applyStudyModeUI() {
+    const isMacro = studyMode === 'macro';
+    document.body.classList.toggle('macro-mode', isMacro);
+    if (modeMicroBtn) modeMicroBtn.classList.toggle('active', !isMacro);
+    if (modeMacroBtn) modeMacroBtn.classList.toggle('active', isMacro);
+    if (step1Title) {
+      step1Title.textContent = isMacro
+        ? '1. 宏观盲听（抓大意与逻辑，不要抠单字）'
+        : '1. 盲听原声（先用耳朵抓，不看字）';
+    }
+    if (step4Title) {
+      step4Title.textContent = isMacro
+        ? '4. 宏观复述 & 观点总结（80% 意思顺就算过）'
+        : '4. 开口复述 & 自己转述（说出口才算真正会）';
+    }
+    if (step4aTitle) step4aTitle.textContent = isMacro ? 'A. 自由口头总结（不抠细节对齐）' : 'A. 录音跟读对比（Shadowing）';
+    if (step4aDesc) {
+      step4aDesc.textContent = isMacro
+        ? '听完整段后，用自己的话把核心意思录下来听一遍，追求连贯自信，不抠单字和毫秒对齐。'
+        : '点开始录音，照着原片节奏完整读一遍，录完直接和原声对比。';
+    }
+    if (step4bTitle) step4bTitle.textContent = isMacro ? 'B. 宏观脱稿总结（AI 只评大意与流畅度）' : 'B. 脱稿转述（Paraphrase）';
+    if (step4Panel && isMacro) {
+      step4Panel.classList.remove('collapsed');
+      const btn = step4Panel.querySelector('.toggle-btn');
+      if (btn) btn.textContent = '收起';
+    }
+  }
+
+  function setStudyMode(nextMode) {
+    studyMode = nextMode === 'macro' ? 'macro' : 'micro';
+    localStorage.setItem('tree_story_mode', studyMode);
+    if (studyMode === 'macro' && idx < 21) {
+      idx = Math.min(DATA.length - 1, 21 + Math.floor(idx / 3));
+    } else if (studyMode === 'micro' && idx >= 21 && idx <= 27) {
+      idx = (idx - 21) * 3;
+    }
+    render();
+  }
+  if (modeMicroBtn) modeMicroBtn.addEventListener('click', () => setStudyMode('micro'));
+  if (modeMacroBtn) modeMacroBtn.addEventListener('click', () => setStudyMode('macro'));
+
   function render() {
     const item = DATA[idx];
     if (!item) return;
@@ -412,14 +464,15 @@
       if (btn) btn.textContent = '展开';
     });
 
-    // Step 3 (hide on multi-sentence chapter/full sections)
-    if (step3Panel) step3Panel.hidden = Boolean(item.isSection);
+    // Step 3 (hide on multi-sentence chapter/full sections or macro mode)
+    if (step3Panel) step3Panel.hidden = Boolean(item.isSection || studyMode === 'macro');
     if (!item.isSection) {
       recallHintZh.textContent = `意思提示：${item.recall.hintZh}`;
       recallFrame.textContent = `${item.recall.before}[ ______ ]${item.recall.after}`;
       recallInput.value = '';
       recallFeedback.hidden = true;
     }
+    applyStudyModeUI();
 
     // Step 4
     if (myAudioUrl) { URL.revokeObjectURL(myAudioUrl); myAudioUrl = null; }
@@ -1087,6 +1140,7 @@
         origSentence: item.sentence,
         intentZh: item.paraphrase.promptZh,
         userText,
+        mode: studyMode,
         ...cfg
       });
       paraFeedback.className = 'feedback-box ok';

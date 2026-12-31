@@ -4,13 +4,17 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>句型精听与复述本 · Kids Don't Cut Themselves On Trees Anymore</title>
-<link rel="stylesheet" href="style.css?v=4" />
+<link rel="stylesheet" href="style.css?v=5" />
 </head>
 <body>
 <header class="topbar">
   <div class="brand">
     <h1>句型精听与复述本</h1>
     <span id="chapter-tag" class="tag">Ch.1 Intro</span>
+    <div class="mode-switch" role="group" aria-label="学习模式切换">
+      <button id="mode-micro-btn" class="btn tiny mode-btn active" type="button" title="逐句细磨：意群分块、主动还原、双耳波形对齐">🔬 精听</button>
+      <button id="mode-macro-btn" class="btn tiny mode-btn" type="button" title="宏观大面：整章通听、抓主旨逻辑、不抠单字细节">🔭 宏观</button>
+    </div>
     <a href="jizhou/" class="btn tiny" style="text-decoration:none;">🎸 极昼吉他本</a>
   </div>
   <div class="nav-controls">
@@ -25,7 +29,7 @@
   <!-- Step 1: 盲听原声 -->
   <section class="panel">
     <div class="panel-head">
-      <h2>1. 盲听原声（先用耳朵抓，不看字）</h2>
+      <h2 id="step1-title">1. 盲听原声（先用耳朵抓，不看字）</h2>
       <div class="speed-group">
         <button class="btn tiny speed-btn" data-rate="0.75" type="button">0.75x</button>
         <button class="btn tiny speed-btn" data-rate="0.8" type="button">0.8x</button>
@@ -82,16 +86,16 @@
   </section>
 
   <!-- Step 4: 开口复述（录音对比）+ 自己转述 -->
-  <section class="panel collapsible collapsed" data-step="4">
+  <section id="step4-panel" class="panel collapsible collapsed" data-step="4">
     <div class="panel-head toggle-head">
-      <h2>4. 开口复述 &amp; 自己转述（说出口才算真正会）</h2>
+      <h2 id="step4-title">4. 开口复述 &amp; 自己转述（说出口才算真正会）</h2>
       <button class="btn tiny toggle-btn" type="button">展开</button>
     </div>
     <div class="panel-body">
       <div class="speak-grid">
       <div class="sub-box">
-        <h3>A. 录音跟读对比（Shadowing）</h3>
-        <p class="sub-desc">点开始录音，照着原片节奏完整读一遍，录完直接和原声对比。</p>
+        <h3 id="step4a-title">A. 录音跟读对比（Shadowing）</h3>
+        <p id="step4a-desc" class="sub-desc">点开始录音，照着原片节奏完整读一遍，录完直接和原声对比。</p>
         <div class="audio-bar">
           <button id="rec-btn" class="btn primary" type="button">🎙 开始录音</button>
           <button id="play-mine-btn" class="btn" type="button" disabled>▶ 听我的录音</button>
@@ -133,7 +137,7 @@
       </div>
 
       <div class="sub-box">
-        <h3>B. 脱稿转述（Paraphrase）</h3>
+        <h3 id="step4b-title">B. 脱稿转述（Paraphrase）</h3>
         <p id="para-prompt" class="sub-desc"></p>
         <div id="para-starters" class="starters"></div>
         <textarea id="para-input" rows="3" placeholder="用你自己的英文写下（或先说再记下）你的转述..."></textarea>
@@ -210,7 +214,7 @@
 </div>
 
 <script src="data.js?v=9"></script>
-<script src="checker.js?v=2"></script>
-<script src="main.js?v=13"></script>
+<script src="checker.js?v=3"></script>
+<script src="main.js?v=14"></script>
 </body>
 </html>

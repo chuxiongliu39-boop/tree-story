@@ -680,6 +680,37 @@ textarea {
   .container { margin-bottom: 84px; }
 }
 
+.mode-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: rgba(247, 242, 231, 0.9);
+}
+.mode-switch .mode-btn {
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  padding: 3px 9px;
+  font-size: 12px;
+  box-shadow: none;
+}
+.mode-switch .mode-btn.active {
+  background: #2f2a3e;
+  color: #fff;
+}
+body.macro-mode .chunk-actions,
+body.macro-mode .vol-grid,
+body.macro-mode #wave-wrap,
+body.macro-mode #play-lr-btn,
+body.macro-mode #step3-panel {
+  display: none !important;
+}
+body.macro-mode .chunk-row {
+  grid-template-columns: 92px 1fr 1fr;
+}
+
 @media (max-width: 720px) {
   .topbar { padding: 8px 12px; }
   .container { width: 94vw; margin: 12px auto 36px; gap: 12px; }
