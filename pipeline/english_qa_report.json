@@ -104,11 +104,11 @@
       "status": "PASS",
       "dur": 8.04,
       "rms": 0.1024,
-      "sim": 0.947,
+      "sim": 1.0,
       "headOk": true,
       "tailOk": true,
       "expected": "You could say the show oxymoronically equates danger to healing, further emphasizing the importance of our interaction with nature.",
-      "heard": "You could say to show oxymoronically equates danger to healing, further emphasizing the importance of our interaction with nature.",
+      "heard": "You could say the show oxymoronically equates danger to healing, further emphasizing the importance of our interaction with nature.",
       "issues": []
     },
     {
@@ -156,14 +156,14 @@
       "headOk": true,
       "tailOk": true,
       "expected": "Unrecognizable ruins of once great buildings. Coveted magical habitations standing on their last fragile legs.",
-      "heard": "Unrecognizable ruins of one's great buildings, coveted magical habitations standing on their last fragile legs.",
+      "heard": "unrecognizable ruins of one's great buildings, coveted magical habitations standing on their last fragile legs.",
       "issues": []
     },
     {
       "id": 13,
       "status": "PASS",
-      "dur": 6.13,
-      "rms": 0.1033,
+      "dur": 6.21,
+      "rms": 0.1045,
       "sim": 1.0,
       "headOk": true,
       "tailOk": true,
@@ -204,7 +204,7 @@
       "headOk": true,
       "tailOk": true,
       "expected": "And I think that's what magic really is. It's an unstructured view of the world. It's not fully understanding the world yet, and being able to fill in your own meaning where none has already been filled in for you.",
-      "heard": "And I think that's what magic really is. It's an unstructured view of the world. It's not fully understanding the world yet. And being able to fill in your own meaning where none has already been filled in for you.",
+      "heard": "And I think that's what magic really is. It's an unstructured view of the world. It's not fully understanding the world yet, and being able to fill in your own meaning where none has already been filled in for you.",
       "issues": []
     },
     {
