@@ -121,11 +121,20 @@
     "a about above across after again against all almost alone along already also although always am among an and another any anyone anything anywhere are around as at away back be became because become been before began begin behind being below beside best better between beyond big both bring brought build built but by call came can cannot cant could couldnt couldn't day days deep did didnt didn't do does doesnt doesn't doing done down during each early earth easy else end enough even ever every everyone everything everywhere except experience experiences face fact fall far feel feeling felt few fill filled find finding first for forest forests form found free freedom from full fun further get gets getting give given gives go goes going gone good got great grow growing had has have having he head hear heard heart help helps her here herself high him himself his hold holding home house how however human humanity i idea ideas if imagine imagination immediate in into is isnt isn't it its itself journey just keep keeping kept kids kind know knowing known landscape landscapes large last later learn learned least leave leaving less let lets life like likely limit limits little live lived lives living long look looking lost lot made make makes making many matter may maybe me mean meaning means meant memory might mind mine modern more most move moved much must my myself natural nature near nearly need needed needs never new next no none nor not nothing now of off often old older on once one only open or other others our ours ourselves out outside over own page part parts past people perhaps place places play played playing point possible possibly power pretty progress project projection put quite real reality realize realization really reason right room root roots rule rules same saw say says scene scenes screen see seem seems seen sense set several shape shapes share shares she should shouldnt shouldn't show showed shown shows side simple simply since small so some someone something sometimes soon soul soulless space speak stand standing start started state stay still stick sticks story strange stray straying street strong structure structured stuck such suddenly support suppose sure sustain sustaining take taken takes taking tell tells than that the their them themselves then there these they thing things think thinking this those though thought through time to today together told too took touch toward towards town trap trapped tree trees tried try trying turn turned under understand understood until up upon us use used using usually very view vibrant walk walking wall walls want wanted wants was watch watching way ways we well were what whatever when where whereas whether which while who whole wholly whose why wide wider wild will with within without wonder wood woods word words work world worlds would wouldnt wouldn't write writer wrong year years yet you young your yours yourself"
   ).split(/\s+/));
 
-  // Add all vocabulary from SENTENCE_DATA so valid essay words are recognized
+  // Add all vocabulary from SENTENCE_DATA (including macro transfer/frames/oneLiner) so valid essay words are recognized
   function buildVocab() {
     const vocab = new Set(COMMON_WORDS);
+    'song songs music guitar guitars solo solos practice practicing practiced scroll scrolling focus focused focusing habit habits tool tools skill skills brain speed rhythm groove timing melody language english writing reading video videos camera stage effort patience growth mistake mistakes failure convenience ownership agency craftsmanship friction efficiency attention honesty talent routine comfort zone curiosity metronome excuse excuses teacher raw voice clip clips script algorithm algorithms social feed feeds shortcut shortcuts template templates transcribe transcribing tab tabs ear ears instinct download downloading listening speaking fluency embarrassment discomfort awkward faster slowly daily quiet repetitive drilling effortless sudden genius glamorous artistry improvisation sloppy sharp sharpening invisible doomscrolling night tackle tackling phone'.split(/\s+/).forEach((w) => vocab.add(w));
     (window.SENTENCE_DATA || []).forEach((item) => {
-      const text = `${item.sentence} ${item.paraphrase?.sample || ''} ${(item.paraphrase?.starters || []).join(' ')}`;
+      const m = item.macro || {};
+      const mText = [
+        m.oneLiner || '',
+        (m.anchors || []).map((a) => a.en).join(' '),
+        (m.frames || []).map((f) => `${f.pattern || ''} ${f.starter || ''} ${f.example || ''}`).join(' '),
+        m.transfer?.sample || '',
+        (m.transfer?.starters || []).join(' ')
+      ].join(' ');
+      const text = `${item.sentence} ${item.paraphrase?.sample || ''} ${(item.paraphrase?.starters || []).join(' ')} ${mText}`;
       text.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z'\s]/g, ' ').split(/\s+/).forEach((w) => {
         if (w) vocab.add(w);
       });
@@ -147,7 +156,12 @@
     return dp[a.length][b.length];
   }
 
-  function checkParaphrase(beatId, input, origSentence) {
+  function frameMatched(lowText, frame) {
+    const keys = (frame && frame.matchKeys) || [];
+    return keys.some((k) => lowText.includes(String(k).toLowerCase()));
+  }
+
+  function checkParaphrase(beatId, input, origSentence, opts = {}) {
     const raw = (input || '').trim();
     if (!raw) return { empty: true };
 
@@ -200,17 +214,63 @@
       tips.push('标点：句末记得加上句号 <code>.</code>。');
     }
 
-    // 3. Semantic concept coverage
-    const concepts = CONCEPTS[beatId] || [];
+    // 3. Macro Transfer mode: check target frame embedding instead of source CONCEPTS
+    if (opts.macroTask === 'transfer') {
+      const frames = opts.frames || [];
+      const hit = [];
+      const miss = [];
+      frames.forEach((f) => {
+        if (frameMatched(low, f)) hit.push(`已嵌入模具：${f.role}（${f.pattern}）`);
+        else miss.push(`${f.role}（${f.pattern}）`);
+      });
+      if (words.length < 6) {
+        issues.push('句子太短：建议尽量写成完整的英文句子，而不只是片段。');
+      }
+      if (frames.length && hit.length === 0) {
+        tips.push('模具提醒：当前还没检测到本章目标句式骨架，可以试着套用上方任意一张模具卡再说一遍。');
+      }
+      let verdict = '👍 迁移表达很自然，可以再打磨一下张力！';
+      let level = 'ok';
+      if (issues.length > 0) {
+        verdict = '🛠 发现几处可以修改的地方：';
+        level = 'warn';
+      } else if (hit.length > 0 && tips.length === 0) {
+        verdict = '🌟 太棒了！你已经把原讲者的句式模具自然用到自己的故事里了！';
+        level = 'great';
+      }
+      return { empty: false, verdict, level, hit, miss: hit.length ? [] : miss, issues, tips, copyRatio: 100 };
+    }
+
+    // 4. Semantic concept coverage (single sentence or aggregated macro chapter retell)
+    const isMacroRetell = opts.macroTask === 'retell' && Array.isArray(opts.sourceIds) && opts.sourceIds.length > 0;
     const hit = [];
     const miss = [];
-    concepts.forEach((c) => {
-      const ok = c.keys.some((k) => low.includes(k));
-      if (ok) hit.push(c.label);
-      else miss.push(c.label);
-    });
+    if (isMacroRetell) {
+      const perSent = opts.sourceIds.map((sid) => {
+        const list = CONCEPTS[sid] || [];
+        const covered = list.some((c) => c.keys.some((k) => low.includes(k)));
+        const label = list.map((c) => c.label).join(' / ');
+        return { sid, covered, label };
+      });
+      perSent.forEach((p) => {
+        if (p.covered) hit.push(`句${(p.sid % 3) + 1}：${p.label}`);
+        else if (opts.sourceIds.length <= 4 && !opts.isShortRound) miss.push(`句${(p.sid % 3) + 1}：${p.label}`);
+      });
+      if (opts.sourceIds.length > 4) {
+        const ratio = Math.round((hit.length / Math.max(1, perSent.length)) * 100);
+        hit.length = 0;
+        hit.push(`覆盖全篇核心脉络 ${ratio}%`);
+      }
+    } else {
+      const concepts = CONCEPTS[beatId] || [];
+      concepts.forEach((c) => {
+        const ok = c.keys.some((k) => low.includes(k));
+        if (ok) hit.push(c.label);
+        else miss.push(c.label);
+      });
+    }
 
-    // 4. Originality vs verbatim copy
+    // 5. Originality vs verbatim copy
     const origWords = new Set(origSentence.toLowerCase().replace(/[^a-z'\s]/g, ' ').split(/\s+/).filter((w) => w.length > 3));
     const userContentWords = words.filter((w) => w.length > 3);
     const overlap = userContentWords.filter((w) => origWords.has(w)).length;
@@ -218,40 +278,63 @@
 
     if (words.length < 5) {
       issues.push('句子太短：建议尽量写成完整的英文句子，而不只是单词。');
-    } else if (copyRatio > 0.78) {
+    } else if (!isMacroRetell && copyRatio > 0.78) {
       tips.push('转述度提醒：当前用词和原句重合度较高，可以试着换几个动词或句型（比如用自己的说法替换原词）。');
     }
 
     let verdict = '👍 意思基本到位，可以继续打磨！';
     let level = 'ok';
-    if (issues.length > 0 || miss.length === concepts.length) {
+    const allMissed = !isMacroRetell && (CONCEPTS[beatId] || []).length > 0 && miss.length === (CONCEPTS[beatId] || []).length;
+    if (issues.length > 0 || allMissed || (isMacroRetell && hit.length === 0)) {
       verdict = '🛠 发现几处可以修改的地方：';
       level = 'warn';
-    } else if (miss.length === 0 && tips.length === 0) {
-      verdict = '🌟 很棒！语义完整、拼写和表达都很自然，可以点“保存这句造句”存进回顾本了！';
+    } else if ((miss.length === 0 || opts.isShortRound) && tips.length === 0) {
+      verdict = isMacroRetell
+        ? '🌟 很棒！主旨脉络抓得很稳，可以直接点“AI 老师精批”看三档表达升级！'
+        : '🌟 很棒！语义完整、拼写和表达都很自然，可以点“保存这句造句”存进回顾本了！';
       level = 'great';
     }
 
     return { empty: false, verdict, level, hit, miss, issues, tips, copyRatio: Math.round((1 - copyRatio) * 100) };
   }
 
-  async function checkWithAI({ origSentence, intentZh, userText, mode = 'micro', provider, model, baseUrl, apiKey }) {
-    const prompt = mode === 'macro'
+  async function checkWithAI({ origSentence, intentZh, userText, mode = 'micro', macroTask = 'retell', targetFrames = [], transferPrompt = '', provider, model, baseUrl, apiKey }) {
+    const framesBlock = (targetFrames || []).map((f, i) => `  - 模具${i + 1}（${f.role}）：${f.pattern}`).join('\n');
+    const macroPrompt = macroTask === 'transfer'
       ? [
-          '你是一位注重「大局观和流畅表达」的英语母语口语教练，用自然、直接、鼓励式的中文聊天点评（不要客服腔，不要使用 ** 星号等 Markdown 符号）。',
-          '当前是【宏观大面模式】：学生听完一整段英文后，用自己的话抓大意、讲逻辑。',
+          '你是一位擅长拆解 Video Essay 表达张力的英语母语口语教练，用自然、直接、鼓励式的中文聊天点评（不要客服腔，不要使用 ** 星号等 Markdown 符号）。',
+          '当前是【宏观 · 跨话题叙事模具迁移任务】：学生正在借用原讲者的句式骨架，讲自己生活中的事（练琴、学习、工作、日常）。',
+          `迁移任务题干：${transferPrompt || intentZh}`,
+          `本章目标叙事模具：\n${framesBlock || '  （自由借用原讲者对比/隐喻风格）'}`,
+          `学生的迁移表达：${userText}`,
+          '点评原则：',
+          '- 重点看：① 意思自然通顺吗？② 目标模具嵌得地道、有画面感吗？',
+          '- 忽略无伤大雅的冠词/介词小瑕疵，只指出真正影响表达的硬伤（最多 1 处；没有就直接夸）。',
+          '请严格按以下 4 段简洁输出：',
+          '1. 总评与抓神度（1-10分 + 一句大白话评价逻辑与模具运用自不自然，有必改硬伤只点最关键 1 处）',
+          '2. 保底口语版（顺着学生原意，用最简单、零门槛的日常口语修顺，确保张嘴就能说）',
+          '3. 原讲者风味版（用本章原讲者的对比/隐喻/排比模具改写学生的意思，示范高级叙事张力）',
+          '4. 一句话抓神版（把整段意思极限压缩成 1 句最有分量的英文 One-liner 金句）'
+        ].join('\n')
+      : [
+          '你是一位注重「压缩抓神与表达升维」的英语母语口语教练，用自然、直接、鼓励式的中文聊天点评（不要客服腔，不要使用 ** 星号等 Markdown 符号）。',
+          '当前是【宏观 · 脱稿压缩复述任务】：学生听完整段英文后，只看逻辑锚点用自己的话抓大意、讲顺逻辑。',
           `原段内容（仅供参考大意，完全不需要逐词贴合）：${origSentence}`,
+          `本章可借鉴的原讲者模具：\n${framesBlock || '  （自由发挥）'}`,
           `任务提示：${intentZh}`,
           `学生的宏观复述：${userText}`,
-          '宏观模式点评原则（非常重要）：',
-          '- 重点看三件事：① 核心观点抓准了吗？② 逻辑顺畅、听得懂吗？③ 像不像真人在聊一个观点？',
-          '- 刻意忽略细枝末节：轻微的冠词/介词/单复数小瑕疵只要完全不影响理解，就不要揪着不放，也不要因为学生省略了原文的修饰细节而扣分。',
-          '- 只要大意对、逻辑顺（≥8分），直接大方肯定，帮学生建立“我能用英语讲清一整段想法”的信心。',
-          '请按简洁的 3 行输出：',
-          '1. 大意与流畅度（1-10分 + 一句大白话评价主旨抓得准不准、听起来顺不顺）',
-          '2. 逻辑/表达亮点或唯一最值得改的地方（最多 1 点；已经很顺就直接夸）',
-          '3. 母语者聊这个观点的自然总结版（2-3 句简短口语，方便学生吸收大框架）'
-        ].join('\n')
+          '点评原则：',
+          '- 重点看核心观点抓准了吗、逻辑顺畅吗、像真人在聊一个观点吗。',
+          '- 刻意忽略细枝末节的小瑕疵，也不要因为省略了原文修饰细节而扣分。',
+          '请严格按以下 4 段简洁输出：',
+          '1. 总评与抓神度（1-10分 + 一句大白话评价主旨抓得准不准、听起来顺不顺，有必改硬伤只点最关键 1 处）',
+          '2. 保底口语版（顺着学生原意，用最简单、零门槛的日常口语修顺，确保张嘴就能说）',
+          '3. 原讲者风味版（用本章原讲者的对比/隐喻/排比模具改写学生的意思，示范高级叙事张力）',
+          '4. 一句话抓神版（把整段意思极限压缩成 1 句最有分量的英文 One-liner 金句）'
+        ].join('\n');
+
+    const prompt = mode === 'macro'
+      ? macroPrompt
       : [
           '你是一位真正懂口语的英语母语教练，像靠谱的朋友兼老师一样用自然、直接的中文聊天点评（不要客服腔，不要端着装严厉，也不要使用 ** 星号等 Markdown 符号）。',
           `原句（仅供参考语境，不是标准答案）：${origSentence}`,
@@ -301,5 +384,5 @@
     return data?.choices?.[0]?.message?.content || '未返回内容';
   }
 
-  window.PARAPHRASE_CHECKER = { check: checkParaphrase, checkWithAI };
+  window.PARAPHRASE_CHECKER = { check: checkParaphrase, checkWithAI, frameMatched };
 })();

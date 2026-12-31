@@ -255,5 +255,60 @@
       "heard": "It's not a matter of a stick and a sword, it's a matter of the world and a mere projection of it, it's a matter of freedom.",
       "issues": []
     }
-  ]
+  ],
+  "macro": {
+    "total": 8,
+    "passed": 8,
+    "failed": 0,
+    "sections": [
+      {
+        "id": 21,
+        "chapter": "Ch.1 Intro",
+        "status": "PASS",
+        "issues": []
+      },
+      {
+        "id": 22,
+        "chapter": "Ch.2 Stand By Me",
+        "status": "PASS",
+        "issues": []
+      },
+      {
+        "id": 23,
+        "chapter": "Ch.3 Scavenger's Reign",
+        "status": "PASS",
+        "issues": []
+      },
+      {
+        "id": 24,
+        "chapter": "Ch.4 Studio Ghibli",
+        "status": "PASS",
+        "issues": []
+      },
+      {
+        "id": 25,
+        "chapter": "Ch.5 Lord of the Rings",
+        "status": "PASS",
+        "issues": []
+      },
+      {
+        "id": 26,
+        "chapter": "Ch.6 OMORI",
+        "status": "PASS",
+        "issues": []
+      },
+      {
+        "id": 27,
+        "chapter": "Ch.7 Minecraft",
+        "status": "PASS",
+        "issues": []
+      },
+      {
+        "id": 28,
+        "chapter": "全篇通听",
+        "status": "PASS",
+        "issues": []
+      }
+    ]
+  }
 }

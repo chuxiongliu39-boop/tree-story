@@ -2,6 +2,17 @@
   const DATA = window.SENTENCE_DATA || [];
   const savedMode = localStorage.getItem('tree_story_mode');
   let studyMode = savedMode === 'macro' ? 'macro' : 'micro';
+  let macroTask = 'retell'; // 'retell' | 'transfer'
+  let anchorHideZh = localStorage.getItem('tree_anchor_hide_zh') === '1';
+  let compRoundIdx = 0;
+  let compTimerId = 0;
+  let compStartedAtMs = 0;
+  let compLimitSec = 0;
+  let compTakeUrls = new Map(); // roundIdx -> { url, durSec, label }
+  let compTakeAudio = null;
+  let sttRec = null;
+  let sttBaseText = '';
+  let sttFinalText = '';
   const savedIdx = Number(localStorage.getItem('tree_story_idx') || '0');
   let idx = Number.isFinite(savedIdx) ? Math.max(0, Math.min(DATA.length - 1, savedIdx)) : 0;
   const savedRate = Number(localStorage.getItem('tree_story_rate') || '0.9');
@@ -113,6 +124,22 @@
   const step4bTitle = el('step4b-title');
   const modeMicroBtn = el('mode-micro-btn');
   const modeMacroBtn = el('mode-macro-btn');
+  const toggleAnchorZhBtn = el('toggle-anchor-zh-btn');
+  const macroAnchorsFlow = el('macro-anchors-flow');
+  const macroFramesList = el('macro-frames-list');
+  const taskRetellBtn = el('task-retell-btn');
+  const taskTransferBtn = el('task-transfer-btn');
+  const compRoundsBar = el('comp-rounds-bar');
+  const compRoundTip = el('comp-round-tip');
+  const compTimerWrap = el('comp-timer-wrap');
+  const compTimerVal = el('comp-timer-val');
+  const compTimerBar = el('comp-timer-bar');
+  const compTakesBar = el('comp-takes-bar');
+  const sttChk = el('stt-chk');
+  const sttStatus = el('stt-status');
+  const transferFrameBadges = el('transfer-frame-badges');
+  const showOnelinerBtn = el('show-oneliner-btn');
+  const onelinerBox = el('oneliner-box');
   const chunksList = el('chunks-list');
   const recallHintZh = el('recall-hint-zh');
   const recallFrame = el('recall-frame');
@@ -330,6 +357,7 @@
     isComparing = false;
     stopLrNodes();
     stopChunkPlayback();
+    if (compTakeAudio) { try { compTakeAudio.pause(); compTakeAudio.currentTime = 0; } catch {} compTakeAudio = null; }
     if (origAudio) { origAudio.pause(); origAudio.currentTime = 0; }
     if (myAudio) { myAudio.pause(); myAudio.currentTime = 0; }
     if (origSeek) origSeek.value = '0';
@@ -338,6 +366,274 @@
     }
     updateAudioButtons();
     if (cachedOrigBuf && myAudioBuffer) drawDualWaveform(-1);
+  }
+
+  function getActiveMacroItem(i = idx) {
+    const cur = DATA[i];
+    if (cur && cur.macro) return cur;
+    const fallbackIdx = Math.min(DATA.length - 1, 21 + Math.floor(Math.max(0, i) / 3));
+    return DATA[fallbackIdx] && DATA[fallbackIdx].macro ? DATA[fallbackIdx] : null;
+  }
+
+  function getCompRounds(macroItem) {
+    const base = (macroItem && macroItem.macro && macroItem.macro.compressionRounds) || [];
+    return [...base, { sec: 0, label: '∞ 自由不限时', tip: '不限时间自由组织语言，适合先理顺思路。' }];
+  }
+
+  function fmtTimer(sec) {
+    const s = Math.max(0, Math.ceil(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  }
+
+  function clearCompTimer() {
+    if (compTimerId) { clearInterval(compTimerId); compTimerId = 0; }
+  }
+
+  function resetCompTimerUI() {
+    clearCompTimer();
+    const mItem = getActiveMacroItem();
+    const rounds = getCompRounds(mItem);
+    const rObj = rounds[Math.min(compRoundIdx, rounds.length - 1)] || { sec: 0, tip: '' };
+    if (compRoundTip) compRoundTip.textContent = rObj.tip || '';
+    if (compTimerVal) {
+      compTimerVal.textContent = rObj.sec > 0 ? fmtTimer(rObj.sec) : '∞';
+      compTimerVal.classList.remove('urgent');
+    }
+    if (compTimerBar) {
+      compTimerBar.style.width = rObj.sec > 0 ? '100%' : '0%';
+      compTimerBar.classList.remove('urgent');
+    }
+  }
+
+  function stopStt() {
+    if (sttRec) {
+      const r = sttRec;
+      sttRec = null;
+      try { r.onresult = null; r.onerror = null; r.onend = null; r.stop(); } catch {}
+    }
+  }
+
+  function stopActiveRecording() {
+    clearCompTimer();
+    stopStt();
+    if (isRecording && mediaRecorder && mediaRecorder.state === 'recording') {
+      try { mediaRecorder.stop(); } catch {}
+    }
+  }
+
+  function draftStorageKey() {
+    return (studyMode === 'macro' && macroTask === 'transfer')
+      ? `tree_transfer_${idx}`
+      : `tree_para_${idx}`;
+  }
+
+  function savedKeyForCurrent() {
+    return (studyMode === 'macro' && macroTask === 'transfer')
+      ? `transfer_${idx}`
+      : String(idx);
+  }
+
+  function updateTransferFrameBadges() {
+    if (!transferFrameBadges) return;
+    const isTransfer = studyMode === 'macro' && macroTask === 'transfer';
+    const mItem = getActiveMacroItem();
+    if (!isTransfer || !mItem) {
+      transferFrameBadges.hidden = true;
+      return;
+    }
+    const low = (paraInput.value || '').toLowerCase().replace(/[’']/g, "'");
+    const matcher = window.PARAPHRASE_CHECKER?.frameMatched;
+    transferFrameBadges.hidden = false;
+    transferFrameBadges.innerHTML = '';
+    mItem.macro.frames.forEach((f) => {
+      const hit = matcher ? matcher(low, f) : f.matchKeys.some((k) => low.includes(k.toLowerCase()));
+      const badge = document.createElement('span');
+      badge.className = `frame-badge${hit ? ' hit' : ''}`;
+      badge.textContent = hit ? `✓ 已嵌入：${f.role}` : `○ 待嵌入：${f.role}`;
+      badge.title = f.pattern;
+      transferFrameBadges.appendChild(badge);
+    });
+  }
+
+  function renderCompTakes() {
+    if (!compTakesBar) return;
+    if (compTakeUrls.size === 0) {
+      compTakesBar.hidden = true;
+      compTakesBar.innerHTML = '';
+      return;
+    }
+    const mItem = getActiveMacroItem();
+    const rounds = getCompRounds(mItem);
+    compTakesBar.hidden = false;
+    compTakesBar.innerHTML = '';
+    [...compTakeUrls.entries()].sort((a, b) => a[0] - b[0]).forEach(([rIdx, info]) => {
+      const rName = rounds[rIdx] ? (rounds[rIdx].sec > 0 ? `${rounds[rIdx].sec}s档` : '自由档') : `轮${rIdx + 1}`;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn tiny';
+      btn.textContent = `▶ 听${rName} (${info.durSec.toFixed(0)}s)`;
+      btn.addEventListener('click', () => {
+        stopAllAudio();
+        compTakeAudio = new Audio(info.url);
+        compTakeAudio.play().catch(() => {});
+        recStatus.textContent = `正在回放 ${rName} 录音（用时 ${info.durSec.toFixed(1)}s），听听有没有越压越顺！`;
+      });
+      compTakesBar.appendChild(btn);
+    });
+  }
+
+  function renderCompRounds() {
+    if (!compRoundsBar) return;
+    const mItem = getActiveMacroItem();
+    const rounds = getCompRounds(mItem);
+    if (compRoundIdx >= rounds.length) compRoundIdx = 0;
+    compRoundsBar.innerHTML = '';
+    rounds.forEach((r, ri) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      const done = compTakeUrls.has(ri);
+      b.className = `btn tiny comp-round-btn${ri === compRoundIdx ? ' active' : ''}${done ? ' done' : ''}`;
+      b.textContent = `${done ? '✓ ' : ''}${r.label}`;
+      b.addEventListener('click', () => {
+        if (isRecording) return;
+        compRoundIdx = ri;
+        renderCompRounds();
+        resetCompTimerUI();
+      });
+      compRoundsBar.appendChild(b);
+    });
+    resetCompTimerUI();
+    renderCompTakes();
+  }
+
+  function renderMacroPanels() {
+    const mItem = getActiveMacroItem();
+    if (!mItem || !mItem.macro) return;
+
+    // Anchors flow
+    if (macroAnchorsFlow) {
+      macroAnchorsFlow.classList.toggle('hide-zh', anchorHideZh);
+      macroAnchorsFlow.innerHTML = '';
+      mItem.macro.anchors.forEach((a, ai) => {
+        if (ai > 0) {
+          const arrow = document.createElement('span');
+          arrow.className = 'anchor-arrow';
+          arrow.textContent = '→';
+          macroAnchorsFlow.appendChild(arrow);
+        }
+        const card = document.createElement('div');
+        card.className = 'anchor-card';
+        card.innerHTML = `<span class="anchor-en">${a.en}</span><span class="anchor-zh">${a.zh}</span>`;
+        macroAnchorsFlow.appendChild(card);
+      });
+    }
+    if (toggleAnchorZhBtn) {
+      toggleAnchorZhBtn.textContent = anchorHideZh ? '👁 显示中文提示' : '🙈 隐去中文提示（纯英文脱稿）';
+    }
+
+    // Narrative frame cards
+    if (macroFramesList) {
+      macroFramesList.innerHTML = '';
+      mItem.macro.frames.forEach((f) => {
+        const card = document.createElement('div');
+        card.className = 'frame-card';
+        card.innerHTML = `
+          <div class="frame-card-head">
+            <span class="frame-role">${f.role}</span>
+          </div>
+          <p class="frame-pattern">${f.pattern}</p>
+          <p class="frame-zh">${f.zh}</p>
+          <p class="frame-example">例：${f.example}</p>
+          <button type="button" class="btn tiny primary use-frame-btn">↘ 用这个模具迁移造句</button>
+        `;
+        card.querySelector('.use-frame-btn').addEventListener('click', () => {
+          setMacroTask('transfer', { insertStarter: f.starter || f.pattern });
+          if (step4Panel) {
+            step4Panel.classList.remove('collapsed');
+            const tb = step4Panel.querySelector('.toggle-btn');
+            if (tb) tb.textContent = '收起';
+            step4Panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+          setTimeout(() => paraInput.focus(), 120);
+        });
+        macroFramesList.appendChild(card);
+      });
+    }
+
+    renderCompRounds();
+    if (sttStatus) {
+      const supported = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+      sttStatus.textContent = supported
+        ? '就绪：录音时会自动把你说的英文实时写入右侧输入框（Chrome / Edge 最佳）。'
+        : '当前浏览器不支持原生语音转文字，可正常录音并在右侧直接输入草稿。';
+    }
+  }
+
+  function applyStep4TaskContent() {
+    const item = DATA[idx];
+    if (!item) return;
+    const isMacro = studyMode === 'macro';
+    const isTransfer = isMacro && macroTask === 'transfer';
+    const mItem = getActiveMacroItem();
+
+    if (taskRetellBtn) taskRetellBtn.classList.toggle('active', macroTask === 'retell');
+    if (taskTransferBtn) taskTransferBtn.classList.toggle('active', macroTask === 'transfer');
+
+    if (step4bTitle) {
+      if (!isMacro) step4bTitle.textContent = 'B. 脱稿转述（Paraphrase）';
+      else if (isTransfer) step4bTitle.textContent = 'B. 跨话题模具迁移（AI 三档升维点评）';
+      else step4bTitle.textContent = 'B. 宏观脱稿总结（AI 三档升维点评）';
+    }
+
+    if (showOnelinerBtn) showOnelinerBtn.hidden = !isMacro || isTransfer;
+    if (onelinerBox) {
+      onelinerBox.hidden = true;
+      onelinerBox.textContent = mItem && mItem.macro ? `⚡ 一句话抓神金句：${mItem.macro.oneLiner}` : '';
+    }
+
+    const promptObj = (isTransfer && mItem && mItem.macro && mItem.macro.transfer)
+      ? mItem.macro.transfer
+      : item.paraphrase;
+
+    paraPrompt.textContent = promptObj.promptZh;
+    paraStarters.innerHTML = '';
+    (promptObj.starters || []).forEach((s) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'starter-chip';
+      chip.textContent = s;
+      chip.addEventListener('click', () => {
+        paraInput.value = s + ' ';
+        localStorage.setItem(draftStorageKey(), paraInput.value);
+        updateTransferFrameBadges();
+        paraInput.focus();
+      });
+      paraStarters.appendChild(chip);
+    });
+
+    const sk = savedKeyForCurrent();
+    paraInput.value = localStorage.getItem(draftStorageKey()) || savedMap[sk]?.mine || '';
+    paraInput.placeholder = isTransfer
+      ? '用本章叙事模具聊聊你自己的练琴、学习或生活经历（可边录边自动转字）...'
+      : '用你自己的英文写下（或边录音边自动转字）你的核心复述...';
+    paraFeedback.hidden = true;
+    paraSavedMsg.textContent = savedMap[sk] ? `已保存过${isTransfer ? '这条迁移造句' : '这句造句'}：${savedMap[sk].mine}` : '';
+    paraSample.hidden = true;
+    paraSample.textContent = `${isTransfer ? '示范迁移：' : '参考转述：'}${promptObj.sample}`;
+    updateTransferFrameBadges();
+  }
+
+  function setMacroTask(nextTask, { insertStarter = '' } = {}) {
+    macroTask = nextTask === 'transfer' ? 'transfer' : 'retell';
+    applyStep4TaskContent();
+    if (insertStarter) {
+      const cur = (paraInput.value || '').trim();
+      paraInput.value = cur ? `${cur}\n${insertStarter} ` : `${insertStarter} `;
+      localStorage.setItem(draftStorageKey(), paraInput.value);
+      updateTransferFrameBadges();
+    }
   }
 
   function updateNotebookCount() {
@@ -381,21 +677,40 @@
         ? '听完整段后，用自己的话把核心意思录下来听一遍，追求连贯自信，不抠单字和毫秒对齐。'
         : '点开始录音，照着原片节奏完整读一遍，录完直接和原声对比。';
     }
-    if (step4bTitle) step4bTitle.textContent = isMacro ? 'B. 宏观脱稿总结（AI 只评大意与流畅度）' : 'B. 脱稿转述（Paraphrase）';
+    if (step4bTitle) step4bTitle.textContent = isMacro ? 'B. 宏观脱稿总结（AI 三档升维点评）' : 'B. 脱稿转述（Paraphrase）';
     if (step4Panel && isMacro) {
       step4Panel.classList.remove('collapsed');
       const btn = step4Panel.querySelector('.toggle-btn');
       if (btn) btn.textContent = '收起';
     }
+    if (isMacro) renderMacroPanels();
+  }
+
+  if (toggleAnchorZhBtn) {
+    toggleAnchorZhBtn.addEventListener('click', () => {
+      anchorHideZh = !anchorHideZh;
+      localStorage.setItem('tree_anchor_hide_zh', anchorHideZh ? '1' : '0');
+      if (macroAnchorsFlow) macroAnchorsFlow.classList.toggle('hide-zh', anchorHideZh);
+      toggleAnchorZhBtn.textContent = anchorHideZh ? '👁 显示中文提示' : '🙈 隐去中文提示（纯英文脱稿）';
+    });
+  }
+  if (taskRetellBtn) taskRetellBtn.addEventListener('click', () => setMacroTask('retell'));
+  if (taskTransferBtn) taskTransferBtn.addEventListener('click', () => setMacroTask('transfer'));
+  if (showOnelinerBtn && onelinerBox) {
+    showOnelinerBtn.addEventListener('click', () => {
+      onelinerBox.hidden = !onelinerBox.hidden;
+    });
   }
 
   function setStudyMode(nextMode) {
+    stopActiveRecording();
     studyMode = nextMode === 'macro' ? 'macro' : 'micro';
     localStorage.setItem('tree_story_mode', studyMode);
     if (studyMode === 'macro' && idx < 21) {
       idx = Math.min(DATA.length - 1, 21 + Math.floor(idx / 3));
     } else if (studyMode === 'micro' && idx >= 21 && idx <= 27) {
       idx = (idx - 21) * 3;
+      macroTask = 'retell';
     }
     render();
   }
@@ -407,7 +722,11 @@
     if (!item) return;
     localStorage.setItem('tree_story_idx', String(idx));
     revealed = false;
+    stopActiveRecording();
     stopAllAudio();
+    compRoundIdx = 0;
+    compTakeUrls.forEach((v) => URL.revokeObjectURL(v.url));
+    compTakeUrls.clear();
     populateSelect();
     updateNotebookCount();
 
@@ -486,24 +805,7 @@
     recStatus.textContent = '';
     updateAudioButtons();
 
-    paraPrompt.textContent = item.paraphrase.promptZh;
-    paraStarters.innerHTML = '';
-    item.paraphrase.starters.forEach((s) => {
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'starter-chip';
-      chip.textContent = s;
-      chip.addEventListener('click', () => {
-        paraInput.value = s + ' ';
-        paraInput.focus();
-      });
-      paraStarters.appendChild(chip);
-    });
-    paraInput.value = localStorage.getItem(`tree_para_${idx}`) || savedMap[idx]?.mine || '';
-    paraFeedback.hidden = true;
-    paraSavedMsg.textContent = savedMap[idx] ? `已保存过这句造句：${savedMap[idx].mine}` : '';
-    paraSample.hidden = true;
-    paraSample.textContent = `参考转述：${item.paraphrase.sample}`;
+    applyStep4TaskContent();
     markDoneBtn.textContent = doneSet.has(idx) ? '✓ 已标记掌握（点此取消）' : '✓ 标记本句已掌握';
   }
 
@@ -713,6 +1015,8 @@
 
   recBtn.addEventListener('click', async () => {
     if (isRecording && mediaRecorder) {
+      clearCompTimer();
+      stopStt();
       mediaRecorder.stop();
       return;
     }
@@ -722,10 +1026,19 @@
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const activeRoundIdx = compRoundIdx;
+      const mItem = getActiveMacroItem();
+      const rounds = getCompRounds(mItem);
+      const rObj = rounds[activeRoundIdx] || { sec: 0, label: '自由不限时' };
+      const limitSec = studyMode === 'macro' ? rObj.sec : 0;
+
       recChunks = [];
       mediaRecorder = new MediaRecorder(stream);
       mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recChunks.push(e.data); };
       mediaRecorder.onstop = () => {
+        clearCompTimer();
+        stopStt();
+        const elapsedSec = compStartedAtMs ? Math.max(0.5, (Date.now() - compStartedAtMs) / 1000) : 0;
         stream.getTracks().forEach((tr) => tr.stop());
         isRecording = false;
         recBtn.textContent = '🎙 重新录音';
@@ -737,7 +1050,24 @@
         playMineBtn.disabled = false;
         if (playLrBtn) playLrBtn.disabled = false;
         playCompareBtn.disabled = false;
-        recStatus.textContent = '录音已保存！点「👂 左原声 / 右我的」双耳分离对比，或点「原声 → 我的」。';
+
+        if (studyMode === 'macro') {
+          const prev = compTakeUrls.get(activeRoundIdx);
+          if (prev) URL.revokeObjectURL(prev.url);
+          // Use independent object URL so switching takes preserves playback
+          compTakeUrls.set(activeRoundIdx, { url: URL.createObjectURL(myAudioBlob), durSec: elapsedSec, label: rObj.label });
+          const nextIdx = activeRoundIdx + 1;
+          const hasShorterNext = nextIdx < rounds.length && rounds[nextIdx].sec > 0;
+          if (hasShorterNext) {
+            recStatus.textContent = `✓ 本轮（${rObj.label}，实际用时 ${elapsedSec.toFixed(1)}s）已完成！已为你切到下一档「${rounds[nextIdx].label}」，再点录音挑战压缩！`;
+            compRoundIdx = nextIdx;
+          } else {
+            recStatus.textContent = `✓ 本轮（${rObj.label}，实际用时 ${elapsedSec.toFixed(1)}s）已完成！点上方按钮对比各轮录音，或在右侧点 AI 精批。`;
+          }
+          renderCompRounds();
+        } else {
+          recStatus.textContent = '录音已保存！点「👂 左原声 / 右我的」双耳分离对比，或点「原声 → 我的」。';
+        }
         updateAudioButtons();
         // Pre-decode both tracks so dual waveform appears immediately
         Promise.all([
@@ -752,9 +1082,73 @@
       };
       mediaRecorder.start();
       isRecording = true;
+      compStartedAtMs = Date.now();
+      compLimitSec = limitSec;
       recBtn.textContent = '⏹ 停止录音';
       recBtn.classList.add('recording');
-      recStatus.textContent = '正在录音，请开口复述这句话...';
+
+      if (studyMode === 'macro' && limitSec > 0) {
+        recStatus.textContent = `● 正在录制「${rObj.label}」…倒计时结束自动停录`;
+        const tick = () => {
+          const passed = (Date.now() - compStartedAtMs) / 1000;
+          const left = Math.max(0, compLimitSec - passed);
+          if (compTimerVal) {
+            compTimerVal.textContent = fmtTimer(left);
+            compTimerVal.classList.toggle('urgent', left <= 5);
+          }
+          if (compTimerBar) {
+            compTimerBar.style.width = `${Math.max(0, (left / compLimitSec) * 100)}%`;
+            compTimerBar.classList.toggle('urgent', left <= 5);
+          }
+          if (left <= 0 && isRecording && mediaRecorder && mediaRecorder.state === 'recording') {
+            clearCompTimer();
+            stopStt();
+            mediaRecorder.stop();
+          }
+        };
+        tick();
+        compTimerId = setInterval(tick, 100);
+      } else {
+        recStatus.textContent = studyMode === 'macro' ? '● 自由录音中，说完点「停止录音」...' : '正在录音，请开口复述这句话...';
+      }
+
+      // Optional native Web Speech API transcription in macro mode
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (studyMode === 'macro' && sttChk && sttChk.checked && SpeechRec) {
+        try {
+          sttBaseText = (paraInput.value || '').trim();
+          sttFinalText = '';
+          const rec = new SpeechRec();
+          rec.lang = 'en-US';
+          rec.continuous = true;
+          rec.interimResults = true;
+          rec.onresult = (ev) => {
+            let interim = '';
+            for (let k = ev.resultIndex; k < ev.results.length; k++) {
+              const transcript = ev.results[k][0].transcript;
+              if (ev.results[k].isFinal) sttFinalText += `${transcript} `;
+              else interim += transcript;
+            }
+            const combined = `${sttFinalText}${interim}`.trim();
+            if (combined) {
+              paraInput.value = sttBaseText ? `${sttBaseText} ${combined}` : combined;
+              localStorage.setItem(draftStorageKey(), paraInput.value);
+              updateTransferFrameBadges();
+            }
+          };
+          rec.onerror = (ev) => {
+            if (sttStatus) sttStatus.textContent = `语音转字暂停（${ev.error || '环境限制'}），录音不受影响。`;
+          };
+          rec.onend = () => {
+            if (sttStatus && isRecording) sttStatus.textContent = '语音转字已结束，录音继续中。';
+          };
+          sttRec = rec;
+          rec.start();
+          if (sttStatus) sttStatus.textContent = '● 正在同步识别英文口述并写入右侧输入框...';
+        } catch {
+          if (sttStatus) sttStatus.textContent = '语音转字未能启动，录音不受影响。';
+        }
+      }
     } catch {
       recStatus.textContent = '无法访问麦克风，请检查浏览器麦克风权限。';
     }
@@ -1040,12 +1434,24 @@
   stopAllBtn.addEventListener('click', stopAllAudio);
 
   paraInput.addEventListener('input', () => {
-    localStorage.setItem(`tree_para_${idx}`, paraInput.value);
+    localStorage.setItem(draftStorageKey(), paraInput.value);
+    updateTransferFrameBadges();
   });
 
   checkParaBtn.addEventListener('click', () => {
     const item = DATA[idx];
-    const res = window.PARAPHRASE_CHECKER?.check(idx, paraInput.value, item.sentence);
+    const mItem = getActiveMacroItem();
+    const rounds = getCompRounds(mItem);
+    const curRound = rounds[Math.min(compRoundIdx, rounds.length - 1)];
+    const opts = studyMode === 'macro'
+      ? {
+          macroTask,
+          frames: mItem?.macro?.frames || [],
+          sourceIds: mItem?.sourceIds || [],
+          isShortRound: Boolean(curRound && curRound.sec > 0 && curRound.sec <= 15)
+        }
+      : {};
+    const res = window.PARAPHRASE_CHECKER?.check(idx, paraInput.value, item.sentence, opts);
     if (!res || res.empty) {
       paraFeedback.hidden = false;
       paraFeedback.className = 'feedback-box warn';
@@ -1055,11 +1461,13 @@
     paraFeedback.hidden = false;
     paraFeedback.className = `feedback-box ${res.level}`;
     const lines = [];
-    if (res.hit.length) lines.push(`<li><strong>已覆盖语义：</strong>${res.hit.join('、')}</li>`);
-    if (res.miss.length) lines.push(`<li><strong>可能漏掉的语义：</strong>${res.miss.join('、')}</li>`);
+    if (res.hit.length) lines.push(`<li><strong>${studyMode === 'macro' && macroTask === 'transfer' ? '模具命中' : '已覆盖语义'}：</strong>${res.hit.join('、')}</li>`);
+    if (res.miss.length) lines.push(`<li><strong>${studyMode === 'macro' && macroTask === 'transfer' ? '待尝试模具' : '可能漏掉的语义'}：</strong>${res.miss.join('、')}</li>`);
     res.issues.forEach((msg) => lines.push(`<li>${msg}</li>`));
     res.tips.forEach((msg) => lines.push(`<li>${msg}</li>`));
-    lines.push(`<li><strong>转述原创度：</strong>${res.copyRatio}%（未直接照搬原词的比例）</li>`);
+    if (!(studyMode === 'macro' && macroTask === 'transfer')) {
+      lines.push(`<li><strong>转述原创度：</strong>${res.copyRatio}%（未直接照搬原词的比例）</li>`);
+    }
     paraFeedback.innerHTML = `<strong>${res.verdict}</strong><ul class="fb-list">${lines.join('')}</ul>`;
   });
 
@@ -1136,11 +1544,16 @@
     paraFeedback.className = 'feedback-box ok';
     paraFeedback.textContent = '正在请求 AI 老师逐句批改...';
     try {
+      const mItem = getActiveMacroItem();
+      const isTransfer = studyMode === 'macro' && macroTask === 'transfer';
       const reply = await window.PARAPHRASE_CHECKER.checkWithAI({
         origSentence: item.sentence,
-        intentZh: item.paraphrase.promptZh,
+        intentZh: isTransfer && mItem?.macro?.transfer ? mItem.macro.transfer.promptZh : item.paraphrase.promptZh,
         userText,
         mode: studyMode,
+        macroTask: studyMode === 'macro' ? macroTask : 'retell',
+        targetFrames: studyMode === 'macro' && mItem?.macro ? mItem.macro.frames : [],
+        transferPrompt: isTransfer && mItem?.macro?.transfer ? mItem.macro.transfer.promptZh : '',
         ...cfg
       });
       paraFeedback.className = 'feedback-box ok';
@@ -1162,17 +1575,25 @@
       return;
     }
     const item = DATA[idx];
-    savedMap[idx] = {
+    const mItem = getActiveMacroItem();
+    const isTransfer = studyMode === 'macro' && macroTask === 'transfer';
+    const sk = savedKeyForCurrent();
+    savedMap[sk] = {
       id: idx,
+      entryKey: sk,
+      task: isTransfer ? 'transfer' : 'retell',
+      tag: isTransfer ? '跨话题迁移' : '',
       chapter: item.chapter,
-      orig: item.sentence,
+      orig: isTransfer && mItem?.macro?.transfer
+        ? `迁移题：${mItem.macro.transfer.promptZh}`
+        : item.sentence,
       mine: text,
       savedAt: new Date().toLocaleString()
     };
     localStorage.setItem('tree_story_saved', JSON.stringify(savedMap));
     updateNotebookCount();
     populateSelect();
-    paraSavedMsg.textContent = `✓ 已保存！现在造句本共有 ${Object.keys(savedMap).length} 句（点顶部“我的造句本”可随时回顾）。`;
+    paraSavedMsg.textContent = `✓ 已保存${isTransfer ? '（跨话题迁移，不会覆盖本章复述）' : ''}！现在造句本共有 ${Object.keys(savedMap).length} 条（点顶部“我的造句本”可随时回顾）。`;
   });
 
   showParaBtn.addEventListener('click', () => {
@@ -1187,8 +1608,16 @@
     markDoneBtn.textContent = doneSet.has(idx) ? '✓ 已标记掌握（点此取消）' : '✓ 标记本句已掌握';
   });
 
+  function sortNotebookEntries() {
+    return Object.values(savedMap).sort((a, b) => {
+      const d = (Number(a.id) || 0) - (Number(b.id) || 0);
+      if (d !== 0) return d;
+      return (a.task === 'transfer' ? 1 : 0) - (b.task === 'transfer' ? 1 : 0);
+    });
+  }
+
   function renderNotebook() {
-    const entries = Object.values(savedMap).sort((a, b) => a.id - b.id);
+    const entries = sortNotebookEntries();
     notebookList.innerHTML = '';
     if (!entries.length) {
       notebookList.innerHTML = '<p class="sub-desc">还没有保存任何造句。在每句第 4 步写好并点击“💾 保存这句造句”后，就会出现在这里供回顾。</p>';
@@ -1197,16 +1626,24 @@
     entries.forEach((entry) => {
       const div = document.createElement('div');
       div.className = 'nb-item';
+      const tagHtml = entry.tag ? `<span class="nb-tag">${entry.tag}</span>` : '';
       div.innerHTML = `
         <div class="nb-meta">
-          <span>#${entry.id + 1} · ${entry.chapter} · 保存于 ${entry.savedAt}</span>
+          <span>#${Number(entry.id) + 1} · ${entry.chapter}${tagHtml} · 保存于 ${entry.savedAt}</span>
           <button class="btn tiny jump-btn" type="button">跳转修改</button>
         </div>
         <p class="nb-mine">${entry.mine}</p>
-        <p class="nb-orig">原句：${entry.orig}</p>
+        <p class="nb-orig">${entry.task === 'transfer' ? entry.orig : `原句：${entry.orig}`}</p>
       `;
       div.querySelector('.jump-btn').addEventListener('click', () => {
-        idx = entry.id;
+        idx = Number(entry.id) || 0;
+        if (entry.task === 'transfer') {
+          studyMode = 'macro';
+          localStorage.setItem('tree_story_mode', 'macro');
+          macroTask = 'transfer';
+        } else {
+          macroTask = 'retell';
+        }
         notebookModal.hidden = true;
         render();
       });
@@ -1225,9 +1662,13 @@
   });
 
   copyAllBtn.addEventListener('click', async () => {
-    const entries = Object.values(savedMap).sort((a, b) => a.id - b.id);
+    const entries = sortNotebookEntries();
     if (!entries.length) return;
-    const md = entries.map((e) => `### #${e.id + 1} ${e.chapter}\n- 我的造句：${e.mine}\n- 原句：${e.orig}`).join('\n\n');
+    const md = entries.map((e) => {
+      const label = e.tag ? ` [${e.tag}]` : '';
+      const origLabel = e.task === 'transfer' ? e.orig : `原句：${e.orig}`;
+      return `### #${Number(e.id) + 1} ${e.chapter}${label}\n- 我的造句：${e.mine}\n- ${origLabel}`;
+    }).join('\n\n');
     try {
       await navigator.clipboard.writeText(md);
       copyAllBtn.textContent = '✓ 已复制 Markdown';

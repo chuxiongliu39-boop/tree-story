@@ -507,6 +507,333 @@ window.SENTENCE_DATA = [
     { ch: '全篇通听', audio: 'audio/ch-all.mp3', ids: base.map((_, i) => i), label: '全篇通听 · 完整 21 句连听/跟读' }
   ];
 
+  const MACRO_BLUEPRINTS = {
+    0: {
+      anchors: [
+        { en: 'beyond myself', zh: '突破自身视野' },
+        { en: 'mountains like walls', zh: '群山如高墙困住自由' },
+        { en: 'immersion in nature', zh: '沉浸自然' },
+        { en: 'creativity', zh: '激发创造力' }
+      ],
+      compressionRounds: [
+        { sec: 30, label: '第1档 · 30s 展开讲顺', tip: '顺着 4 个锚点把“为什么需要外部世界 + 群山隐喻 + 自然与创造力”讲成连贯 2–3 句。' },
+        { sec: 12, label: '第2档 · 12s 一句话抓神', tip: '砍掉细节，1 句话说清本章核心判断。' }
+      ],
+      oneLiner: 'Stepping outside our cramped routines into raw nature unlocks creativity we could never reach inside our own walls.',
+      frames: [
+        {
+          role: '突破局限',
+          pattern: "far beyond what's right in front of me",
+          starter: "It opens up ideas far beyond what's right in front of me,",
+          matchKeys: ['far beyond', 'in front of'],
+          zh: '用空间感代替干巴巴的 “more than I know”，画面立刻拉开纵深。',
+          example: "Learning a tough solo pushes my ears far beyond what's right in front of me."
+        },
+        {
+          role: '具象比喻',
+          pattern: 'like [X] caging someone in and stripping them of [Y]',
+          starter: 'It feels like huge walls caging me in and stripping me of',
+          matchKeys: ['caging', 'stripping'],
+          zh: '两个分词并列（关住 + 剥夺），把抽象的“压抑感”写得极具身体压迫感。',
+          example: 'Scrolling endlessly feels like an invisible wall caging me in and stripping me of real focus.'
+        }
+      ],
+      transfer: {
+        promptZh: '聊聊你练琴、学习或日常工作：什么时候你会觉得被习惯“困住了”？又是什么让你接触到平时碰不到的视野？（请嵌入上方至少 1 个模具）',
+        starters: [
+          "Doomscrolling every night feels like a wall caging me in and stripping me of...",
+          "Trying a song outside my comfort zone takes me far beyond what's right in front of me..."
+        ],
+        sample: "Endless scrolling feels like a quiet wall caging me in and stripping me of curiosity, while tackling new music pushes me far beyond what's right in front of me."
+      }
+    },
+    1: {
+      anchors: [
+        { en: 'dwarfed by nature', zh: '被自然衬托得渺小' },
+        { en: 'part of the whole', zh: '只是整体一部分' },
+        { en: 'creeping realization', zh: '渐生的忧伤察觉' },
+        { en: 'sustaining yet indifferent', zh: '养育却冷漠' }
+      ],
+      compressionRounds: [
+        { sec: 30, label: '第1档 · 30s 展开讲顺', tip: '把“渺小感 → 旅程中的忧伤 → 自然冷漠”这条情绪弧线串顺。' },
+        { sec: 12, label: '第2档 · 12s 一句话抓神', tip: '压成一句话，点出“滋养”与“冷漠”的反差。' }
+      ],
+      oneLiner: 'The boys slowly realize that the vast nature shaping their childhood stays wholly indifferent to their lives.',
+      frames: [
+        {
+          role: '心理推进',
+          pattern: 'share a creeping realization that...',
+          starter: 'Over time, you get a creeping realization that',
+          matchKeys: ['creeping realization'],
+          zh: 'creeping 写出“慢慢爬上心头、挡不住”的觉察过程，比 suddenly realize 更细腻。',
+          example: 'After months of practice, I had a creeping realization that raw speed never hides sloppy timing.'
+        },
+        {
+          role: '张力对比',
+          pattern: 'A [X] that, while [doing A], is wholly indifferent to [B]',
+          starter: "It's a world that, while shaping me, is wholly indifferent to",
+          matchKeys: ['while', 'indifferent to'],
+          zh: '用 while 插入语把“好处”和“冷漠”硬焊在一句话里，张力拉满。',
+          example: 'A metronome is a tool that, while sharpening your groove, is wholly indifferent to your excuses.'
+        }
+      ],
+      transfer: {
+        promptZh: '想想某个“既塑造你、却又完全不迁就你”的事物（如节拍器、时间、市场、英语语速）：它怎么让你产生一种慢慢清醒的认识？（请嵌入上方至少 1 个模具）',
+        starters: [
+          'Listening back to my raw takes gave me a creeping realization that...',
+          'The metronome is a teacher that, while shaping my rhythm, is wholly indifferent to...'
+        ],
+        sample: 'Recording against a click gave me a creeping realization that time is a force that, while shaping my playing, is wholly indifferent to how confident I feel.'
+      }
+    },
+    2: {
+      anchors: [
+        { en: 'at the mercy of', zh: '任凭生态摆布' },
+        { en: 'no regard for humans', zh: '不顾及人类' },
+        { en: 'mutually inclusive', zh: '伤害与益处共生' },
+        { en: 'danger = healing', zh: '危险等同治愈' }
+      ],
+      compressionRounds: [
+        { sec: 30, label: '第1档 · 30s 展开讲顺', tip: '讲清角色的无力感，再引出“伤害与治愈缺一不可”的核心哲学。' },
+        { sec: 12, label: '第2档 · 12s 一句话抓神', tip: '一句话收束“风险”和“收获”绑定共生的道理。' }
+      ],
+      oneLiner: 'In an untamed world that ignores human safety, danger and healing are mutually inclusive halves of the same experience.',
+      frames: [
+        {
+          role: '辩证绑定',
+          pattern: '[A] and [B] are mutually inclusive — one doesn’t exist without the other',
+          starter: 'In real growth, frustration and progress are mutually inclusive and',
+          matchKeys: ['mutually inclusive', 'without the other'],
+          zh: '说理神器：用来反驳“只要好处不要代价”的幼稚想法，逻辑极稳。',
+          example: 'Mistakes and mastery are mutually inclusive, and one doesn’t exist without the other.'
+        },
+        {
+          role: '反差定调',
+          pattern: 'paradoxically equates [A] to [B]',
+          starter: 'In a weird way, deliberate practice paradoxically equates',
+          matchKeys: ['equates', 'paradoxically', 'oxymoronically'],
+          zh: '把两个看似对立的词强行画等号，制造让人停下来细想的评论感。',
+          example: 'Good ear training paradoxically equates awkward failure to real progress.'
+        }
+      ],
+      transfer: {
+        promptZh: '聊聊练琴或学英语里哪两件“相反的东西”其实是捆在一起的？（如挫败与突破、慢与快、枯燥与自由。请嵌入上方至少 1 个模具）',
+        starters: [
+          'For anyone learning guitar, discomfort and growth are mutually inclusive because...',
+          'In hindsight, that tough week paradoxically equated...'
+        ],
+        sample: 'In language learning, embarrassment and fluency are mutually inclusive and one doesn’t exist without the other; real speaking paradoxically equates awkward mistakes to faster growth.'
+      }
+    },
+    3: {
+      anchors: [
+        { en: 'slapped by reality', zh: '被城市现实撞醒' },
+        { en: 'echo of magic', zh: '旧时代的残留' },
+        { en: 'no place in the city', zh: '城市容不下魔法' },
+        { en: 'structural framework', zh: '规则框架规定一切' }
+      ],
+      compressionRounds: [
+        { sec: 30, label: '第1档 · 30s 展开讲顺', tip: '对比魔法与冷酷都市，落脚到社会框架如何束缚个体渴望。' },
+        { sec: 12, label: '第2档 · 12s 一句话抓神', tip: '1 句话点出“现代结构挤掉了魔法与自由”。' }
+      ],
+      oneLiner: 'Modern urban life slaps Kiki with a rigid framework that leaves no room for magic and dictates even what she desires.',
+      frames: [
+        {
+          role: '强烈冲击',
+          pattern: 'be slapped in the face with the crushing reality of [X]',
+          starter: 'The moment I heard my recording, I was slapped in the face with the crushing reality of',
+          matchKeys: ['slapped in the face'],
+          zh: '画面感炸裂的动词短语，用来描述“幻想破灭、突然面对真相”的瞬间。',
+          example: 'The first time I played without backing guitar, I was slapped in the face with the crushing reality of my own timing.'
+        },
+        {
+          role: '排比控诉',
+          pattern: 'stuck in a framework telling us how to [A], what to [B], what to [C]',
+          starter: "It's easy to get stuck in a framework telling us how to",
+          matchKeys: ['stuck in', 'framework', 'telling'],
+          zh: '连用三个疑问词排比，节奏越读越紧，控诉“被规则安排得明明白白”。',
+          example: 'Social feeds trap us in a framework telling us what to watch, what to enjoy, what to chase.'
+        }
+      ],
+      transfer: {
+        promptZh: '描述一次“被现实迎面撞醒”的体验（比如回听自己干声录音/第一次脱稿说英语），或者吐槽算法如何替我们决定喜欢什么。（请嵌入上方至少 1 个模具）',
+        starters: [
+          'Hearing my dry guitar track left me slapped in the face with the crushing reality of...',
+          'Recommendation algorithms keep us stuck in a framework telling us...'
+        ],
+        sample: 'Listening to my raw voice slapped me in the face with the crushing reality of my habits, yet it shook me out of a framework telling me what to sound like and what to enjoy.'
+      }
+    },
+    4: {
+      anchors: [
+        { en: 'ruins on fragile legs', zh: '魔法居所摇摇欲坠' },
+        { en: 'dark and soulless', zh: '阴暗失去灵魂' },
+        { en: 'opposite of progress', zh: '颠覆进步观' },
+        { en: 'straying from roots', zh: '远离自然即失人性' }
+      ],
+      compressionRounds: [
+        { sec: 30, label: '第1档 · 30s 展开讲顺', tip: '从废墟画面切入，推进到“托尔金反转了现代进步观”。' },
+        { sec: 12, label: '第2档 · 12s 一句话抓神', tip: '用因果对比一句话压出“离根越远，失人越多”。' }
+      ],
+      oneLiner: 'Tolkien flips modern progress upside down, warning that straying from pure nature pulls us away from our own humanity.',
+      frames: [
+        {
+          role: '翻转常识',
+          pattern: "It's the complete opposite of our contemporary belief of [X]",
+          starter: "It's the complete opposite of our contemporary belief of",
+          matchKeys: ['complete opposite'],
+          zh: '先立起大家习以为常的观念，再一刀反转，评论写作最抓人的起手式。',
+          example: "Slowing down to 50% speed feels like the complete opposite of our contemporary belief of fast results."
+        },
+        {
+          role: '层进警示',
+          pattern: 'by straying away from [A], we are straying away from [B]',
+          starter: 'By straying away from basic fundamentals, we are straying away from',
+          matchKeys: ['straying away'],
+          zh: '同一动词复现，形成镜像回响，把表层行为直接拉升到本质损失。',
+          example: 'By straying away from active listening, we are straying away from owning the language.'
+        }
+      ],
+      transfer: {
+        promptZh: '选一个你反感“盲目追求效率/捷径”的领域（如慢练基本功、手写思考、深度阅读），翻转大家的流行认知。（请嵌入上方至少 1 个模具）',
+        starters: [
+          "Patient repetition is the complete opposite of our contemporary belief of...",
+          'By straying away from real hands-on practice, we are straying away from...'
+        ],
+        sample: "Practicing slowly is the complete opposite of our contemporary belief of instant progress, because by straying away from patience, we are straying away from real craftsmanship."
+      }
+    },
+    5: {
+      anchors: [
+        { en: 'vibrant dream park', zh: '梦境游乐场鲜活绚丽' },
+        { en: 'trash-littered reality', zh: '现实破败冷清' },
+        { en: 'unstructured world', zh: '非结构化的世界' },
+        { en: 'fill in own meaning', zh: '自己填补意义' },
+        { en: 'omitting what limits', zh: '屏蔽扫兴与限制' }
+      ],
+      compressionRounds: [
+        { sec: 40, label: '第1档 · 40s 展开讲顺', tip: '这章原声最长，先讲清梦境 vs 现实反差，再给出“魔法 = 自己填意义”的定义。' },
+        { sec: 15, label: '第2档 · 15s 一句话抓神', tip: '浓缩成一句关于“想象力与留白”的定义金句。' }
+      ],
+      oneLiner: 'Real magic is looking at an unstructured world and filling in joy and meaning before reality boxes it in.',
+      frames: [
+        {
+          role: '虚实剥离',
+          pattern: 'What looks [A] in... is actually just [B] in...',
+          starter: 'What looks effortless on stage is actually just',
+          matchKeys: ['actually just'],
+          zh: '先铺华丽形容词再突然摔回冷酷真相，反差感越狠越让人印象深刻。',
+          example: 'What looks like sudden genius in a video is actually just hours of quiet, repetitive drilling.'
+        },
+        {
+          role: '重新定义',
+          pattern: "And I think that's what [X] really is — being able to fill in your own meaning where none has been filled in for you",
+          starter: "And I think that's what real learning really is — being able to fill in your own meaning",
+          matchKeys: ['fill in', 'meaning'],
+          zh: '“给概念下新定义”的绝佳模板，特别适合观点收尾。',
+          example: "That's what improvisation really is: filling in your own meaning where no tab has been written for you."
+        }
+      ],
+      transfer: {
+        promptZh: '揭开一件“表面光鲜、背后朴素”的事，或者用自己的话重新定义“什么是真正的学习 / 真正的创作 / 真正的酷”。（请嵌入上方至少 1 个模具）',
+        starters: [
+          'What looks glamorous in a five-minute clip is actually just...',
+          "And I think that's what fluency really is — being able to fill in your own meaning..."
+        ],
+        sample: "What looks effortless on camera is actually just quiet daily repetition; to me, real artistry is being able to fill in your own meaning where no script exists."
+      }
+    },
+    6: {
+      anchors: [
+        { en: 'real woods scratches', zh: '真实林间的划痕' },
+        { en: 'stick demands thinking', zh: '木棍逼你去想象' },
+        { en: 'sword already designed', zh: '宝剑替你设计完了' },
+        { en: 'world vs projection', zh: '真实世界 vs 投影' },
+        { en: 'matter of freedom', zh: '归根结底是自由' }
+      ],
+      compressionRounds: [
+        { sec: 30, label: '第1档 · 30s 展开讲顺', tip: '把“真实划痕 → 木棍 vs 宝剑 → 真实世界与自由”三步推演完整讲出来。' },
+        { sec: 12, label: '第2档 · 12s 一句话抓神', tip: '用一句排比直接亮出整章乃至全篇的终极底牌。' }
+      ],
+      oneLiner: "It's not about a stick versus a sword; a pre-made world steals the imagination that keeps us free.",
+      frames: [
+        {
+          role: '高下立判',
+          pattern: 'Where [A] challenges my own [X], [B] has already done the [Y] part for me',
+          starter: 'Where figuring it out myself challenges my own ear, a ready-made answer has already done the',
+          matchKeys: ['challenges', 'already done'],
+          zh: '全篇最值钱的对比模具！用 Where 领起，干净利落地说明“现成工具偷走了什么能力”。',
+          example: 'Where transcribing by ear challenges my musical instinct, downloading a tab has already done the listening part for me.'
+        },
+        {
+          role: '拔高收束',
+          pattern: "It's not a matter of [A] and [B]. It's a matter of [C].",
+          starter: "It's not a matter of speed and shortcuts. It's a matter of",
+          matchKeys: ['not a matter of', "isn't a matter of", 'matter of'],
+          zh: '三连击金句结尾：否定表象 → 升级对比 → 砸出单一核心词，气场直接拉满。',
+          example: "It's not a matter of hard work and talent. It's a matter of attention. It's a matter of honesty."
+        }
+      ],
+      transfer: {
+        promptZh: '对比“亲手折腾”（如自己扒谱、自己造句、自己写笔记）和“现成代劳”（如抄谱、让 AI 全写），并用 It’s not a matter of... 拔高收尾。（请嵌入上方至少 1 个模具）',
+        starters: [
+          'Where writing my own sentence challenges my thinking, letting AI finish it has already done...',
+          "It's not a matter of tools and templates. It's a matter of..."
+        ],
+        sample: "Where writing my own line challenges my brain, letting AI rewrite everything has already done the thinking part for me. It's not a matter of convenience and speed. It's a matter of ownership."
+      }
+    },
+    7: {
+      anchors: [
+        { en: 'nature sparks creativity', zh: '自然滋养创造力' },
+        { en: 'indifferent yet healing', zh: '冷漠危险却治愈' },
+        { en: 'cities cage magic', zh: '现代框架抹杀魔法' },
+        { en: 'fill in own meaning', zh: '留白让人自造意义' },
+        { en: 'freedom vs projection', zh: '真实自由 vs 屏幕投影' }
+      ],
+      compressionRounds: [
+        { sec: 90, label: '第1轮 · 90s 完整脉络', tip: '标准 4-3-2 压缩：用 90 秒按 5 个锚点串起整篇逻辑，不追求原词，把故事讲通。' },
+        { sec: 60, label: '第2轮 · 60s 削枝留干', tip: '同一份内容砍掉三分之一时间！删掉废话和停顿，只留主干判断与例子。' },
+        { sec: 30, label: '第3轮 · 30s 电梯演讲', tip: '极限压缩！像在电梯里向朋友安利这个视频，30 秒讲透它的灵魂。' }
+      ],
+      oneLiner: 'Raw nature stays indifferent to us yet leaves room to invent our own meaning—something pre-packaged digital worlds quietly take away.',
+      frames: [
+        {
+          role: '辩证绑定',
+          pattern: '[A] and [B] are mutually inclusive',
+          starter: 'Freedom and friction are mutually inclusive —',
+          matchKeys: ['mutually inclusive', 'without the other'],
+          zh: '全篇哲学底座：好与坏、危险与治愈、摩擦与自由无法拆开。',
+          example: 'Risk and discovery are mutually inclusive; one doesn’t exist without the other.'
+        },
+        {
+          role: '重新定义',
+          pattern: 'fill in your own meaning where none has been filled in for you',
+          starter: 'We grow most when we can fill in our own meaning',
+          matchKeys: ['fill in', 'meaning'],
+          zh: '全篇精神内核：未被写死的地方，才有想象力落脚。',
+          example: 'Great stories leave empty space so readers can fill in their own meaning.'
+        },
+        {
+          role: '拔高收束',
+          pattern: "It's not a matter of [A]. It's a matter of [B].",
+          starter: "Ultimately, it's not a matter of nostalgia. It's a matter of",
+          matchKeys: ['not a matter of', "isn't a matter of", 'matter of'],
+          zh: '终局金句模具：一句话穿透表象，直接定性整篇主旨。',
+          example: "It's not a matter of old toys versus new screens. It's a matter of agency and freedom."
+        }
+      ],
+      transfer: {
+        promptZh: '终极迁移：在 AI 与高度预制的时代，为什么我们依然需要保留“亲手折腾、自己犯错”的空间？试着用 2–4 句话把你的判断压紧、讲出分量。（请嵌入上方至少 1 个模具）',
+        starters: [
+          'In an AI-packaged world, effort and understanding are still mutually inclusive because...',
+          "Ultimately, it's not a matter of efficiency. It's a matter of..."
+        ],
+        sample: "In an AI-packaged world, friction and real mastery remain mutually inclusive. We grow only when we fill in our own meaning—so it's not a matter of faster output, it's a matter of staying genuinely free."
+      }
+    }
+  };
+
   groups.forEach((g, gi) => {
     const picked = g.ids.map((i) => base[i]);
     const mergedSentence = picked.map((p, k) => `${k + 1}. ${p.sentence}`).join('\n');
@@ -523,9 +850,14 @@ window.SENTENCE_DATA = [
       }));
       offsetSec += (p.dur || 0);
     });
+    const fullSample = gi === 7
+      ? 'Across films and games from Stand By Me and Ghibli to OMORI and Minecraft, the speaker argues that raw, indifferent nature—even with its scrapes and dangers—gives children an unstructured space to invent their own meaning. Modern cities and pre-packaged digital worlds strip away that friction, doing the imagination work for us and quietly trading away our creative freedom.'
+      : picked.map((p) => p.paraphrase.sample).join(' ');
+    const macro = MACRO_BLUEPRINTS[gi];
     window.SENTENCE_DATA.push({
       id: 21 + gi,
       isSection: true,
+      sourceIds: g.ids,
       sectionLabel: g.label,
       chapter: g.ch,
       audio: g.audio,
@@ -533,10 +865,13 @@ window.SENTENCE_DATA = [
       chunks: mergedChunks,
       recall: { before: '', answer: '', after: '', hintZh: '' },
       paraphrase: {
-        promptZh: `听完整段「${g.ch}」后，用 2–3 句你自己的英文总结这一整段的核心意思（不看原文）。`,
+        promptZh: gi === 7
+          ? '听完全篇 21 句后，盯着上方逻辑锚点链，用你自己的英文把整篇核心主旨压缩讲出来（建议先录 90s → 60s → 30s）。'
+          : `听完整段「${g.ch}」后，不看原文，只看锚点词用你自己的英文抓住这段的核心意思与逻辑。`,
         starters: ['In this section, the speaker argues that...', 'The main point here is that...'],
-        sample: picked.map((p) => p.paraphrase.sample).slice(0, 2).join(' ')
-      }
+        sample: fullSample
+      },
+      macro
     });
   });
 })();

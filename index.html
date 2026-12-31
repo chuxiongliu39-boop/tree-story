@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>句型精听与复述本 · Kids Don't Cut Themselves On Trees Anymore</title>
-<link rel="stylesheet" href="style.css?v=5" />
+<link rel="stylesheet" href="style.css?v=6" />
 </head>
 <body>
 <header class="topbar">
@@ -85,6 +85,22 @@
     </div>
   </section>
 
+  <!-- Step 3 (宏观专属): 压缩抓神锚点链 & 叙事模具卡 -->
+  <section id="macro-step3-panel" class="panel macro-only">
+    <div class="panel-head">
+      <h2>3. 压缩抓神 &amp; 叙事模具卡（脱稿锚点链 · 原讲者句式骨架）</h2>
+      <button id="toggle-anchor-zh-btn" class="btn tiny" type="button">🙈 隐去中文提示（纯英文脱稿）</button>
+    </div>
+    <div class="macro-block-wrap">
+      <div class="macro-sub-head">① 关键词脱稿锚点链（不看原文，顺着箭头把整段撑起来）</div>
+      <div id="macro-anchors-flow" class="anchors-flow"></div>
+    </div>
+    <div class="macro-block-wrap" style="margin-top:14px;">
+      <div class="macro-sub-head">② 原讲者叙事模具卡（偷师逻辑张力 · 点按钮直接拿去讲你自己的事）</div>
+      <div id="macro-frames-list" class="frames-list"></div>
+    </div>
+  </section>
+
   <!-- Step 4: 开口复述（录音对比）+ 自己转述 -->
   <section id="step4-panel" class="panel collapsible collapsed" data-step="4">
     <div class="panel-head toggle-head">
@@ -92,10 +108,28 @@
       <button class="btn tiny toggle-btn" type="button">展开</button>
     </div>
     <div class="panel-body">
+      <div id="macro-task-tabs" class="macro-task-tabs macro-only" role="tablist" aria-label="宏观输出任务切换">
+        <button id="task-retell-btn" class="btn small task-tab active" type="button">🎯 任务一：本章脱稿压缩复述</button>
+        <button id="task-transfer-btn" class="btn small task-tab" type="button">🔀 任务二：跨话题骨架迁移（讲你自己的事）</button>
+      </div>
       <div class="speak-grid">
       <div class="sub-box">
         <h3 id="step4a-title">A. 录音跟读对比（Shadowing）</h3>
         <p id="step4a-desc" class="sub-desc">点开始录音，照着原片节奏完整读一遍，录完直接和原声对比。</p>
+        <div id="comp-box" class="comp-box macro-only">
+          <div id="comp-rounds-bar" class="comp-rounds-bar"></div>
+          <p id="comp-round-tip" class="comp-round-tip"></p>
+          <div id="comp-timer-wrap" class="comp-timer-wrap">
+            <span id="comp-timer-val" class="comp-timer-val">00:30</span>
+            <div class="comp-progress"><div id="comp-timer-bar" class="comp-timer-bar"></div></div>
+          </div>
+          <div id="comp-takes-bar" class="comp-takes-bar" hidden></div>
+          <label class="stt-toggle">
+            <input id="stt-chk" type="checkbox" checked />
+            <span>🎙 录音时同步把英文口述转成右侧文字草稿（浏览器原生识别，免 Key）</span>
+          </label>
+          <p id="stt-status" class="stt-status"></p>
+        </div>
         <div class="audio-bar">
           <button id="rec-btn" class="btn primary" type="button">🎙 开始录音</button>
           <button id="play-mine-btn" class="btn" type="button" disabled>▶ 听我的录音</button>
@@ -139,6 +173,7 @@
       <div class="sub-box">
         <h3 id="step4b-title">B. 脱稿转述（Paraphrase）</h3>
         <p id="para-prompt" class="sub-desc"></p>
+        <div id="transfer-frame-badges" class="frame-badges macro-only" hidden></div>
         <div id="para-starters" class="starters"></div>
         <textarea id="para-input" rows="3" placeholder="用你自己的英文写下（或先说再记下）你的转述..."></textarea>
         <div class="audio-bar" style="margin-top:8px;">
@@ -146,6 +181,7 @@
           <button id="ai-check-btn" class="btn primary" type="button">🤖 AI 老师精批</button>
           <button id="ai-config-btn" class="btn tiny" type="button">⚙ AI 设置</button>
           <button id="save-para-btn" class="btn" type="button">💾 保存这句造句</button>
+          <button id="show-oneliner-btn" class="btn macro-only" type="button">⚡ 一句话抓神金句</button>
           <button id="show-para-btn" class="btn" type="button">对照参考转述</button>
           <button id="mark-done-btn" class="btn" type="button">✓ 标记本句已掌握</button>
         </div>
@@ -175,6 +211,7 @@
         </div>
         <div id="para-feedback" class="feedback-box" hidden></div>
         <p id="para-saved-msg" class="status-line"></p>
+        <p id="oneliner-box" class="sample-box oneliner-box macro-only" hidden></p>
         <p id="para-sample" class="sample-box" hidden></p>
       </div>
       </div>
@@ -213,8 +250,8 @@
   </div>
 </div>
 
-<script src="data.js?v=9"></script>
-<script src="checker.js?v=3"></script>
-<script src="main.js?v=14"></script>
+<script src="data.js?v=10"></script>
+<script src="checker.js?v=5"></script>
+<script src="main.js?v=15"></script>
 </body>
 </html>

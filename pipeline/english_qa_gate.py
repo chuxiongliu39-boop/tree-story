@@ -46,7 +46,10 @@ def main():
 
     root = Path(r'D:\Games\tree-story-web')
     audio_dir = root / 'audio'
-    sentences = [s for s in load_sentences(root / 'data.js') if not s.get('isSection')]
+    all_items = load_sentences(root / 'data.js')
+    sentences = [s for s in all_items if not s.get('isSection')]
+    sections = [s for s in all_items if s.get('isSection')]
+    by_id = {s['id']: s for s in sentences}
     ff = imageio_ffmpeg.get_ffmpeg_exe()
     tmp_wav = root / 'pipeline' / '_en_qa_tmp.wav'
 
@@ -156,14 +159,101 @@ def main():
             'issues': issues,
         })
 
+    # Macro Studio QA (8 sections: 7 single chapters + 1 full passage)
+    print(f'\nAuditing Macro Output Studio ({len(sections)} sections)...')
+    banned_phrases = [
+        'deep time',
+        'real time outdoors',
+        'supports and forms them',
+        'audience hits',
+        'in a real tree',
+    ]
+    macro_results = []
+    macro_fails = 0
+    for sec in sections:
+        sid = sec['id']
+        is_full = sid == 28
+        m_issues = []
+        macro = sec.get('macro') or {}
+        para_sample = ((sec.get('paraphrase') or {}).get('sample') or '').strip()
+
+        # Full-chapter sample completeness (prevent .slice(0, 2) regression)
+        if not is_full:
+            src_ids = sec.get('sourceIds') or []
+            expected_samples = [(by_id[i].get('paraphrase') or {}).get('sample', '').strip() for i in src_ids if i in by_id]
+            for es in expected_samples:
+                if es and es not in para_sample:
+                    m_issues.append('SAMPLE_TRUNCATED')
+                    break
+        elif len(para_sample.split()) < 30:
+            m_issues.append('FULL_SAMPLE_TOO_SHORT')
+
+        anchors = macro.get('anchors') or []
+        if len(anchors) < 4 or any(not a.get('en') or not a.get('zh') for a in anchors):
+            m_issues.append('BAD_ANCHORS')
+
+        rounds = macro.get('compressionRounds') or []
+        if is_full:
+            if [r.get('sec') for r in rounds] != [90, 60, 30]:
+                m_issues.append(f'BAD_FULL_ROUNDS({[r.get("sec") for r in rounds]})')
+        else:
+            if len(rounds) != 2 or not (rounds[0].get('sec', 0) > rounds[1].get('sec', 0) > 0):
+                m_issues.append(f'BAD_CH_ROUNDS({[r.get("sec") for r in rounds]})')
+
+        frames = macro.get('frames') or []
+        need_frames = 3 if is_full else 2
+        if len(frames) != need_frames:
+            m_issues.append(f'FRAME_COUNT({len(frames)}!={need_frames})')
+        for f in frames:
+            if not all(f.get(k) for k in ('pattern', 'role', 'zh', 'example')) or not (f.get('matchKeys') or []):
+                m_issues.append('FRAME_INCOMPLETE')
+
+        tr = macro.get('transfer') or {}
+        tr_starters = tr.get('starters') or []
+        tr_sample = (tr.get('sample') or '').strip()
+        if not tr.get('promptZh') or len(tr_starters) < 2 or len(tr_sample.split()) < 12:
+            m_issues.append('TRANSFER_INCOMPLETE')
+        else:
+            tr_low = tr_sample.lower().replace('’', "'")
+            if not any(any(str(k).lower() in tr_low for k in (f.get('matchKeys') or [])) for f in frames):
+                m_issues.append('TRANSFER_SAMPLE_NO_FRAME_HIT')
+
+        one_liner = (macro.get('oneLiner') or '').strip()
+        ol_wc = len(one_liner.split())
+        if ol_wc < 10 or ol_wc > 35:
+            m_issues.append(f'ONELINER_LEN({ol_wc})')
+
+        text_blobs = [one_liner, tr_sample, para_sample] + [f.get('example', '') for f in frames] + tr_starters
+        joined_low = ' || '.join(text_blobs).lower()
+        for bp in banned_phrases:
+            if bp in joined_low:
+                m_issues.append(f'MACRO_AWKWARD("{bp}")')
+        if '  ' in joined_low:
+            m_issues.append('MACRO_DOUBLE_SPACE')
+        if re.search(r'\b([a-z]+)\s+\1\b', joined_low):
+            m_issues.append('MACRO_DUP_WORD')
+
+        m_status = 'FAIL' if m_issues else 'PASS'
+        if m_issues:
+            macro_fails += 1
+        print(f'[{m_status}] sec-{sid} ({sec.get("chapter")}) ' + (', '.join(m_issues) if m_issues else 'OK'))
+        macro_results.append({'id': sid, 'chapter': sec.get('chapter'), 'status': m_status, 'issues': m_issues})
+
     if tmp_wav.exists():
         tmp_wav.unlink()
 
-    report = {'total': len(results), 'passed': len(results) - fails, 'failed': fails, 'clips': results}
+    report = {
+        'total': len(results),
+        'passed': len(results) - fails,
+        'failed': fails,
+        'clips': results,
+        'macro': {'total': len(macro_results), 'passed': len(macro_results) - macro_fails, 'failed': macro_fails, 'sections': macro_results},
+    }
     out_path = root / 'pipeline' / 'english_qa_report.json'
     out_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
     print(f'\nENGLISH QA: {len(results) - fails}/{len(results)} PASS, {fails} FAIL -> {out_path}')
-    if fails:
+    print(f'MACRO STUDIO QA: {len(macro_results) - macro_fails}/{len(macro_results)} PASS, {macro_fails} FAIL')
+    if fails or macro_fails:
         sys.exit(1)
 
 
