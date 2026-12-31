@@ -106,6 +106,13 @@ def main():
         if l80 > 0.030 or l100 > 0.045 or tail_ratio > 0.25:
             issues.append(f'TAIL_CUT(l80={l80:.3f},ratio={tail_ratio:.2f})')
 
+        # Recall integrity check: before + answer + after MUST match a verbatim substring of sentence
+        rec = item.get('recall') or {}
+        rec_joined = re.sub(r'\s+', ' ', (rec.get('before', '') + rec.get('answer', '') + rec.get('after', '')).lower().replace('’', "'")).strip()
+        sent_norm = re.sub(r'\s+', ' ', expected.lower().replace('’', "'")).strip()
+        if not rec.get('answer') or rec_joined not in sent_norm:
+            issues.append('RECALL_MISMATCH_SENTENCE')
+
         # Paraphrase prompt/starter/sample quality check (collocations, completeness, hygiene)
         para = item.get('paraphrase') or {}
         starters = para.get('starters') or []

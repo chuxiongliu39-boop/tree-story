@@ -336,13 +336,13 @@ window.SENTENCE_DATA = [
     recall: {
       before: 'is actually just ',
       answer: 'a pretty underwhelming, trash-littered playground',
-      after: ' in the real world.',
+      after: ' where homeless people reside in the real world.',
       hintZh: '一个相当令人失望、遍地垃圾的游乐场'
     },
     paraphrase: {
-      promptZh: '用自己的话转述：“梦里那个超热闹漂亮的游乐场，现实里其实又破又脏”。',
+      promptZh: '用自己的话转述：“梦里那个超热闹漂亮的游乐场，现实里其实又破又脏，还是流浪者栖身的地方”。',
       starters: ['What looks bright and exciting in his head turns out to be...', 'In reality, the colorful dream park is just...'],
-      sample: 'The vivid playground from his imagination is, in real life, a dull and messy park covered in litter.'
+      sample: 'The vivid playground from his imagination is, in real life, a dull, trash-strewn park where unhoused people live.'
     }
   },
   {
