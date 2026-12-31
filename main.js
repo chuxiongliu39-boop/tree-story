@@ -122,9 +122,12 @@
   const mineGainVal = el('mine-gain-val');
   const mixOffSlider = el('mix-off-slider');
   const mixOffVal = el('mix-off-val');
+  const mixOffM100 = el('mix-off-m100');
   const mixOffMinus = el('mix-off-minus');
+  const mixOffAuto = el('mix-off-auto');
   const mixOffReset = el('mix-off-reset');
   const mixOffPlus = el('mix-off-plus');
+  const mixOffP100 = el('mix-off-p100');
   const waveWrap = el('wave-wrap');
   const waveCanvas = el('wave-canvas');
   const recStatus = el('rec-status');
@@ -938,8 +941,26 @@
     });
   }
 
+  function findSpeechStartSec(buf) {
+    const ch = buf.getChannelData(0);
+    const sr = buf.sampleRate;
+    let maxV = 0;
+    for (let i = 0; i < ch.length; i++) {
+      const v = Math.abs(ch[i]);
+      if (v > maxV) maxV = v;
+    }
+    const thresh = Math.max(0.02, maxV * 0.12);
+    const win = Math.max(1, Math.floor(sr * 0.02));
+    for (let i = 0; i < ch.length - win; i += win) {
+      let sum = 0;
+      for (let j = 0; j < win; j++) sum += Math.abs(ch[i + j]);
+      if (sum / win >= thresh) return i / sr;
+    }
+    return 0;
+  }
+
   function setMixOffset(val) {
-    mixOffsetMs = Math.max(-500, Math.min(500, val));
+    mixOffsetMs = Math.max(-3000, Math.min(1000, Math.round(val / 10) * 10));
     if (mixOffSlider) mixOffSlider.value = String(mixOffsetMs);
     if (mixOffVal) mixOffVal.textContent = `${mixOffsetMs > 0 ? '+' : ''}${mixOffsetMs}ms`;
     localStorage.setItem('tree_mix_off_ms', String(mixOffsetMs));
@@ -949,9 +970,20 @@
     setMixOffset(mixOffsetMs);
     mixOffSlider.addEventListener('input', () => setMixOffset(Number(mixOffSlider.value)));
   }
+  if (mixOffM100) mixOffM100.addEventListener('click', () => setMixOffset(mixOffsetMs - 100));
   if (mixOffMinus) mixOffMinus.addEventListener('click', () => setMixOffset(mixOffsetMs - 20));
+  if (mixOffAuto) {
+    mixOffAuto.addEventListener('click', () => {
+      if (!cachedOrigBuf || !myAudioBuffer) return;
+      const origStart = findSpeechStartSec(cachedOrigBuf) / rate;
+      const mineStart = findSpeechStartSec(myAudioBuffer);
+      const suggestedMs = (origStart - mineStart) * 1000;
+      setMixOffset(suggestedMs);
+    });
+  }
   if (mixOffReset) mixOffReset.addEventListener('click', () => setMixOffset(0));
   if (mixOffPlus) mixOffPlus.addEventListener('click', () => setMixOffset(mixOffsetMs + 20));
+  if (mixOffP100) mixOffP100.addEventListener('click', () => setMixOffset(mixOffsetMs + 100));
 
   stopAllBtn.addEventListener('click', stopAllAudio);
 

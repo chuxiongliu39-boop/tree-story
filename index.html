@@ -110,12 +110,15 @@
             <span style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
               <span>跟读对齐微调（觉得自己进晚了往左拉负数）：<strong id="mix-off-val">0ms</strong></span>
               <span class="offset-ctrl">
+                <button id="mix-off-m100" class="btn tiny" type="button">-100ms</button>
                 <button id="mix-off-minus" class="btn tiny" type="button">-20ms</button>
+                <button id="mix-off-auto" class="btn tiny primary" type="button" title="自动对齐两条波形的开口瞬间">⚡ 自动对齐</button>
                 <button id="mix-off-reset" class="btn tiny" type="button">归零</button>
                 <button id="mix-off-plus" class="btn tiny" type="button">+20ms</button>
+                <button id="mix-off-p100" class="btn tiny" type="button">+100ms</button>
               </span>
             </span>
-            <input id="mix-off-slider" type="range" min="-500" max="500" step="10" value="0" />
+            <input id="mix-off-slider" type="range" min="-3000" max="1000" step="10" value="0" />
           </label>
         </div>
         <div id="wave-wrap" class="wave-wrap" hidden>
@@ -208,6 +211,6 @@
 
 <script src="data.js?v=6"></script>
 <script src="checker.js?v=2"></script>
-<script src="main.js?v=7"></script>
+<script src="main.js?v=8"></script>
 </body>
 </html>
