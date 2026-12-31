@@ -222,7 +222,7 @@
       const a = new Audio(origAudioUrl(idx));
       a.playbackRate = rate;
       a.preservesPitch = true;
-      a.volume = origVol;
+      a.volume = 1.0;
       chunkAudio = a;
       const begin = () => {
         if (chunkAudio !== a) return;
@@ -474,7 +474,7 @@
     origAudio = new Audio(origAudioUrl(idx));
     origAudio.playbackRate = rate;
     origAudio.preservesPitch = true;
-    origAudio.volume = origVol;
+    origAudio.volume = 1.0;
     origAudio.loop = looping && !onEnded;
     attachOrigListeners(origAudio);
     origAudio.addEventListener('ended', () => {
@@ -925,7 +925,6 @@
       origVol = Number(origVolSlider.value) / 100;
       origVolVal.textContent = `${origVolSlider.value}%`;
       localStorage.setItem('tree_orig_vol', origVolSlider.value);
-      if (origAudio) origAudio.volume = origVol;
       if (pitchSafeGain) pitchSafeGain.gain.value = origVol;
     });
   }
