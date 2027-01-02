@@ -1621,7 +1621,11 @@
       paraFeedback.textContent = '请先输入你的英文造句再批改。';
       return;
     }
-    const cfg = loadAiConfig();
+    const provider = aiProvider.value || 'gemini';
+    const model = aiModel.value.trim() || (provider === 'gemini' ? 'gemini-flash-latest' : 'gpt-4o-mini');
+    const baseUrl = aiBaseUrl.value.trim() || 'https://api.openai.com/v1';
+    const apiKey = aiKeyInput.value.trim();
+    const cfg = { provider, model, baseUrl, apiKey };
     if (!cfg.apiKey) {
       aiConfigBox.hidden = false;
       paraFeedback.hidden = false;
@@ -1629,12 +1633,26 @@
       paraFeedback.textContent = '请先在下方填写你自己的 API Key 并点“保存配置”（仅存本地浏览器）。';
       return;
     }
+    // Auto-persist selected model/provider so users don't forget to click Save
+    localStorage.setItem('tree_story_ai_cfg', JSON.stringify(cfg));
+
     const item = DATA[idx];
+    const startedAt = Date.now();
+    let gotFirstChunk = false;
+    let replyDiv = null;
+    let waitTimer = 0;
+
     aiCheckBtn.disabled = true;
     aiCheckBtn.textContent = '🤖 批改中...';
     paraFeedback.hidden = false;
     paraFeedback.className = 'feedback-box ok';
-    paraFeedback.textContent = '正在请求 AI 老师逐句批改...';
+    paraFeedback.textContent = `正在请求 AI 老师精批（${model}）… 已耗时 0s`;
+    waitTimer = setInterval(() => {
+      if (gotFirstChunk) return;
+      const secs = Math.floor((Date.now() - startedAt) / 1000);
+      paraFeedback.textContent = `正在请求 AI 老师精批（${model}）… 已耗时 ${secs}s`;
+    }, 1000);
+
     try {
       const mItem = getActiveMacroItem();
       const isTransfer = studyMode === 'macro' && macroTask === 'transfer';
@@ -1646,15 +1664,27 @@
         macroTask: studyMode === 'macro' ? macroTask : 'retell',
         targetFrames: studyMode === 'macro' && mItem?.macro ? mItem.macro.frames : [],
         transferPrompt: isTransfer && mItem?.macro?.transfer ? mItem.macro.transfer.promptZh : '',
+        onChunk: (acc) => {
+          if (!gotFirstChunk) {
+            gotFirstChunk = true;
+            clearInterval(waitTimer);
+            waitTimer = 0;
+            paraFeedback.innerHTML = '<strong>🤖 AI 老师点评（生成中…）：</strong><div class="ai-reply"></div>';
+            replyDiv = paraFeedback.querySelector('.ai-reply');
+          }
+          if (replyDiv) replyDiv.textContent = acc;
+        },
         ...cfg
       });
+      const totalSec = ((Date.now() - startedAt) / 1000).toFixed(1);
       paraFeedback.className = 'feedback-box ok';
-      paraFeedback.innerHTML = '<strong>🤖 AI 老师点评：</strong><div class="ai-reply"></div>';
+      paraFeedback.innerHTML = `<strong>🤖 AI 老师点评（${model} · 用时 ${totalSec}s）：</strong><div class="ai-reply"></div>`;
       paraFeedback.querySelector('.ai-reply').textContent = reply;
     } catch (err) {
       paraFeedback.className = 'feedback-box warn';
       paraFeedback.textContent = `AI 批改失败：${err.message}`;
     } finally {
+      if (waitTimer) clearInterval(waitTimer);
       aiCheckBtn.disabled = false;
       aiCheckBtn.textContent = '🤖 AI 老师精批';
     }

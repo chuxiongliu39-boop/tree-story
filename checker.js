@@ -298,7 +298,34 @@
     return { empty: false, verdict, level, hit, miss, issues, tips, copyRatio: Math.round((1 - copyRatio) * 100) };
   }
 
-  async function checkWithAI({ origSentence, intentZh, userText, mode = 'micro', macroTask = 'retell', targetFrames = [], transferPrompt = '', provider, model, baseUrl, apiKey }) {
+  async function readSseLines(res, onDataLine) {
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder('utf-8');
+    let buf = '';
+    while (true) {
+      const { value, done } = await reader.read();
+      if (value) buf += decoder.decode(value, { stream: true });
+      const lines = buf.split(/\r?\n/);
+      buf = lines.pop() || '';
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (trimmed.startsWith('data:')) {
+          const payload = trimmed.slice(5).trim();
+          if (payload) onDataLine(payload);
+        }
+      }
+      if (done) {
+        const tail = (buf + decoder.decode()).trim();
+        if (tail.startsWith('data:')) {
+          const payload = tail.slice(5).trim();
+          if (payload) onDataLine(payload);
+        }
+        break;
+      }
+    }
+  }
+
+  async function checkWithAI({ origSentence, intentZh, userText, mode = 'micro', macroTask = 'retell', targetFrames = [], transferPrompt = '', provider, model, baseUrl, apiKey, onChunk }) {
     const systemRule = [
       '你是一位专业、严谨且贴近母语语感的英语口语教练，用自然、直接的中文点评（不要客服腔，不要和稀泥，不要使用 ** 星号等 Markdown 符号）。',
       '【四条专业红线 — 必须严格遵守】',
@@ -350,18 +377,61 @@
         ].join('\n');
 
     if (provider === 'gemini') {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model || 'gemini-flash-latest')}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemRule }] },
-          contents: [{ parts: [{ text: userPrompt }] }],
-          generationConfig: { temperature: 0.2, maxOutputTokens: 8192 }
-        })
-      });
+      const targetModel = model || 'gemini-flash-latest';
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(targetModel)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
+      const sendGemini = (withThinkingLow) => {
+        const genCfg = { temperature: 0.2, maxOutputTokens: 4096 };
+        if (withThinkingLow) genCfg.thinkingConfig = { thinkingLevel: 'LOW' };
+        return fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemRule }] },
+            contents: [{ parts: [{ text: userPrompt }] }],
+            generationConfig: genCfg
+          })
+        });
+      };
+
+      let res = await sendGemini(true);
+      if (!res.ok && res.status === 400) {
+        const errData = await res.json().catch(() => ({}));
+        const errMsg = errData?.error?.message || '';
+        if (/thinking|thinkingLevel|INVALID_ARGUMENT/i.test(errMsg)) {
+          res = await sendGemini(false);
+        } else {
+          throw new Error(errMsg || `HTTP ${res.status}`);
+        }
+      }
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData?.error?.message || `HTTP ${res.status}`);
+      }
+
+      const cType = (res.headers && res.headers.get && res.headers.get('content-type')) || '';
+      if (res.body && res.body.getReader && (cType.includes('event-stream') || !cType)) {
+        let acc = '';
+        let finishReason = '';
+        await readSseLines(res, (payload) => {
+          if (payload === '[DONE]') return;
+          let chunk;
+          try { chunk = JSON.parse(payload); } catch { return; }
+          const cand = chunk?.candidates?.[0];
+          if (cand?.finishReason) finishReason = cand.finishReason;
+          const parts = cand?.content?.parts || [];
+          const textDelta = parts.filter((p) => !p.thought && typeof p.text === 'string').map((p) => p.text).join('');
+          if (textDelta) {
+            acc += textDelta;
+            if (typeof onChunk === 'function') onChunk(acc);
+          }
+        });
+        const suffix = (finishReason && finishReason !== 'STOP')
+          ? `\n\n（提示：模型输出提前结束，原因：${finishReason}）`
+          : '';
+        return (acc || '未返回内容') + suffix;
+      }
+
       const data = await res.json();
-      if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
       const cand = data?.candidates?.[0];
       const parts = cand?.content?.parts || [];
       const nonThought = parts.filter((p) => !p.thought && typeof p.text === 'string').map((p) => p.text);
@@ -387,11 +457,38 @@
           { role: 'user', content: userPrompt }
         ],
         temperature: 0.2,
-        max_tokens: 2048
+        max_tokens: 2048,
+        stream: true
       })
     });
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData?.error?.message || `HTTP ${res.status}`);
+    }
+
+    const cType = (res.headers && res.headers.get && res.headers.get('content-type')) || '';
+    if (res.body && res.body.getReader && cType.includes('text/event-stream')) {
+      let acc = '';
+      let finishReason = '';
+      await readSseLines(res, (payload) => {
+        if (payload === '[DONE]') return;
+        let chunk;
+        try { chunk = JSON.parse(payload); } catch { return; }
+        const ch = chunk?.choices?.[0];
+        if (ch?.finish_reason) finishReason = ch.finish_reason;
+        const delta = ch?.delta?.content;
+        if (typeof delta === 'string' && delta) {
+          acc += delta;
+          if (typeof onChunk === 'function') onChunk(acc);
+        }
+      });
+      const suffix = (finishReason && finishReason !== 'stop')
+        ? `\n\n（提示：模型输出提前结束，原因：${finishReason}）`
+        : '';
+      return (acc || '未返回内容') + suffix;
+    }
+
     const data = await res.json();
-    if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
     const choice = data?.choices?.[0];
     const msgContent = choice?.message?.content;
     const text = Array.isArray(msgContent)
