@@ -189,7 +189,7 @@
           <button id="mark-done-btn" class="btn" type="button">✓ 标记本句已掌握</button>
         </div>
         <div id="ai-config-box" class="ai-config-box" hidden>
-          <p class="sub-desc" style="margin-bottom:6px;">Key 仅保存在你当前浏览器的 <code>localStorage</code>，直接从浏览器请求对应接口，不经过任何第三方服务器。</p>
+          <p class="sub-desc" style="margin-bottom:6px;">Key 仅保存在你当前浏览器的 <code>localStorage</code>，直接从浏览器请求对应接口，不经过任何第三方服务器。追求更高英语辨析专业度，推荐选用 <code>gemini-2.5-flash</code> 或 <code>gemini-2.5-pro</code>（<code>flash-lite</code> 偏轻量）。</p>
           <div class="ai-config-grid">
             <label>服务商
               <select id="ai-provider">
@@ -198,7 +198,15 @@
               </select>
             </label>
             <label>模型名
-              <input id="ai-model" type="text" value="gemini-3.5-flash-lite" />
+              <input id="ai-model" type="text" list="ai-model-presets" value="gemini-3.5-flash-lite" />
+              <datalist id="ai-model-presets">
+                <option value="gemini-2.5-flash"></option>
+                <option value="gemini-2.5-pro"></option>
+                <option value="gemini-3.5-flash-lite"></option>
+                <option value="gpt-4o"></option>
+                <option value="gpt-4o-mini"></option>
+                <option value="deepseek-chat"></option>
+              </datalist>
             </label>
             <label id="ai-url-wrap" hidden>接口地址 (Base URL)
               <input id="ai-base-url" type="text" value="https://api.openai.com/v1" />
@@ -254,7 +262,7 @@
 </div>
 
 <script src="data.js?v=10"></script>
-<script src="checker.js?v=6"></script>
-<script src="main.js?v=16"></script>
+<script src="checker.js?v=7"></script>
+<script src="main.js?v=17"></script>
 </body>
 </html>

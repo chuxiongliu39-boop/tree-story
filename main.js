@@ -1503,7 +1503,7 @@
     const provider = cfg.provider || 'gemini';
     aiProvider.value = provider;
     aiUrlWrap.hidden = provider !== 'openai';
-    const savedModel = cfg.model === 'gemini-2.5-flash' ? 'gemini-3.5-flash-lite' : cfg.model;
+    const savedModel = cfg.model;
     aiModel.value = savedModel || (provider === 'gemini' ? 'gemini-3.5-flash-lite' : 'gpt-4o-mini');
     aiBaseUrl.value = cfg.baseUrl || 'https://api.openai.com/v1';
     aiKeyInput.value = cfg.apiKey || '';
