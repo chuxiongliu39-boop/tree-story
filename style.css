@@ -353,6 +353,18 @@ select {
   font-weight: 600;
 }
 
+.chunks-list.hide-en .chunk-en {
+  filter: blur(6px);
+  user-select: none;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.chunks-list.hide-en .chunk-en.peek {
+  filter: none;
+  user-select: text;
+}
+
 .chunk-zh {
   font-size: 14px;
   color: var(--muted);

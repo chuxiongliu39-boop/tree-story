@@ -4,6 +4,7 @@
   let studyMode = savedMode === 'macro' ? 'macro' : 'micro';
   let macroTask = 'retell'; // 'retell' | 'transfer'
   let anchorHideZh = localStorage.getItem('tree_anchor_hide_zh') === '1';
+  let hideChunkEn = localStorage.getItem('tree_hide_chunk_en') === '1';
   let compRoundIdx = 0;
   let compTimerId = 0;
   let compStartedAtMs = 0;
@@ -125,6 +126,7 @@
   const modeMicroBtn = el('mode-micro-btn');
   const modeMacroBtn = el('mode-macro-btn');
   const toggleAnchorZhBtn = el('toggle-anchor-zh-btn');
+  const toggleChunkEnBtn = el('toggle-chunk-en-btn');
   const macroAnchorsFlow = el('macro-anchors-flow');
   const macroFramesList = el('macro-frames-list');
   const taskRetellBtn = el('task-retell-btn');
@@ -694,6 +696,23 @@
       toggleAnchorZhBtn.textContent = anchorHideZh ? '👁 显示中文提示' : '🙈 隐去中文提示（纯英文脱稿）';
     });
   }
+  function syncChunkEnUI() {
+    if (chunksList) chunksList.classList.toggle('hide-en', hideChunkEn);
+    if (toggleChunkEnBtn) {
+      toggleChunkEnBtn.textContent = hideChunkEn ? '👁 显示全部英文' : '🙈 遮住英文（看中文口译）';
+    }
+    if (!hideChunkEn && chunksList) {
+      chunksList.querySelectorAll('.chunk-en.peek').forEach((n) => n.classList.remove('peek'));
+    }
+  }
+  if (toggleChunkEnBtn) {
+    toggleChunkEnBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      hideChunkEn = !hideChunkEn;
+      localStorage.setItem('tree_hide_chunk_en', hideChunkEn ? '1' : '0');
+      syncChunkEnUI();
+    });
+  }
   if (taskRetellBtn) taskRetellBtn.addEventListener('click', () => setMacroTask('retell'));
   if (taskTransferBtn) taskTransferBtn.addEventListener('click', () => setMacroTask('transfer'));
   if (showOnelinerBtn && onelinerBox) {
@@ -775,8 +794,16 @@
         row.querySelector('.chunk-loop-btn').addEventListener('click', () => playChunkSlice(ci, true));
         row.querySelector('.chunk-rec-btn').addEventListener('click', () => toggleChunkRecord(ci));
       }
+      const enEl = row.querySelector('.chunk-en');
+      if (enEl) {
+        enEl.title = '遮住英文时点击可偷看这一块';
+        enEl.addEventListener('click', function () {
+          if (hideChunkEn) this.classList.toggle('peek');
+        });
+      }
       chunksList.appendChild(row);
     });
+    syncChunkEnUI();
     document.querySelectorAll('.panel.collapsible').forEach((panel) => {
       panel.classList.add('collapsed');
       const btn = panel.querySelector('.toggle-btn');
