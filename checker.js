@@ -350,7 +350,7 @@
         ].join('\n');
 
     if (provider === 'gemini') {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model || 'gemini-3.5-flash-lite')}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model || 'gemini-flash-latest')}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -404,5 +404,36 @@
     return (text || '未返回内容') + suffix;
   }
 
-  window.PARAPHRASE_CHECKER = { check: checkParaphrase, checkWithAI, frameMatched };
+  async function listModels({ provider, baseUrl, apiKey }) {
+    if (!apiKey) throw new Error('请先填写 API Key');
+    if (provider === 'gemini') {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}&pageSize=100`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+      const names = (data?.models || [])
+        .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
+        .map((m) => String(m.name || '').replace(/^models\//, ''))
+        .filter((n) => n && n.toLowerCase().includes('gemini'));
+      const score = (n) => {
+        const s = n.toLowerCase();
+        if (s.includes('latest')) return 0;
+        if (s.includes('pro') && !s.includes('lite')) return 1;
+        if (s.includes('flash') && !s.includes('lite')) return 2;
+        if (s.includes('lite')) return 3;
+        return 4;
+      };
+      return [...new Set(names)].sort((a, b) => (score(a) - score(b)) || b.localeCompare(a));
+    }
+
+    const endpoint = `${(baseUrl || 'https://api.openai.com/v1').replace(/\/+$/, '')}/models`;
+    const res = await fetch(endpoint, {
+      headers: { Authorization: `Bearer ${apiKey}` }
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+    return [...new Set((data?.data || []).map((m) => String(m.id || '')).filter(Boolean))].sort();
+  }
+
+  window.PARAPHRASE_CHECKER = { check: checkParaphrase, checkWithAI, listModels, frameMatched };
 })();

@@ -183,6 +183,9 @@
   const aiBaseUrl = el('ai-base-url');
   const aiKeyInput = el('ai-key');
   const saveAiCfgBtn = el('save-ai-cfg-btn');
+  const fetchModelsBtn = el('fetch-models-btn');
+  const aiModelsStatus = el('ai-models-status');
+  const aiModelPresets = el('ai-model-presets');
   const clearAiCfgBtn = el('clear-ai-cfg-btn');
   const saveParaBtn = el('save-para-btn');
   const showParaBtn = el('show-para-btn');
@@ -1504,7 +1507,7 @@
     aiProvider.value = provider;
     aiUrlWrap.hidden = provider !== 'openai';
     const savedModel = cfg.model;
-    aiModel.value = savedModel || (provider === 'gemini' ? 'gemini-3.5-flash-lite' : 'gpt-4o-mini');
+    aiModel.value = savedModel || (provider === 'gemini' ? 'gemini-flash-latest' : 'gpt-4o-mini');
     aiBaseUrl.value = cfg.baseUrl || 'https://api.openai.com/v1';
     aiKeyInput.value = cfg.apiKey || '';
     return {
@@ -1519,8 +1522,48 @@
   aiProvider.addEventListener('change', () => {
     const p = aiProvider.value;
     aiUrlWrap.hidden = p !== 'openai';
-    aiModel.value = p === 'gemini' ? 'gemini-3.5-flash-lite' : 'gpt-4o-mini';
+    aiModel.value = p === 'gemini' ? 'gemini-flash-latest' : 'gpt-4o-mini';
   });
+
+  if (fetchModelsBtn) {
+    fetchModelsBtn.addEventListener('click', async () => {
+      const apiKey = aiKeyInput.value.trim();
+      const provider = aiProvider.value;
+      const baseUrl = aiBaseUrl.value.trim();
+      if (!apiKey) {
+        if (aiModelsStatus) aiModelsStatus.textContent = '请先粘贴你的 API Key，再拉取可用模型。';
+        return;
+      }
+      fetchModelsBtn.disabled = true;
+      fetchModelsBtn.textContent = '🔄 拉取中...';
+      if (aiModelsStatus) aiModelsStatus.textContent = '正在向官方接口查询当前 Key 可用的模型...';
+      try {
+        const models = await window.PARAPHRASE_CHECKER.listModels({ provider, baseUrl, apiKey });
+        if (!models.length) {
+          if (aiModelsStatus) aiModelsStatus.textContent = '未查到可用模型，请检查 Key 或 Base URL。';
+          return;
+        }
+        if (aiModelPresets) {
+          const pinned = provider === 'gemini' ? ['gemini-flash-latest', 'gemini-pro-latest'] : [];
+          const merged = [...new Set([...pinned, ...models])];
+          aiModelPresets.innerHTML = '';
+          merged.forEach((m) => {
+            const opt = document.createElement('option');
+            opt.value = m;
+            aiModelPresets.appendChild(opt);
+          });
+        }
+        const preview = models.slice(0, 5).join('、');
+        if (aiModelsStatus) aiModelsStatus.textContent = `✓ 已拉取 ${models.length} 个可用模型（推荐前排：${preview}）。点上方“模型名”输入框即可下拉选择。`;
+        aiModel.focus();
+      } catch (err) {
+        if (aiModelsStatus) aiModelsStatus.textContent = `拉取失败：${err.message}`;
+      } finally {
+        fetchModelsBtn.disabled = false;
+        fetchModelsBtn.textContent = '🔄 拉取可用模型';
+      }
+    });
+  }
 
   aiConfigBtn.addEventListener('click', () => {
     aiConfigBox.hidden = !aiConfigBox.hidden;
