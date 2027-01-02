@@ -359,11 +359,22 @@
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.4, maxOutputTokens: 8192 }
+        })
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
-      return data?.candidates?.[0]?.content?.parts?.[0]?.text || '未返回内容';
+      const cand = data?.candidates?.[0];
+      const parts = cand?.content?.parts || [];
+      const nonThought = parts.filter((p) => !p.thought && typeof p.text === 'string').map((p) => p.text);
+      const allText = nonThought.length ? nonThought.join('') : parts.filter((p) => typeof p.text === 'string').map((p) => p.text).join('');
+      const finishReason = cand?.finishReason;
+      const suffix = (finishReason && finishReason !== 'STOP')
+        ? `\n\n（提示：模型输出提前结束，原因：${finishReason}）`
+        : '';
+      return (allText || '未返回内容') + suffix;
     }
 
     const endpoint = `${(baseUrl || 'https://api.openai.com/v1').replace(/\/+$/, '')}/chat/completions`;
@@ -376,12 +387,22 @@
       body: JSON.stringify({
         model: model || 'gpt-4o-mini',
         messages: [{ role: 'user', content: prompt }],
-        temperature: 0.4
+        temperature: 0.4,
+        max_tokens: 2048
       })
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
-    return data?.choices?.[0]?.message?.content || '未返回内容';
+    const choice = data?.choices?.[0];
+    const msgContent = choice?.message?.content;
+    const text = Array.isArray(msgContent)
+      ? msgContent.map((c) => (typeof c === 'string' ? c : (c?.text || ''))).join('')
+      : (msgContent || '');
+    const finishReason = choice?.finish_reason;
+    const suffix = (finishReason && finishReason !== 'stop')
+      ? `\n\n（提示：模型输出提前结束，原因：${finishReason}）`
+      : '';
+    return (text || '未返回内容') + suffix;
   }
 
   window.PARAPHRASE_CHECKER = { check: checkParaphrase, checkWithAI, frameMatched };
