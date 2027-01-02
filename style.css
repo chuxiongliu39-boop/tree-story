@@ -519,6 +519,10 @@ textarea {
   min-width: 0;
 }
 
+.ai-config-grid label[hidden] {
+  display: none;
+}
+
 .ai-config-grid input, .ai-config-grid select {
   padding: 6px 8px;
   border: 1.5px solid var(--ink);

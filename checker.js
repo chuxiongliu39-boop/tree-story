@@ -417,7 +417,7 @@
         .filter((n) => n && n.toLowerCase().includes('gemini'));
       const score = (n) => {
         const s = n.toLowerCase();
-        if (s.includes('latest')) return 0;
+        if (s.includes('latest') && !s.includes('lite')) return 0;
         if (s.includes('pro') && !s.includes('lite')) return 1;
         if (s.includes('flash') && !s.includes('lite')) return 2;
         if (s.includes('lite')) return 3;

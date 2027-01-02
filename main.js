@@ -185,7 +185,7 @@
   const saveAiCfgBtn = el('save-ai-cfg-btn');
   const fetchModelsBtn = el('fetch-models-btn');
   const aiModelsStatus = el('ai-models-status');
-  const aiModelPresets = el('ai-model-presets');
+  const aiModelSelect = el('ai-model-select');
   const clearAiCfgBtn = el('clear-ai-cfg-btn');
   const saveParaBtn = el('save-para-btn');
   const showParaBtn = el('show-para-btn');
@@ -1501,6 +1501,32 @@
     paraFeedback.innerHTML = `<strong>${res.verdict}</strong><ul class="fb-list">${lines.join('')}</ul>`;
   });
 
+  const DEFAULT_GEMINI_MODELS = ['gemini-flash-latest', 'gemini-pro-latest', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+  const DEFAULT_OPENAI_MODELS = ['gpt-4o', 'gpt-4o-mini', 'deepseek-chat'];
+
+  function populateModelSelect(list, currentVal = '') {
+    if (!aiModelSelect) return;
+    const merged = [...new Set((list || []).filter(Boolean))];
+    aiModelSelect.innerHTML = '';
+    const ph = document.createElement('option');
+    ph.value = '';
+    ph.textContent = `-- 点此选择模型（共 ${merged.length} 个）--`;
+    aiModelSelect.appendChild(ph);
+    merged.forEach((m) => {
+      const opt = document.createElement('option');
+      opt.value = m;
+      opt.textContent = m;
+      aiModelSelect.appendChild(opt);
+    });
+    aiModelSelect.value = merged.includes(currentVal) ? currentVal : '';
+  }
+
+  if (aiModelSelect) {
+    aiModelSelect.addEventListener('change', () => {
+      if (aiModelSelect.value) aiModel.value = aiModelSelect.value;
+    });
+  }
+
   function loadAiConfig() {
     const cfg = JSON.parse(localStorage.getItem('tree_story_ai_cfg') || '{}');
     const provider = cfg.provider || 'gemini';
@@ -1508,6 +1534,7 @@
     aiUrlWrap.hidden = provider !== 'openai';
     const savedModel = cfg.model;
     aiModel.value = savedModel || (provider === 'gemini' ? 'gemini-flash-latest' : 'gpt-4o-mini');
+    populateModelSelect(provider === 'gemini' ? DEFAULT_GEMINI_MODELS : DEFAULT_OPENAI_MODELS, aiModel.value);
     aiBaseUrl.value = cfg.baseUrl || 'https://api.openai.com/v1';
     aiKeyInput.value = cfg.apiKey || '';
     return {
@@ -1523,6 +1550,8 @@
     const p = aiProvider.value;
     aiUrlWrap.hidden = p !== 'openai';
     aiModel.value = p === 'gemini' ? 'gemini-flash-latest' : 'gpt-4o-mini';
+    populateModelSelect(p === 'gemini' ? DEFAULT_GEMINI_MODELS : DEFAULT_OPENAI_MODELS, aiModel.value);
+    if (aiModelsStatus) aiModelsStatus.textContent = '';
   });
 
   if (fetchModelsBtn) {
@@ -1543,19 +1572,12 @@
           if (aiModelsStatus) aiModelsStatus.textContent = '未查到可用模型，请检查 Key 或 Base URL。';
           return;
         }
-        if (aiModelPresets) {
-          const pinned = provider === 'gemini' ? ['gemini-flash-latest', 'gemini-pro-latest'] : [];
-          const merged = [...new Set([...pinned, ...models])];
-          aiModelPresets.innerHTML = '';
-          merged.forEach((m) => {
-            const opt = document.createElement('option');
-            opt.value = m;
-            aiModelPresets.appendChild(opt);
-          });
-        }
-        const preview = models.slice(0, 5).join('、');
-        if (aiModelsStatus) aiModelsStatus.textContent = `✓ 已拉取 ${models.length} 个可用模型（推荐前排：${preview}）。点上方“模型名”输入框即可下拉选择。`;
-        aiModel.focus();
+        const pinned = provider === 'gemini' ? ['gemini-flash-latest', 'gemini-pro-latest'] : [];
+        const merged = [...new Set([...pinned, ...models])];
+        populateModelSelect(merged, aiModel.value.trim());
+        const preview = merged.slice(0, 5).join('、');
+        if (aiModelsStatus) aiModelsStatus.textContent = `✓ 已拉取 ${merged.length} 个可用模型（前排：${preview}），请在上方「快捷选模型」下拉框直接点选，再点「保存配置」。`;
+        if (aiModelSelect) aiModelSelect.focus();
       } catch (err) {
         if (aiModelsStatus) aiModelsStatus.textContent = `拉取失败：${err.message}`;
       } finally {
